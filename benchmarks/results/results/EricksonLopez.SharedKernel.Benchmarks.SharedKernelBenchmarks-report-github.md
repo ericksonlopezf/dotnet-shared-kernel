@@ -1,7 +1,7 @@
 ```
 
 BenchmarkDotNet v0.15.8, Linux Ubuntu 26.04.1 LTS (Resolute Raccoon)
-INTEL XEON PLATINUM 8573C 3.00GHz, 1 CPU, 4 logical and 2 physical cores
+Intel Xeon 6975P-C 2.99GHz, 1 CPU, 4 logical and 2 physical cores
 .NET SDK 10.0.404
   [Host]    : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
   .NET 10.0 : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
@@ -10,31 +10,31 @@ INTEL XEON PLATINUM 8573C 3.00GHz, 1 CPU, 4 logical and 2 physical cores
 ```
 | Method                                | Job       | Runtime   | Mean      | Error     | StdDev    | Ratio | RatioSD | Gen0   | Allocated | Alloc Ratio |
 |-------------------------------------- |---------- |---------- |----------:|----------:|----------:|------:|--------:|-------:|----------:|------------:|
-| EntityEquality_SameId                 | .NET 10.0 | .NET 10.0 |  2.399 ns | 0.0105 ns | 0.0098 ns |     ? |       ? |      - |         - |           ? |
+| EntityEquality_SameId                 | .NET 10.0 | .NET 10.0 |  2.486 ns | 0.0026 ns | 0.0021 ns |     ? |       ? |      - |         - |           ? |
 | EntityEquality_SameId                 | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
 | EntityEquality_SameId                 | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
 |                                       |           |           |           |           |           |       |         |        |           |             |
-| EntityEquality_DifferentId            | .NET 10.0 | .NET 10.0 |  2.409 ns | 0.0240 ns | 0.0213 ns |     ? |       ? |      - |         - |           ? |
+| EntityEquality_DifferentId            | .NET 10.0 | .NET 10.0 |  2.489 ns | 0.0047 ns | 0.0039 ns |     ? |       ? |      - |         - |           ? |
 | EntityEquality_DifferentId            | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
 | EntityEquality_DifferentId            | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
 |                                       |           |           |           |           |           |       |         |        |           |             |
-| EntityGetHashCode                     | .NET 10.0 | .NET 10.0 |  4.607 ns | 0.0230 ns | 0.0215 ns |     ? |       ? |      - |         - |           ? |
+| EntityGetHashCode                     | .NET 10.0 | .NET 10.0 |  3.340 ns | 0.0261 ns | 0.0231 ns |     ? |       ? |      - |         - |           ? |
 | EntityGetHashCode                     | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
 | EntityGetHashCode                     | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
 |                                       |           |           |           |           |           |       |         |        |           |             |
-| AggregateDrainDomainEvents_NoEvents   | .NET 10.0 | .NET 10.0 |  6.222 ns | 0.0621 ns | 0.0580 ns |     ? |       ? |      - |         - |           ? |
+| AggregateDrainDomainEvents_NoEvents   | .NET 10.0 | .NET 10.0 |  4.729 ns | 0.0188 ns | 0.0176 ns |     ? |       ? |      - |         - |           ? |
 | AggregateDrainDomainEvents_NoEvents   | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
 | AggregateDrainDomainEvents_NoEvents   | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
 |                                       |           |           |           |           |           |       |         |        |           |             |
-| AggregateDrainDomainEvents_WithEvents | .NET 10.0 | .NET 10.0 | 64.833 ns | 0.3028 ns | 0.2684 ns |     ? |       ? | 0.0023 |     192 B |           ? |
+| AggregateDrainDomainEvents_WithEvents | .NET 10.0 | .NET 10.0 | 49.146 ns | 0.3852 ns | 0.3415 ns |     ? |       ? | 0.0023 |     192 B |           ? |
 | AggregateDrainDomainEvents_WithEvents | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
 | AggregateDrainDomainEvents_WithEvents | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
 |                                       |           |           |           |           |           |       |         |        |           |             |
-| AggregateRaiseDomainEvent_FirstTime   | .NET 10.0 | .NET 10.0 | 39.426 ns | 0.4979 ns | 0.4414 ns |     ? |       ? | 0.0016 |     136 B |           ? |
+| AggregateRaiseDomainEvent_FirstTime   | .NET 10.0 | .NET 10.0 | 29.268 ns | 0.1851 ns | 0.1732 ns |     ? |       ? | 0.0016 |     136 B |           ? |
 | AggregateRaiseDomainEvent_FirstTime   | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
 | AggregateRaiseDomainEvent_FirstTime   | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
 |                                       |           |           |           |           |           |       |         |        |           |             |
-| AggregateRaiseDomainEvent_Subsequent  | .NET 10.0 | .NET 10.0 | 46.275 ns | 0.1969 ns | 0.1745 ns |     ? |       ? | 0.0016 |     136 B |           ? |
+| AggregateRaiseDomainEvent_Subsequent  | .NET 10.0 | .NET 10.0 | 33.200 ns | 0.3245 ns | 0.3035 ns |     ? |       ? | 0.0016 |     136 B |           ? |
 | AggregateRaiseDomainEvent_Subsequent  | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
 | AggregateRaiseDomainEvent_Subsequent  | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
 
