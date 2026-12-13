@@ -1,17 +1,17 @@
 
 BenchmarkDotNet v0.15.8, Linux Ubuntu 26.04.1 LTS (Resolute Raccoon)
-Intel Xeon Platinum 8370C CPU 2.80GHz (Max: 3.43GHz), 1 CPU, 4 logical and 2 physical cores
-.NET SDK 10.0.404
-  [Host]    : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
-  .NET 10.0 : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
+AMD EPYC 9V74 3.64GHz, 1 CPU, 4 logical and 2 physical cores
+.NET SDK 10.0.405
+  [Host]    : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  .NET 10.0 : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
 
 
  Method                                      | Job       | Runtime   | Mean      | Error     | StdDev    | Ratio | RatioSD | Rank | Gen0   | Allocated | Alloc Ratio |
 -------------------------------------------- |---------- |---------- |----------:|----------:|----------:|------:|--------:|-----:|-------:|----------:|------------:|
- Ardalis_AggregateHydration_ZeroEvents       | .NET 10.0 | .NET 10.0 | 14.150 ns | 0.3523 ns | 0.4193 ns |     ? |       ? |    2 | 0.0029 |      72 B |           ? |
- EricksonLopez_AggregateHydration_ZeroEvents | .NET 10.0 | .NET 10.0 |  6.645 ns | 0.1622 ns | 0.1355 ns |     ? |       ? |    1 | 0.0019 |      48 B |           ? |
- Ardalis_DrainEvents_WithEvents              | .NET 10.0 | .NET 10.0 | 77.301 ns | 1.2837 ns | 1.2008 ns |     ? |       ? |    4 | 0.0079 |     200 B |           ? |
- EricksonLopez_DrainEvents_WithEvents        | .NET 10.0 | .NET 10.0 | 58.843 ns | 0.2976 ns | 0.2324 ns |     ? |       ? |    3 | 0.0076 |     192 B |           ? |
+ Ardalis_AggregateHydration_ZeroEvents       | .NET 10.0 | .NET 10.0 | 12.052 ns | 0.1031 ns | 0.0861 ns |     ? |       ? |    2 | 0.0043 |      72 B |           ? |
+ EricksonLopez_AggregateHydration_ZeroEvents | .NET 10.0 | .NET 10.0 |  5.548 ns | 0.1377 ns | 0.1352 ns |     ? |       ? |    1 | 0.0029 |      48 B |           ? |
+ Ardalis_DrainEvents_WithEvents              | .NET 10.0 | .NET 10.0 | 56.889 ns | 0.1578 ns | 0.1318 ns |     ? |       ? |    4 | 0.0119 |     200 B |           ? |
+ EricksonLopez_DrainEvents_WithEvents        | .NET 10.0 | .NET 10.0 | 48.456 ns | 0.2944 ns | 0.2754 ns |     ? |       ? |    3 | 0.0114 |     192 B |           ? |
  Ardalis_AggregateHydration_ZeroEvents       | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |    ? |     NA |        NA |           ? |
  EricksonLopez_AggregateHydration_ZeroEvents | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |    ? |     NA |        NA |           ? |
  Ardalis_DrainEvents_WithEvents              | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |    ? |     NA |        NA |           ? |

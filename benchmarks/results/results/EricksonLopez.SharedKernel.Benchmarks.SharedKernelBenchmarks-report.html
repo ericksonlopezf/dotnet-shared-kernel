@@ -2,7 +2,7 @@
 <html lang='en'>
 <head>
 <meta charset='utf-8' />
-<title>EricksonLopez.SharedKernel.Benchmarks.SharedKernelBenchmarks-20261206-094313</title>
+<title>EricksonLopez.SharedKernel.Benchmarks.SharedKernelBenchmarks-20261213-151758</title>
 
 <style type="text/css">
 	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
@@ -14,35 +14,35 @@
 <body>
 <pre><code>
 BenchmarkDotNet v0.15.8, Linux Ubuntu 26.04.1 LTS (Resolute Raccoon)
-Intel Xeon Platinum 8370C CPU 2.80GHz (Max: 3.43GHz), 1 CPU, 4 logical and 2 physical cores
-.NET SDK 10.0.404
-  [Host]    : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
-  .NET 10.0 : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
+AMD EPYC 9V74 3.64GHz, 1 CPU, 4 logical and 2 physical cores
+.NET SDK 10.0.405
+  [Host]    : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  .NET 10.0 : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
 </code></pre>
 <pre><code></code></pre>
 
 <table>
 <thead><tr><th>Method                         </th><th>Job</th><th>Runtime</th><th>Mean</th><th>Error</th><th>StdDev</th><th>Ratio</th><th>RatioSD</th><th>Gen0</th><th>Allocated</th><th>Alloc Ratio</th>
 </tr>
-</thead><tbody><tr><td>EntityEquality_SameId</td><td>.NET 10.0</td><td>.NET 10.0</td><td>3.041 ns</td><td>0.0187 ns</td><td>0.0175 ns</td><td>?</td><td>?</td><td>-</td><td>-</td><td>?</td>
+</thead><tbody><tr><td>EntityEquality_SameId</td><td>.NET 10.0</td><td>.NET 10.0</td><td>3.248 ns</td><td>0.0227 ns</td><td>0.0212 ns</td><td>?</td><td>?</td><td>-</td><td>-</td><td>?</td>
 </tr><tr><td>EntityEquality_SameId</td><td>.NET 8.0</td><td>.NET 8.0</td><td>NA</td><td>NA</td><td>NA</td><td>?</td><td>?</td><td>NA</td><td>NA</td><td>?</td>
 </tr><tr><td>EntityEquality_SameId</td><td>.NET 9.0</td><td>.NET 9.0</td><td>NA</td><td>NA</td><td>NA</td><td>?</td><td>?</td><td>NA</td><td>NA</td><td>?</td>
-</tr><tr><td>EntityEquality_DifferentId</td><td>.NET 10.0</td><td>.NET 10.0</td><td>2.374 ns</td><td>0.0045 ns</td><td>0.0040 ns</td><td>?</td><td>?</td><td>-</td><td>-</td><td>?</td>
+</tr><tr><td>EntityEquality_DifferentId</td><td>.NET 10.0</td><td>.NET 10.0</td><td>3.090 ns</td><td>0.0047 ns</td><td>0.0039 ns</td><td>?</td><td>?</td><td>-</td><td>-</td><td>?</td>
 </tr><tr><td>EntityEquality_DifferentId</td><td>.NET 8.0</td><td>.NET 8.0</td><td>NA</td><td>NA</td><td>NA</td><td>?</td><td>?</td><td>NA</td><td>NA</td><td>?</td>
 </tr><tr><td>EntityEquality_DifferentId</td><td>.NET 9.0</td><td>.NET 9.0</td><td>NA</td><td>NA</td><td>NA</td><td>?</td><td>?</td><td>NA</td><td>NA</td><td>?</td>
-</tr><tr><td>EntityGetHashCode</td><td>.NET 10.0</td><td>.NET 10.0</td><td>5.359 ns</td><td>0.0421 ns</td><td>0.0394 ns</td><td>?</td><td>?</td><td>-</td><td>-</td><td>?</td>
+</tr><tr><td>EntityGetHashCode</td><td>.NET 10.0</td><td>.NET 10.0</td><td>5.145 ns</td><td>0.0136 ns</td><td>0.0121 ns</td><td>?</td><td>?</td><td>-</td><td>-</td><td>?</td>
 </tr><tr><td>EntityGetHashCode</td><td>.NET 8.0</td><td>.NET 8.0</td><td>NA</td><td>NA</td><td>NA</td><td>?</td><td>?</td><td>NA</td><td>NA</td><td>?</td>
 </tr><tr><td>EntityGetHashCode</td><td>.NET 9.0</td><td>.NET 9.0</td><td>NA</td><td>NA</td><td>NA</td><td>?</td><td>?</td><td>NA</td><td>NA</td><td>?</td>
-</tr><tr><td>AggregateDrainDomainEvents_NoEvents</td><td>.NET 10.0</td><td>.NET 10.0</td><td>5.946 ns</td><td>0.0105 ns</td><td>0.0093 ns</td><td>?</td><td>?</td><td>-</td><td>-</td><td>?</td>
+</tr><tr><td>AggregateDrainDomainEvents_NoEvents</td><td>.NET 10.0</td><td>.NET 10.0</td><td>1.377 ns</td><td>0.0052 ns</td><td>0.0043 ns</td><td>?</td><td>?</td><td>-</td><td>-</td><td>?</td>
 </tr><tr><td>AggregateDrainDomainEvents_NoEvents</td><td>.NET 8.0</td><td>.NET 8.0</td><td>NA</td><td>NA</td><td>NA</td><td>?</td><td>?</td><td>NA</td><td>NA</td><td>?</td>
 </tr><tr><td>AggregateDrainDomainEvents_NoEvents</td><td>.NET 9.0</td><td>.NET 9.0</td><td>NA</td><td>NA</td><td>NA</td><td>?</td><td>?</td><td>NA</td><td>NA</td><td>?</td>
-</tr><tr><td>AggregateDrainDomainEvents_WithEvents</td><td>.NET 10.0</td><td>.NET 10.0</td><td>59.442 ns</td><td>0.6669 ns</td><td>0.6239 ns</td><td>?</td><td>?</td><td>0.0076</td><td>192 B</td><td>?</td>
+</tr><tr><td>AggregateDrainDomainEvents_WithEvents</td><td>.NET 10.0</td><td>.NET 10.0</td><td>44.524 ns</td><td>0.1660 ns</td><td>0.1472 ns</td><td>?</td><td>?</td><td>0.0114</td><td>192 B</td><td>?</td>
 </tr><tr><td>AggregateDrainDomainEvents_WithEvents</td><td>.NET 8.0</td><td>.NET 8.0</td><td>NA</td><td>NA</td><td>NA</td><td>?</td><td>?</td><td>NA</td><td>NA</td><td>?</td>
 </tr><tr><td>AggregateDrainDomainEvents_WithEvents</td><td>.NET 9.0</td><td>.NET 9.0</td><td>NA</td><td>NA</td><td>NA</td><td>?</td><td>?</td><td>NA</td><td>NA</td><td>?</td>
-</tr><tr><td>AggregateRaiseDomainEvent_FirstTime</td><td>.NET 10.0</td><td>.NET 10.0</td><td>31.832 ns</td><td>0.6910 ns</td><td>0.6464 ns</td><td>?</td><td>?</td><td>0.0054</td><td>136 B</td><td>?</td>
+</tr><tr><td>AggregateRaiseDomainEvent_FirstTime</td><td>.NET 10.0</td><td>.NET 10.0</td><td>26.083 ns</td><td>0.5403 ns</td><td>0.5306 ns</td><td>?</td><td>?</td><td>0.0081</td><td>136 B</td><td>?</td>
 </tr><tr><td>AggregateRaiseDomainEvent_FirstTime</td><td>.NET 8.0</td><td>.NET 8.0</td><td>NA</td><td>NA</td><td>NA</td><td>?</td><td>?</td><td>NA</td><td>NA</td><td>?</td>
 </tr><tr><td>AggregateRaiseDomainEvent_FirstTime</td><td>.NET 9.0</td><td>.NET 9.0</td><td>NA</td><td>NA</td><td>NA</td><td>?</td><td>?</td><td>NA</td><td>NA</td><td>?</td>
-</tr><tr><td>AggregateRaiseDomainEvent_Subsequent</td><td>.NET 10.0</td><td>.NET 10.0</td><td>38.748 ns</td><td>0.8098 ns</td><td>0.7575 ns</td><td>?</td><td>?</td><td>0.0054</td><td>136 B</td><td>?</td>
+</tr><tr><td>AggregateRaiseDomainEvent_Subsequent</td><td>.NET 10.0</td><td>.NET 10.0</td><td>31.538 ns</td><td>0.6708 ns</td><td>0.8956 ns</td><td>?</td><td>?</td><td>0.0081</td><td>136 B</td><td>?</td>
 </tr><tr><td>AggregateRaiseDomainEvent_Subsequent</td><td>.NET 8.0</td><td>.NET 8.0</td><td>NA</td><td>NA</td><td>NA</td><td>?</td><td>?</td><td>NA</td><td>NA</td><td>?</td>
 </tr><tr><td>AggregateRaiseDomainEvent_Subsequent</td><td>.NET 9.0</td><td>.NET 9.0</td><td>NA</td><td>NA</td><td>NA</td><td>?</td><td>?</td><td>NA</td><td>NA</td><td>?</td>
 </tr></tbody></table>

@@ -1,0 +1,2873 @@
+// Validating benchmarks:
+// ***** BenchmarkRunner: Start   *****
+// ***** Found 45 benchmark(s) in total *****
+// ***** Building 3 exe(s) in Parallel: Start   *****
+// ***** Done, took 00:00:10 (10.42 sec)   *****
+// ***** Failed to build in Parallel, switching to sequential build   *****
+// ***** Done, took 00:00:02 (2.29 sec)   *****
+// Found 12 benchmarks:
+//   AggregateHydrationBenchmarks.Ardalis_AggregateHydration_ZeroEvents: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+//   AggregateHydrationBenchmarks.EricksonLopez_AggregateHydration_ZeroEvents: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+//   AggregateHydrationBenchmarks.Ardalis_DrainEvents_WithEvents: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+//   AggregateHydrationBenchmarks.EricksonLopez_DrainEvents_WithEvents: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+//   AggregateHydrationBenchmarks.Ardalis_AggregateHydration_ZeroEvents: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+//   AggregateHydrationBenchmarks.EricksonLopez_AggregateHydration_ZeroEvents: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+//   AggregateHydrationBenchmarks.Ardalis_DrainEvents_WithEvents: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+//   AggregateHydrationBenchmarks.EricksonLopez_DrainEvents_WithEvents: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+//   AggregateHydrationBenchmarks.Ardalis_AggregateHydration_ZeroEvents: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+//   AggregateHydrationBenchmarks.EricksonLopez_AggregateHydration_ZeroEvents: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+//   AggregateHydrationBenchmarks.Ardalis_DrainEvents_WithEvents: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+//   AggregateHydrationBenchmarks.EricksonLopez_DrainEvents_WithEvents: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+
+// **************************
+// Benchmark: AggregateHydrationBenchmarks.Ardalis_AggregateHydration_ZeroEvents: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet "EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1.dll" --anonymousPipes 111 112 --benchmarkName EricksonLopez.SharedKernel.Benchmarks.AggregateHydrationBenchmarks.Ardalis_AggregateHydration_ZeroEvents --job ".NET 10.0" --benchmarkId 0 in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1/bin/Release/net10.0
+// Failed to set up high priority (Permission denied). In order to run benchmarks with high priority, make sure you have the right permissions.
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX512 BITALG+VBMI2+VNNI+VPOPCNTDQ,AVX512 IFMA+VBMI,AVX512 F+BW+CD+DQ+VL,AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: .NET 10.0
+
+OverheadJitting  1: 1 op, 191778.00 ns, 191.7780 us/op
+WorkloadJitting  1: 1 op, 361995.00 ns, 361.9950 us/op
+
+OverheadJitting  2: 16 op, 395865.00 ns, 24.7416 us/op
+WorkloadJitting  2: 16 op, 432440.00 ns, 27.0275 us/op
+
+WorkloadPilot    1: 16 op, 2674.00 ns, 167.1250 ns/op
+WorkloadPilot    2: 32 op, 2594.00 ns, 81.0625 ns/op
+WorkloadPilot    3: 64 op, 16335.00 ns, 255.2344 ns/op
+WorkloadPilot    4: 128 op, 16905.00 ns, 132.0703 ns/op
+WorkloadPilot    5: 256 op, 23865.00 ns, 93.2227 ns/op
+WorkloadPilot    6: 512 op, 27832.00 ns, 54.3594 ns/op
+WorkloadPilot    7: 1024 op, 98288.00 ns, 95.9844 ns/op
+WorkloadPilot    8: 2048 op, 130056.00 ns, 63.5039 ns/op
+WorkloadPilot    9: 4096 op, 170397.00 ns, 41.6008 ns/op
+WorkloadPilot   10: 8192 op, 409786.00 ns, 50.0227 ns/op
+WorkloadPilot   11: 16384 op, 867104.00 ns, 52.9238 ns/op
+WorkloadPilot   12: 32768 op, 1714940.00 ns, 52.3358 ns/op
+WorkloadPilot   13: 65536 op, 3405323.00 ns, 51.9611 ns/op
+WorkloadPilot   14: 131072 op, 6723515.00 ns, 51.2963 ns/op
+WorkloadPilot   15: 262144 op, 11559300.00 ns, 44.0952 ns/op
+WorkloadPilot   16: 524288 op, 12467105.00 ns, 23.7791 ns/op
+WorkloadPilot   17: 1048576 op, 25079869.00 ns, 23.9180 ns/op
+WorkloadPilot   18: 2097152 op, 47588651.00 ns, 22.6920 ns/op
+WorkloadPilot   19: 4194304 op, 67256929.00 ns, 16.0353 ns/op
+WorkloadPilot   20: 8388608 op, 119933883.00 ns, 14.2972 ns/op
+WorkloadPilot   21: 16777216 op, 237365818.00 ns, 14.1481 ns/op
+WorkloadPilot   22: 33554432 op, 529950467.00 ns, 15.7938 ns/op
+
+OverheadWarmup   1: 33554432 op, 115849967.00 ns, 3.4526 ns/op
+OverheadWarmup   2: 33554432 op, 117677807.00 ns, 3.5071 ns/op
+OverheadWarmup   3: 33554432 op, 96143559.00 ns, 2.8653 ns/op
+OverheadWarmup   4: 33554432 op, 88569449.00 ns, 2.6396 ns/op
+OverheadWarmup   5: 33554432 op, 87045850.00 ns, 2.5942 ns/op
+OverheadWarmup   6: 33554432 op, 105451118.00 ns, 3.1427 ns/op
+OverheadWarmup   7: 33554432 op, 87061083.00 ns, 2.5946 ns/op
+
+OverheadActual   1: 33554432 op, 87184085.00 ns, 2.5983 ns/op
+OverheadActual   2: 33554432 op, 96117790.00 ns, 2.8645 ns/op
+OverheadActual   3: 33554432 op, 96146403.00 ns, 2.8654 ns/op
+OverheadActual   4: 33554432 op, 96140063.00 ns, 2.8652 ns/op
+OverheadActual   5: 33554432 op, 96267513.00 ns, 2.8690 ns/op
+OverheadActual   6: 33554432 op, 96203658.00 ns, 2.8671 ns/op
+OverheadActual   7: 33554432 op, 87217635.00 ns, 2.5993 ns/op
+OverheadActual   8: 33554432 op, 87169744.00 ns, 2.5979 ns/op
+OverheadActual   9: 33554432 op, 87132579.00 ns, 2.5968 ns/op
+OverheadActual  10: 33554432 op, 87115864.00 ns, 2.5963 ns/op
+OverheadActual  11: 33554432 op, 87043296.00 ns, 2.5941 ns/op
+OverheadActual  12: 33554432 op, 86942968.00 ns, 2.5911 ns/op
+OverheadActual  13: 33554432 op, 87174351.00 ns, 2.5980 ns/op
+OverheadActual  14: 33554432 op, 86973874.00 ns, 2.5920 ns/op
+OverheadActual  15: 33554432 op, 96143198.00 ns, 2.8653 ns/op
+OverheadActual  16: 33554432 op, 87322070.00 ns, 2.6024 ns/op
+OverheadActual  17: 33554432 op, 96134265.00 ns, 2.8650 ns/op
+
+WorkloadWarmup   1: 33554432 op, 511554398.00 ns, 15.2455 ns/op
+WorkloadWarmup   2: 33554432 op, 493038542.00 ns, 14.6937 ns/op
+WorkloadWarmup   3: 33554432 op, 492317197.00 ns, 14.6722 ns/op
+WorkloadWarmup   4: 33554432 op, 494838334.00 ns, 14.7473 ns/op
+WorkloadWarmup   5: 33554432 op, 487989515.00 ns, 14.5432 ns/op
+WorkloadWarmup   6: 33554432 op, 489181206.00 ns, 14.5787 ns/op
+WorkloadWarmup   7: 33554432 op, 500578968.00 ns, 14.9184 ns/op
+WorkloadWarmup   8: 33554432 op, 485695980.00 ns, 14.4749 ns/op
+
+// BeforeActualRun
+WorkloadActual   1: 33554432 op, 483646010.00 ns, 14.4138 ns/op
+WorkloadActual   2: 33554432 op, 493713844.00 ns, 14.7138 ns/op
+WorkloadActual   3: 33554432 op, 493112582.00 ns, 14.6959 ns/op
+WorkloadActual   4: 33554432 op, 492111316.00 ns, 14.6661 ns/op
+WorkloadActual   5: 33554432 op, 491626076.00 ns, 14.6516 ns/op
+WorkloadActual   6: 33554432 op, 492677823.00 ns, 14.6829 ns/op
+WorkloadActual   7: 33554432 op, 489246044.00 ns, 14.5807 ns/op
+WorkloadActual   8: 33554432 op, 492660457.00 ns, 14.6824 ns/op
+WorkloadActual   9: 33554432 op, 523260548.00 ns, 15.5944 ns/op
+WorkloadActual  10: 33554432 op, 493423326.00 ns, 14.7052 ns/op
+WorkloadActual  11: 33554432 op, 493952180.00 ns, 14.7209 ns/op
+WorkloadActual  12: 33554432 op, 489236727.00 ns, 14.5804 ns/op
+WorkloadActual  13: 33554432 op, 494323346.00 ns, 14.7320 ns/op
+WorkloadActual  14: 33554432 op, 491179621.00 ns, 14.6383 ns/op
+WorkloadActual  15: 33554432 op, 511485701.00 ns, 15.2435 ns/op
+
+// AfterActualRun
+WorkloadResult   1: 33554432 op, 396428375.00 ns, 11.8145 ns/op
+WorkloadResult   2: 33554432 op, 406496209.00 ns, 12.1145 ns/op
+WorkloadResult   3: 33554432 op, 405894947.00 ns, 12.0966 ns/op
+WorkloadResult   4: 33554432 op, 404893681.00 ns, 12.0668 ns/op
+WorkloadResult   5: 33554432 op, 404408441.00 ns, 12.0523 ns/op
+WorkloadResult   6: 33554432 op, 405460188.00 ns, 12.0837 ns/op
+WorkloadResult   7: 33554432 op, 402028409.00 ns, 11.9814 ns/op
+WorkloadResult   8: 33554432 op, 405442822.00 ns, 12.0831 ns/op
+WorkloadResult   9: 33554432 op, 406205691.00 ns, 12.1059 ns/op
+WorkloadResult  10: 33554432 op, 406734545.00 ns, 12.1216 ns/op
+WorkloadResult  11: 33554432 op, 402019092.00 ns, 11.9811 ns/op
+WorkloadResult  12: 33554432 op, 407105711.00 ns, 12.1327 ns/op
+WorkloadResult  13: 33554432 op, 403961986.00 ns, 12.0390 ns/op
+// GC:  144 0 0 2415919104 33554432
+// Threading:  0 0 33554432
+
+// AfterAll
+// Benchmark Process 3729 has exited with code 0.
+
+Mean = 12.052 ns, StdErr = 0.024 ns (0.20%), N = 13, StdDev = 0.086 ns
+Min = 11.814 ns, Q1 = 12.039 ns, Median = 12.083 ns, Q3 = 12.106 ns, Max = 12.133 ns
+IQR = 0.067 ns, LowerFence = 11.939 ns, UpperFence = 12.206 ns
+ConfidenceInterval = [11.949 ns; 12.155 ns] (CI 99.9%), Margin = 0.103 ns (0.86% of Mean)
+Skewness = -1.52, Kurtosis = 4.64, MValue = 2
+
+// ** Remained 44 (97.8 %) benchmark(s) to run. Estimated finish 2026-12-13 15:26 (0h 11m from now) **
+// **************************
+// Benchmark: AggregateHydrationBenchmarks.EricksonLopez_AggregateHydration_ZeroEvents: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet "EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1.dll" --anonymousPipes 111 112 --benchmarkName EricksonLopez.SharedKernel.Benchmarks.AggregateHydrationBenchmarks.EricksonLopez_AggregateHydration_ZeroEvents --job ".NET 10.0" --benchmarkId 1 in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1/bin/Release/net10.0
+// Failed to set up high priority (Permission denied). In order to run benchmarks with high priority, make sure you have the right permissions.
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX512 BITALG+VBMI2+VNNI+VPOPCNTDQ,AVX512 IFMA+VBMI,AVX512 F+BW+CD+DQ+VL,AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: .NET 10.0
+
+OverheadJitting  1: 1 op, 196604.00 ns, 196.6040 us/op
+WorkloadJitting  1: 1 op, 477847.00 ns, 477.8470 us/op
+
+OverheadJitting  2: 16 op, 435474.00 ns, 27.2171 us/op
+WorkloadJitting  2: 16 op, 422914.00 ns, 26.4321 us/op
+
+WorkloadPilot    1: 16 op, 2183.00 ns, 136.4375 ns/op
+WorkloadPilot    2: 32 op, 2273.00 ns, 71.0313 ns/op
+WorkloadPilot    3: 64 op, 2434.00 ns, 38.0313 ns/op
+WorkloadPilot    4: 128 op, 16805.00 ns, 131.2891 ns/op
+WorkloadPilot    5: 256 op, 32088.00 ns, 125.3438 ns/op
+WorkloadPilot    6: 512 op, 27050.00 ns, 52.8320 ns/op
+WorkloadPilot    7: 1024 op, 50966.00 ns, 49.7715 ns/op
+WorkloadPilot    8: 2048 op, 103806.00 ns, 50.6865 ns/op
+WorkloadPilot    9: 4096 op, 201392.00 ns, 49.1680 ns/op
+WorkloadPilot   10: 8192 op, 255082.00 ns, 31.1379 ns/op
+WorkloadPilot   11: 16384 op, 625719.00 ns, 38.1909 ns/op
+WorkloadPilot   12: 32768 op, 1229484.00 ns, 37.5209 ns/op
+WorkloadPilot   13: 65536 op, 2443225.00 ns, 37.2807 ns/op
+WorkloadPilot   14: 131072 op, 5158247.00 ns, 39.3543 ns/op
+WorkloadPilot   15: 262144 op, 9762844.00 ns, 37.2423 ns/op
+WorkloadPilot   16: 524288 op, 13357106.00 ns, 25.4767 ns/op
+WorkloadPilot   17: 1048576 op, 24650227.00 ns, 23.5083 ns/op
+WorkloadPilot   18: 2097152 op, 46391930.00 ns, 22.1214 ns/op
+WorkloadPilot   19: 4194304 op, 37193101.00 ns, 8.8675 ns/op
+WorkloadPilot   20: 8388608 op, 70359031.00 ns, 8.3875 ns/op
+WorkloadPilot   21: 16777216 op, 134771623.00 ns, 8.0330 ns/op
+WorkloadPilot   22: 33554432 op, 270782916.00 ns, 8.0700 ns/op
+WorkloadPilot   23: 67108864 op, 538831350.00 ns, 8.0292 ns/op
+
+OverheadWarmup   1: 67108864 op, 253353231.00 ns, 3.7753 ns/op
+OverheadWarmup   2: 67108864 op, 176334896.00 ns, 2.6276 ns/op
+OverheadWarmup   3: 67108864 op, 194507003.00 ns, 2.8984 ns/op
+OverheadWarmup   4: 67108864 op, 176828432.00 ns, 2.6349 ns/op
+OverheadWarmup   5: 67108864 op, 194826248.00 ns, 2.9031 ns/op
+OverheadWarmup   6: 67108864 op, 194734682.00 ns, 2.9018 ns/op
+
+OverheadActual   1: 67108864 op, 194460806.00 ns, 2.8977 ns/op
+OverheadActual   2: 67108864 op, 194612602.00 ns, 2.9000 ns/op
+OverheadActual   3: 67108864 op, 194495589.00 ns, 2.8982 ns/op
+OverheadActual   4: 67108864 op, 195006208.00 ns, 2.9058 ns/op
+OverheadActual   5: 67108864 op, 194554837.00 ns, 2.8991 ns/op
+OverheadActual   6: 67108864 op, 176462481.00 ns, 2.6295 ns/op
+OverheadActual   7: 67108864 op, 176634155.00 ns, 2.6321 ns/op
+OverheadActual   8: 67108864 op, 176177957.00 ns, 2.6253 ns/op
+OverheadActual   9: 67108864 op, 176529970.00 ns, 2.6305 ns/op
+OverheadActual  10: 67108864 op, 176497623.00 ns, 2.6300 ns/op
+OverheadActual  11: 67108864 op, 176325937.00 ns, 2.6275 ns/op
+OverheadActual  12: 67108864 op, 176533846.00 ns, 2.6306 ns/op
+OverheadActual  13: 67108864 op, 176228052.00 ns, 2.6260 ns/op
+OverheadActual  14: 67108864 op, 177328232.00 ns, 2.6424 ns/op
+OverheadActual  15: 67108864 op, 176410797.00 ns, 2.6287 ns/op
+OverheadActual  16: 67108864 op, 176317868.00 ns, 2.6273 ns/op
+
+WorkloadWarmup   1: 67108864 op, 553623952.00 ns, 8.2496 ns/op
+WorkloadWarmup   2: 67108864 op, 552314770.00 ns, 8.2301 ns/op
+WorkloadWarmup   3: 67108864 op, 543466371.00 ns, 8.0983 ns/op
+WorkloadWarmup   4: 67108864 op, 546399085.00 ns, 8.1420 ns/op
+WorkloadWarmup   5: 67108864 op, 552505286.00 ns, 8.2330 ns/op
+WorkloadWarmup   6: 67108864 op, 545919237.00 ns, 8.1348 ns/op
+WorkloadWarmup   7: 67108864 op, 554250170.00 ns, 8.2590 ns/op
+WorkloadWarmup   8: 67108864 op, 539495995.00 ns, 8.0391 ns/op
+
+// BeforeActualRun
+WorkloadActual   1: 67108864 op, 561438287.00 ns, 8.3661 ns/op
+WorkloadActual   2: 67108864 op, 537204547.00 ns, 8.0050 ns/op
+WorkloadActual   3: 67108864 op, 553152823.00 ns, 8.2426 ns/op
+WorkloadActual   4: 67108864 op, 537920169.00 ns, 8.0156 ns/op
+WorkloadActual   5: 67108864 op, 547712698.00 ns, 8.1616 ns/op
+WorkloadActual   6: 67108864 op, 540734448.00 ns, 8.0576 ns/op
+WorkloadActual   7: 67108864 op, 552237418.00 ns, 8.2290 ns/op
+WorkloadActual   8: 67108864 op, 545663437.00 ns, 8.1310 ns/op
+WorkloadActual   9: 67108864 op, 564872735.00 ns, 8.4173 ns/op
+WorkloadActual  10: 67108864 op, 544347146.00 ns, 8.1114 ns/op
+WorkloadActual  11: 67108864 op, 554007148.00 ns, 8.2553 ns/op
+WorkloadActual  12: 67108864 op, 579120234.00 ns, 8.6296 ns/op
+WorkloadActual  13: 67108864 op, 563931816.00 ns, 8.4032 ns/op
+WorkloadActual  14: 67108864 op, 539523134.00 ns, 8.0395 ns/op
+WorkloadActual  15: 67108864 op, 550498621.00 ns, 8.2031 ns/op
+WorkloadActual  16: 67108864 op, 549080758.00 ns, 8.1819 ns/op
+WorkloadActual  17: 67108864 op, 539177092.00 ns, 8.0344 ns/op
+
+// AfterActualRun
+WorkloadResult   1: 67108864 op, 384906379.00 ns, 5.7356 ns/op
+WorkloadResult   2: 67108864 op, 360672639.00 ns, 5.3744 ns/op
+WorkloadResult   3: 67108864 op, 376620915.00 ns, 5.6121 ns/op
+WorkloadResult   4: 67108864 op, 361388261.00 ns, 5.3851 ns/op
+WorkloadResult   5: 67108864 op, 371180790.00 ns, 5.5310 ns/op
+WorkloadResult   6: 67108864 op, 364202540.00 ns, 5.4270 ns/op
+WorkloadResult   7: 67108864 op, 375705510.00 ns, 5.5984 ns/op
+WorkloadResult   8: 67108864 op, 369131529.00 ns, 5.5005 ns/op
+WorkloadResult   9: 67108864 op, 388340827.00 ns, 5.7867 ns/op
+WorkloadResult  10: 67108864 op, 367815238.00 ns, 5.4809 ns/op
+WorkloadResult  11: 67108864 op, 377475240.00 ns, 5.6248 ns/op
+WorkloadResult  12: 67108864 op, 387399908.00 ns, 5.7727 ns/op
+WorkloadResult  13: 67108864 op, 362991226.00 ns, 5.4090 ns/op
+WorkloadResult  14: 67108864 op, 373966713.00 ns, 5.5725 ns/op
+WorkloadResult  15: 67108864 op, 372548850.00 ns, 5.5514 ns/op
+WorkloadResult  16: 67108864 op, 362645184.00 ns, 5.4038 ns/op
+// GC:  192 0 0 3221225472 67108864
+// Threading:  0 0 67108864
+
+// AfterAll
+// Benchmark Process 3748 has exited with code 0.
+
+Mean = 5.548 ns, StdErr = 0.034 ns (0.61%), N = 16, StdDev = 0.135 ns
+Min = 5.374 ns, Q1 = 5.423 ns, Median = 5.541 ns, Q3 = 5.615 ns, Max = 5.787 ns
+IQR = 0.193 ns, LowerFence = 5.133 ns, UpperFence = 5.904 ns
+ConfidenceInterval = [5.410 ns; 5.686 ns] (CI 99.9%), Margin = 0.138 ns (2.48% of Mean)
+Skewness = 0.38, Kurtosis = 1.82, MValue = 2
+
+// ** Remained 43 (95.6 %) benchmark(s) to run. Estimated finish 2026-12-13 15:27 (0h 12m from now) **
+// **************************
+// Benchmark: AggregateHydrationBenchmarks.Ardalis_DrainEvents_WithEvents: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet "EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1.dll" --anonymousPipes 111 112 --benchmarkName EricksonLopez.SharedKernel.Benchmarks.AggregateHydrationBenchmarks.Ardalis_DrainEvents_WithEvents --job ".NET 10.0" --benchmarkId 2 in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1/bin/Release/net10.0
+// Failed to set up high priority (Permission denied). In order to run benchmarks with high priority, make sure you have the right permissions.
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX512 BITALG+VBMI2+VNNI+VPOPCNTDQ,AVX512 IFMA+VBMI,AVX512 F+BW+CD+DQ+VL,AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: .NET 10.0
+
+OverheadJitting  1: 1 op, 175239.00 ns, 175.2390 us/op
+WorkloadJitting  1: 1 op, 650324.00 ns, 650.3240 us/op
+
+OverheadJitting  2: 16 op, 316488.00 ns, 19.7805 us/op
+WorkloadJitting  2: 16 op, 331150.00 ns, 20.6969 us/op
+
+WorkloadPilot    1: 16 op, 6841.00 ns, 427.5625 ns/op
+WorkloadPilot    2: 32 op, 22193.00 ns, 693.5313 ns/op
+WorkloadPilot    3: 64 op, 31637.00 ns, 494.3281 ns/op
+WorkloadPilot    4: 128 op, 59078.00 ns, 461.5469 ns/op
+WorkloadPilot    5: 256 op, 98235.00 ns, 383.7305 ns/op
+WorkloadPilot    6: 512 op, 163793.00 ns, 319.9082 ns/op
+WorkloadPilot    7: 1024 op, 340515.00 ns, 332.5342 ns/op
+WorkloadPilot    8: 2048 op, 582903.00 ns, 284.6206 ns/op
+WorkloadPilot    9: 4096 op, 1223383.00 ns, 298.6775 ns/op
+WorkloadPilot   10: 8192 op, 2483230.00 ns, 303.1287 ns/op
+WorkloadPilot   11: 16384 op, 4885629.00 ns, 298.1951 ns/op
+WorkloadPilot   12: 32768 op, 9585864.00 ns, 292.5374 ns/op
+WorkloadPilot   13: 65536 op, 18787429.00 ns, 286.6734 ns/op
+WorkloadPilot   14: 131072 op, 27772633.00 ns, 211.8884 ns/op
+WorkloadPilot   15: 262144 op, 52918344.00 ns, 201.8675 ns/op
+WorkloadPilot   16: 524288 op, 62325182.00 ns, 118.8759 ns/op
+WorkloadPilot   17: 1048576 op, 78453361.00 ns, 74.8190 ns/op
+WorkloadPilot   18: 2097152 op, 123114494.00 ns, 58.7056 ns/op
+WorkloadPilot   19: 4194304 op, 246327086.00 ns, 58.7290 ns/op
+WorkloadPilot   20: 8388608 op, 492258229.00 ns, 58.6818 ns/op
+WorkloadPilot   21: 16777216 op, 981292418.00 ns, 58.4896 ns/op
+
+OverheadWarmup   1: 16777216 op, 34011058.00 ns, 2.0272 ns/op
+OverheadWarmup   2: 16777216 op, 33834525.00 ns, 2.0167 ns/op
+OverheadWarmup   3: 16777216 op, 33856978.00 ns, 2.0180 ns/op
+OverheadWarmup   4: 16777216 op, 33874013.00 ns, 2.0190 ns/op
+OverheadWarmup   5: 16777216 op, 33819993.00 ns, 2.0158 ns/op
+OverheadWarmup   6: 16777216 op, 33828216.00 ns, 2.0163 ns/op
+OverheadWarmup   7: 16777216 op, 33777449.00 ns, 2.0133 ns/op
+
+OverheadActual   1: 16777216 op, 33821365.00 ns, 2.0159 ns/op
+OverheadActual   2: 16777216 op, 33853643.00 ns, 2.0178 ns/op
+OverheadActual   3: 16777216 op, 33797300.00 ns, 2.0145 ns/op
+OverheadActual   4: 16777216 op, 33922176.00 ns, 2.0219 ns/op
+OverheadActual   5: 16777216 op, 33771861.00 ns, 2.0130 ns/op
+OverheadActual   6: 16777216 op, 33845532.00 ns, 2.0174 ns/op
+OverheadActual   7: 16777216 op, 33828015.00 ns, 2.0163 ns/op
+OverheadActual   8: 16777216 op, 36910296.00 ns, 2.2000 ns/op
+OverheadActual   9: 16777216 op, 29301864.00 ns, 1.7465 ns/op
+OverheadActual  10: 16777216 op, 29176536.00 ns, 1.7391 ns/op
+OverheadActual  11: 16777216 op, 29186352.00 ns, 1.7396 ns/op
+OverheadActual  12: 16777216 op, 35439375.00 ns, 2.1124 ns/op
+OverheadActual  13: 16777216 op, 24594031.00 ns, 1.4659 ns/op
+OverheadActual  14: 16777216 op, 24661913.00 ns, 1.4700 ns/op
+OverheadActual  15: 16777216 op, 24610005.00 ns, 1.4669 ns/op
+OverheadActual  16: 16777216 op, 24611968.00 ns, 1.4670 ns/op
+OverheadActual  17: 16777216 op, 24672008.00 ns, 1.4706 ns/op
+OverheadActual  18: 16777216 op, 24603225.00 ns, 1.4665 ns/op
+OverheadActual  19: 16777216 op, 24639269.00 ns, 1.4686 ns/op
+OverheadActual  20: 16777216 op, 24590667.00 ns, 1.4657 ns/op
+
+WorkloadWarmup   1: 16777216 op, 986977732.00 ns, 58.8285 ns/op
+WorkloadWarmup   2: 16777216 op, 987658751.00 ns, 58.8690 ns/op
+WorkloadWarmup   3: 16777216 op, 982811444.00 ns, 58.5801 ns/op
+WorkloadWarmup   4: 16777216 op, 980189888.00 ns, 58.4239 ns/op
+WorkloadWarmup   5: 16777216 op, 980696159.00 ns, 58.4540 ns/op
+WorkloadWarmup   6: 16777216 op, 981371642.00 ns, 58.4943 ns/op
+WorkloadWarmup   7: 16777216 op, 989111857.00 ns, 58.9557 ns/op
+WorkloadWarmup   8: 16777216 op, 984903150.00 ns, 58.7048 ns/op
+
+// BeforeActualRun
+WorkloadActual   1: 16777216 op, 987984356.00 ns, 58.8885 ns/op
+WorkloadActual   2: 16777216 op, 982746998.00 ns, 58.5763 ns/op
+WorkloadActual   3: 16777216 op, 980171185.00 ns, 58.4228 ns/op
+WorkloadActual   4: 16777216 op, 986356155.00 ns, 58.7914 ns/op
+WorkloadActual   5: 16777216 op, 982517580.00 ns, 58.5626 ns/op
+WorkloadActual   6: 16777216 op, 984914118.00 ns, 58.7055 ns/op
+WorkloadActual   7: 16777216 op, 1013379145.00 ns, 60.4021 ns/op
+WorkloadActual   8: 16777216 op, 983995254.00 ns, 58.6507 ns/op
+WorkloadActual   9: 16777216 op, 982221896.00 ns, 58.5450 ns/op
+WorkloadActual  10: 16777216 op, 984594008.00 ns, 58.6864 ns/op
+WorkloadActual  11: 16777216 op, 991130458.00 ns, 59.0760 ns/op
+WorkloadActual  12: 16777216 op, 982842693.00 ns, 58.5820 ns/op
+WorkloadActual  13: 16777216 op, 980297718.00 ns, 58.4303 ns/op
+WorkloadActual  14: 16777216 op, 984583117.00 ns, 58.6857 ns/op
+WorkloadActual  15: 16777216 op, 984621584.00 ns, 58.6880 ns/op
+
+// AfterActualRun
+WorkloadResult   1: 16777216 op, 958740248.00 ns, 57.1454 ns/op
+WorkloadResult   2: 16777216 op, 953502890.00 ns, 56.8332 ns/op
+WorkloadResult   3: 16777216 op, 950927077.00 ns, 56.6797 ns/op
+WorkloadResult   4: 16777216 op, 957112047.00 ns, 57.0483 ns/op
+WorkloadResult   5: 16777216 op, 953273472.00 ns, 56.8195 ns/op
+WorkloadResult   6: 16777216 op, 955670010.00 ns, 56.9624 ns/op
+WorkloadResult   7: 16777216 op, 954751146.00 ns, 56.9076 ns/op
+WorkloadResult   8: 16777216 op, 952977788.00 ns, 56.8019 ns/op
+WorkloadResult   9: 16777216 op, 955349900.00 ns, 56.9433 ns/op
+WorkloadResult  10: 16777216 op, 953598585.00 ns, 56.8389 ns/op
+WorkloadResult  11: 16777216 op, 951053610.00 ns, 56.6872 ns/op
+WorkloadResult  12: 16777216 op, 955339009.00 ns, 56.9426 ns/op
+WorkloadResult  13: 16777216 op, 955377476.00 ns, 56.9449 ns/op
+// GC:  200 0 0 3355443200 16777216
+// Threading:  0 0 16777216
+
+// AfterAll
+// Benchmark Process 3768 has exited with code 0.
+
+Mean = 56.889 ns, StdErr = 0.037 ns (0.06%), N = 13, StdDev = 0.132 ns
+Min = 56.680 ns, Q1 = 56.820 ns, Median = 56.908 ns, Q3 = 56.945 ns, Max = 57.145 ns
+IQR = 0.125 ns, LowerFence = 56.631 ns, UpperFence = 57.133 ns
+ConfidenceInterval = [56.731 ns; 57.047 ns] (CI 99.9%), Margin = 0.158 ns (0.28% of Mean)
+Skewness = 0.11, Kurtosis = 2.22, MValue = 2
+
+// ** Remained 42 (93.3 %) benchmark(s) to run. Estimated finish 2026-12-13 15:29 (0h 14m from now) **
+// **************************
+// Benchmark: AggregateHydrationBenchmarks.EricksonLopez_DrainEvents_WithEvents: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet "EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1.dll" --anonymousPipes 111 112 --benchmarkName EricksonLopez.SharedKernel.Benchmarks.AggregateHydrationBenchmarks.EricksonLopez_DrainEvents_WithEvents --job ".NET 10.0" --benchmarkId 3 in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1/bin/Release/net10.0
+// Failed to set up high priority (Permission denied). In order to run benchmarks with high priority, make sure you have the right permissions.
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX512 BITALG+VBMI2+VNNI+VPOPCNTDQ,AVX512 IFMA+VBMI,AVX512 F+BW+CD+DQ+VL,AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: .NET 10.0
+
+OverheadJitting  1: 1 op, 196573.00 ns, 196.5730 us/op
+WorkloadJitting  1: 1 op, 1023416.00 ns, 1.0234 ms/op
+
+OverheadJitting  2: 16 op, 293167.00 ns, 18.3229 us/op
+WorkloadJitting  2: 16 op, 324413.00 ns, 20.2758 us/op
+
+WorkloadPilot    1: 16 op, 6179.00 ns, 386.1875 ns/op
+WorkloadPilot    2: 32 op, 26530.00 ns, 829.0625 ns/op
+WorkloadPilot    3: 64 op, 36975.00 ns, 577.7344 ns/op
+WorkloadPilot    4: 128 op, 54471.00 ns, 425.5547 ns/op
+WorkloadPilot    5: 256 op, 95432.00 ns, 372.7813 ns/op
+WorkloadPilot    6: 512 op, 192206.00 ns, 375.4023 ns/op
+WorkloadPilot    7: 1024 op, 297694.00 ns, 290.7168 ns/op
+WorkloadPilot    8: 2048 op, 433126.00 ns, 211.4873 ns/op
+WorkloadPilot    9: 4096 op, 950127.00 ns, 231.9646 ns/op
+WorkloadPilot   10: 8192 op, 1861535.00 ns, 227.2382 ns/op
+WorkloadPilot   11: 16384 op, 3630303.00 ns, 221.5761 ns/op
+WorkloadPilot   12: 32768 op, 7075600.00 ns, 215.9302 ns/op
+WorkloadPilot   13: 65536 op, 13791212.00 ns, 210.4372 ns/op
+WorkloadPilot   14: 131072 op, 21093379.00 ns, 160.9297 ns/op
+WorkloadPilot   15: 262144 op, 37319931.00 ns, 142.3642 ns/op
+WorkloadPilot   16: 524288 op, 41256371.00 ns, 78.6903 ns/op
+WorkloadPilot   17: 1048576 op, 52441617.00 ns, 50.0122 ns/op
+WorkloadPilot   18: 2097152 op, 105719252.00 ns, 50.4109 ns/op
+WorkloadPilot   19: 4194304 op, 208288404.00 ns, 49.6598 ns/op
+WorkloadPilot   20: 8388608 op, 414742748.00 ns, 49.4412 ns/op
+WorkloadPilot   21: 16777216 op, 830775612.00 ns, 49.5181 ns/op
+
+OverheadWarmup   1: 16777216 op, 33819850.00 ns, 2.0158 ns/op
+OverheadWarmup   2: 16777216 op, 33796345.00 ns, 2.0144 ns/op
+OverheadWarmup   3: 16777216 op, 33785198.00 ns, 2.0138 ns/op
+OverheadWarmup   4: 16777216 op, 35012410.00 ns, 2.0869 ns/op
+OverheadWarmup   5: 16777216 op, 33891878.00 ns, 2.0201 ns/op
+OverheadWarmup   6: 16777216 op, 33809085.00 ns, 2.0152 ns/op
+OverheadWarmup   7: 16777216 op, 33783766.00 ns, 2.0137 ns/op
+OverheadWarmup   8: 16777216 op, 33925227.00 ns, 2.0221 ns/op
+OverheadWarmup   9: 16777216 op, 37191976.00 ns, 2.2168 ns/op
+OverheadWarmup  10: 16777216 op, 24576017.00 ns, 1.4648 ns/op
+
+OverheadActual   1: 16777216 op, 24590479.00 ns, 1.4657 ns/op
+OverheadActual   2: 16777216 op, 24640153.00 ns, 1.4687 ns/op
+OverheadActual   3: 16777216 op, 24614334.00 ns, 1.4671 ns/op
+OverheadActual   4: 16777216 op, 24602066.00 ns, 1.4664 ns/op
+OverheadActual   5: 16777216 op, 24609817.00 ns, 1.4669 ns/op
+OverheadActual   6: 16777216 op, 24588216.00 ns, 1.4656 ns/op
+OverheadActual   7: 16777216 op, 24599352.00 ns, 1.4662 ns/op
+OverheadActual   8: 16777216 op, 24596638.00 ns, 1.4661 ns/op
+OverheadActual   9: 16777216 op, 24593063.00 ns, 1.4659 ns/op
+OverheadActual  10: 16777216 op, 24593663.00 ns, 1.4659 ns/op
+OverheadActual  11: 16777216 op, 27216880.00 ns, 1.6223 ns/op
+OverheadActual  12: 16777216 op, 27165653.00 ns, 1.6192 ns/op
+OverheadActual  13: 16777216 op, 24626763.00 ns, 1.4679 ns/op
+OverheadActual  14: 16777216 op, 24593634.00 ns, 1.4659 ns/op
+OverheadActual  15: 16777216 op, 24599012.00 ns, 1.4662 ns/op
+
+WorkloadWarmup   1: 16777216 op, 838837482.00 ns, 49.9986 ns/op
+WorkloadWarmup   2: 16777216 op, 838226222.00 ns, 49.9622 ns/op
+WorkloadWarmup   3: 16777216 op, 834730557.00 ns, 49.7538 ns/op
+WorkloadWarmup   4: 16777216 op, 833256374.00 ns, 49.6660 ns/op
+WorkloadWarmup   5: 16777216 op, 836273673.00 ns, 49.8458 ns/op
+WorkloadWarmup   6: 16777216 op, 835744494.00 ns, 49.8143 ns/op
+WorkloadWarmup   7: 16777216 op, 834153860.00 ns, 49.7194 ns/op
+WorkloadWarmup   8: 16777216 op, 833592602.00 ns, 49.6860 ns/op
+WorkloadWarmup   9: 16777216 op, 832646450.00 ns, 49.6296 ns/op
+WorkloadWarmup  10: 16777216 op, 834520927.00 ns, 49.7413 ns/op
+WorkloadWarmup  11: 16777216 op, 833419366.00 ns, 49.6757 ns/op
+
+// BeforeActualRun
+WorkloadActual   1: 16777216 op, 844738746.00 ns, 50.3504 ns/op
+WorkloadActual   2: 16777216 op, 835698383.00 ns, 49.8115 ns/op
+WorkloadActual   3: 16777216 op, 834287647.00 ns, 49.7274 ns/op
+WorkloadActual   4: 16777216 op, 844132546.00 ns, 50.3142 ns/op
+WorkloadActual   5: 16777216 op, 834612698.00 ns, 49.7468 ns/op
+WorkloadActual   6: 16777216 op, 833954376.00 ns, 49.7076 ns/op
+WorkloadActual   7: 16777216 op, 841210561.00 ns, 50.1401 ns/op
+WorkloadActual   8: 16777216 op, 835854030.00 ns, 49.8208 ns/op
+WorkloadActual   9: 16777216 op, 834833385.00 ns, 49.7599 ns/op
+WorkloadActual  10: 16777216 op, 836191143.00 ns, 49.8409 ns/op
+WorkloadActual  11: 16777216 op, 833800873.00 ns, 49.6984 ns/op
+WorkloadActual  12: 16777216 op, 832733106.00 ns, 49.6348 ns/op
+WorkloadActual  13: 16777216 op, 847333247.00 ns, 50.5050 ns/op
+WorkloadActual  14: 16777216 op, 839073593.00 ns, 50.0127 ns/op
+WorkloadActual  15: 16777216 op, 834815715.00 ns, 49.7589 ns/op
+
+// AfterActualRun
+WorkloadResult   1: 16777216 op, 820139394.00 ns, 48.8841 ns/op
+WorkloadResult   2: 16777216 op, 811099031.00 ns, 48.3453 ns/op
+WorkloadResult   3: 16777216 op, 809688295.00 ns, 48.2612 ns/op
+WorkloadResult   4: 16777216 op, 819533194.00 ns, 48.8480 ns/op
+WorkloadResult   5: 16777216 op, 810013346.00 ns, 48.2806 ns/op
+WorkloadResult   6: 16777216 op, 809355024.00 ns, 48.2413 ns/op
+WorkloadResult   7: 16777216 op, 816611209.00 ns, 48.6738 ns/op
+WorkloadResult   8: 16777216 op, 811254678.00 ns, 48.3545 ns/op
+WorkloadResult   9: 16777216 op, 810234033.00 ns, 48.2937 ns/op
+WorkloadResult  10: 16777216 op, 811591791.00 ns, 48.3746 ns/op
+WorkloadResult  11: 16777216 op, 809201521.00 ns, 48.2322 ns/op
+WorkloadResult  12: 16777216 op, 808133754.00 ns, 48.1685 ns/op
+WorkloadResult  13: 16777216 op, 822733895.00 ns, 49.0388 ns/op
+WorkloadResult  14: 16777216 op, 814474241.00 ns, 48.5464 ns/op
+WorkloadResult  15: 16777216 op, 810216363.00 ns, 48.2927 ns/op
+// GC:  192 0 0 3221225504 16777216
+// Threading:  0 0 16777216
+
+// AfterAll
+// Benchmark Process 3792 has exited with code 0.
+
+Mean = 48.456 ns, StdErr = 0.071 ns (0.15%), N = 15, StdDev = 0.275 ns
+Min = 48.169 ns, Q1 = 48.271 ns, Median = 48.345 ns, Q3 = 48.610 ns, Max = 49.039 ns
+IQR = 0.339 ns, LowerFence = 47.762 ns, UpperFence = 49.119 ns
+ConfidenceInterval = [48.161 ns; 48.750 ns] (CI 99.9%), Margin = 0.294 ns (0.61% of Mean)
+Skewness = 0.89, Kurtosis = 2.21, MValue = 2
+
+// ** Remained 41 (91.1 %) benchmark(s) to run. Estimated finish 2026-12-13 15:30 (0h 14m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net8.0 (.NETCoreApp,Version=v8.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj (in 233 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 40 (88.9 %) benchmark(s) to run. Estimated finish 2026-12-13 15:27 (0h 11m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net8.0 (.NETCoreApp,Version=v8.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj (in 233 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 39 (86.7 %) benchmark(s) to run. Estimated finish 2026-12-13 15:25 (0h 9m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net8.0 (.NETCoreApp,Version=v8.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj (in 233 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 38 (84.4 %) benchmark(s) to run. Estimated finish 2026-12-13 15:23 (0h 7m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net8.0 (.NETCoreApp,Version=v8.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj (in 233 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 37 (82.2 %) benchmark(s) to run. Estimated finish 2026-12-13 15:22 (0h 6m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net9.0 (.NETCoreApp,Version=v9.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj (in 230 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 36 (80.0 %) benchmark(s) to run. Estimated finish 2026-12-13 15:21 (0h 5m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net9.0 (.NETCoreApp,Version=v9.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj (in 230 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 35 (77.8 %) benchmark(s) to run. Estimated finish 2026-12-13 15:21 (0h 5m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net9.0 (.NETCoreApp,Version=v9.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj (in 230 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 34 (75.6 %) benchmark(s) to run. Estimated finish 2026-12-13 15:20 (0h 4m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net9.0 (.NETCoreApp,Version=v9.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj (in 230 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 33 (73.3 %) benchmark(s) to run. Estimated finish 2026-12-13 15:19 (0h 3m from now) **
+// ***** BenchmarkRunner: Finish  *****
+
+// * Export *
+  benchmarks/results/results/EricksonLopez.SharedKernel.Benchmarks.AggregateHydrationBenchmarks-report.csv
+  benchmarks/results/results/EricksonLopez.SharedKernel.Benchmarks.AggregateHydrationBenchmarks-report-github.md
+  benchmarks/results/results/EricksonLopez.SharedKernel.Benchmarks.AggregateHydrationBenchmarks-report.html
+  benchmarks/results/results/EricksonLopez.SharedKernel.Benchmarks.AggregateHydrationBenchmarks-report-full-compressed.json
+  benchmarks/results/results/EricksonLopez.SharedKernel.Benchmarks.AggregateHydrationBenchmarks-report-default.md
+
+// * Detailed results *
+AggregateHydrationBenchmarks.Ardalis_AggregateHydration_ZeroEvents: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4; GC = Concurrent Workstation
+Mean = 12.052 ns, StdErr = 0.024 ns (0.20%), N = 13, StdDev = 0.086 ns
+Min = 11.814 ns, Q1 = 12.039 ns, Median = 12.083 ns, Q3 = 12.106 ns, Max = 12.133 ns
+IQR = 0.067 ns, LowerFence = 11.939 ns, UpperFence = 12.206 ns
+ConfidenceInterval = [11.949 ns; 12.155 ns] (CI 99.9%), Margin = 0.103 ns (0.86% of Mean)
+Skewness = -1.52, Kurtosis = 4.64, MValue = 2
+-------------------- Histogram --------------------
+[11.766 ns ; 12.181 ns) | @@@@@@@@@@@@@
+---------------------------------------------------
+
+AggregateHydrationBenchmarks.EricksonLopez_AggregateHydration_ZeroEvents: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4; GC = Concurrent Workstation
+Mean = 5.548 ns, StdErr = 0.034 ns (0.61%), N = 16, StdDev = 0.135 ns
+Min = 5.374 ns, Q1 = 5.423 ns, Median = 5.541 ns, Q3 = 5.615 ns, Max = 5.787 ns
+IQR = 0.193 ns, LowerFence = 5.133 ns, UpperFence = 5.904 ns
+ConfidenceInterval = [5.410 ns; 5.686 ns] (CI 99.9%), Margin = 0.138 ns (2.48% of Mean)
+Skewness = 0.38, Kurtosis = 1.82, MValue = 2
+-------------------- Histogram --------------------
+[5.357 ns ; 5.492 ns) | @@@@@@
+[5.492 ns ; 5.691 ns) | @@@@@@@
+[5.691 ns ; 5.857 ns) | @@@
+---------------------------------------------------
+
+AggregateHydrationBenchmarks.Ardalis_DrainEvents_WithEvents: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4; GC = Concurrent Workstation
+Mean = 56.889 ns, StdErr = 0.037 ns (0.06%), N = 13, StdDev = 0.132 ns
+Min = 56.680 ns, Q1 = 56.820 ns, Median = 56.908 ns, Q3 = 56.945 ns, Max = 57.145 ns
+IQR = 0.125 ns, LowerFence = 56.631 ns, UpperFence = 57.133 ns
+ConfidenceInterval = [56.731 ns; 57.047 ns] (CI 99.9%), Margin = 0.158 ns (0.28% of Mean)
+Skewness = 0.11, Kurtosis = 2.22, MValue = 2
+-------------------- Histogram --------------------
+[56.606 ns ; 57.219 ns) | @@@@@@@@@@@@@
+---------------------------------------------------
+
+AggregateHydrationBenchmarks.EricksonLopez_DrainEvents_WithEvents: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4; GC = Concurrent Workstation
+Mean = 48.456 ns, StdErr = 0.071 ns (0.15%), N = 15, StdDev = 0.275 ns
+Min = 48.169 ns, Q1 = 48.271 ns, Median = 48.345 ns, Q3 = 48.610 ns, Max = 49.039 ns
+IQR = 0.339 ns, LowerFence = 47.762 ns, UpperFence = 49.119 ns
+ConfidenceInterval = [48.161 ns; 48.750 ns] (CI 99.9%), Margin = 0.294 ns (0.61% of Mean)
+Skewness = 0.89, Kurtosis = 2.21, MValue = 2
+-------------------- Histogram --------------------
+[48.022 ns ; 49.185 ns) | @@@@@@@@@@@@@@@
+---------------------------------------------------
+
+AggregateHydrationBenchmarks.Ardalis_AggregateHydration_ZeroEvents: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+Runtime = ; GC = 
+There are not any results runs
+
+AggregateHydrationBenchmarks.EricksonLopez_AggregateHydration_ZeroEvents: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+Runtime = ; GC = 
+There are not any results runs
+
+AggregateHydrationBenchmarks.Ardalis_DrainEvents_WithEvents: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+Runtime = ; GC = 
+There are not any results runs
+
+AggregateHydrationBenchmarks.EricksonLopez_DrainEvents_WithEvents: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+Runtime = ; GC = 
+There are not any results runs
+
+AggregateHydrationBenchmarks.Ardalis_AggregateHydration_ZeroEvents: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+Runtime = ; GC = 
+There are not any results runs
+
+AggregateHydrationBenchmarks.EricksonLopez_AggregateHydration_ZeroEvents: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+Runtime = ; GC = 
+There are not any results runs
+
+AggregateHydrationBenchmarks.Ardalis_DrainEvents_WithEvents: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+Runtime = ; GC = 
+There are not any results runs
+
+AggregateHydrationBenchmarks.EricksonLopez_DrainEvents_WithEvents: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+Runtime = ; GC = 
+There are not any results runs
+
+// * Summary *
+
+BenchmarkDotNet v0.15.8, Linux Ubuntu 26.04.1 LTS (Resolute Raccoon)
+AMD EPYC 9V74 3.64GHz, 1 CPU, 4 logical and 2 physical cores
+.NET SDK 10.0.405
+  [Host]    : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  .NET 10.0 : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+
+
+| Method                                      | Job       | Runtime   | Mean      | Error     | StdDev    | Ratio | RatioSD | Rank | Gen0   | Allocated | Alloc Ratio |
+|-------------------------------------------- |---------- |---------- |----------:|----------:|----------:|------:|--------:|-----:|-------:|----------:|------------:|
+| Ardalis_AggregateHydration_ZeroEvents       | .NET 10.0 | .NET 10.0 | 12.052 ns | 0.1031 ns | 0.0861 ns |     ? |       ? |    2 | 0.0043 |      72 B |           ? |
+| EricksonLopez_AggregateHydration_ZeroEvents | .NET 10.0 | .NET 10.0 |  5.548 ns | 0.1377 ns | 0.1352 ns |     ? |       ? |    1 | 0.0029 |      48 B |           ? |
+| Ardalis_DrainEvents_WithEvents              | .NET 10.0 | .NET 10.0 | 56.889 ns | 0.1578 ns | 0.1318 ns |     ? |       ? |    4 | 0.0119 |     200 B |           ? |
+| EricksonLopez_DrainEvents_WithEvents        | .NET 10.0 | .NET 10.0 | 48.456 ns | 0.2944 ns | 0.2754 ns |     ? |       ? |    3 | 0.0114 |     192 B |           ? |
+| Ardalis_AggregateHydration_ZeroEvents       | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |    ? |     NA |        NA |           ? |
+| EricksonLopez_AggregateHydration_ZeroEvents | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |    ? |     NA |        NA |           ? |
+| Ardalis_DrainEvents_WithEvents              | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |    ? |     NA |        NA |           ? |
+| EricksonLopez_DrainEvents_WithEvents        | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |    ? |     NA |        NA |           ? |
+| Ardalis_AggregateHydration_ZeroEvents       | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |    ? |     NA |        NA |           ? |
+| EricksonLopez_AggregateHydration_ZeroEvents | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |    ? |     NA |        NA |           ? |
+| Ardalis_DrainEvents_WithEvents              | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |    ? |     NA |        NA |           ? |
+| EricksonLopez_DrainEvents_WithEvents        | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |    ? |     NA |        NA |           ? |
+
+Benchmarks with issues:
+  AggregateHydrationBenchmarks.Ardalis_AggregateHydration_ZeroEvents: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+  AggregateHydrationBenchmarks.EricksonLopez_AggregateHydration_ZeroEvents: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+  AggregateHydrationBenchmarks.Ardalis_DrainEvents_WithEvents: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+  AggregateHydrationBenchmarks.EricksonLopez_DrainEvents_WithEvents: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+  AggregateHydrationBenchmarks.Ardalis_AggregateHydration_ZeroEvents: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+  AggregateHydrationBenchmarks.EricksonLopez_AggregateHydration_ZeroEvents: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+  AggregateHydrationBenchmarks.Ardalis_DrainEvents_WithEvents: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+  AggregateHydrationBenchmarks.EricksonLopez_DrainEvents_WithEvents: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+
+// * Warnings *
+BaselineCustomAnalyzer
+  Summary -> A question mark '?' symbol indicates that it was not possible to compute the (Ratio, RatioSD, Alloc Ratio) column(s) because the baseline or benchmark could not be found, or the baseline value is too close to zero.
+
+// * Hints *
+Outliers
+  AggregateHydrationBenchmarks.Ardalis_AggregateHydration_ZeroEvents: .NET 10.0       -> 2 outliers were removed, 3 outliers were detected (14.41 ns, 15.24 ns, 15.59 ns)
+  AggregateHydrationBenchmarks.EricksonLopez_AggregateHydration_ZeroEvents: .NET 10.0 -> 1 outlier  was  removed (8.63 ns)
+  AggregateHydrationBenchmarks.Ardalis_DrainEvents_WithEvents: .NET 10.0              -> 2 outliers were removed (59.08 ns, 60.40 ns)
+
+// * Legends *
+  Mean        : Arithmetic mean of all measurements
+  Error       : Half of 99.9% confidence interval
+  StdDev      : Standard deviation of all measurements
+  Ratio       : Mean of the ratio distribution ([Current]/[Baseline])
+  RatioSD     : Standard deviation of the ratio distribution ([Current]/[Baseline])
+  Rank        : Relative position of current benchmark mean among all benchmarks (Arabic style)
+  Gen0        : GC Generation 0 collects per 1000 operations
+  Allocated   : Allocated memory per single operation (managed only, inclusive, 1KB = 1024B)
+  Alloc Ratio : Allocated memory ratio distribution ([Current]/[Baseline])
+  1 ns        : 1 Nanosecond (0.000000001 sec)
+
+// * Diagnostic Output - MemoryDiagnoser *
+
+
+// ***** BenchmarkRunner: End *****
+Run time: 00:01:27 (87.15 sec), executed benchmarks: 4
+
+// Found 12 benchmarks:
+//   EntityComparisonBenchmarks.Ardalis_EntityEquality_SameId: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+//   EntityComparisonBenchmarks.EricksonLopez_EntityEquality_SameId: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+//   EntityComparisonBenchmarks.Ardalis_EntityEquality_DifferentId: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+//   EntityComparisonBenchmarks.EricksonLopez_EntityEquality_DifferentId: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+//   EntityComparisonBenchmarks.Ardalis_EntityEquality_SameId: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+//   EntityComparisonBenchmarks.EricksonLopez_EntityEquality_SameId: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+//   EntityComparisonBenchmarks.Ardalis_EntityEquality_DifferentId: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+//   EntityComparisonBenchmarks.EricksonLopez_EntityEquality_DifferentId: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+//   EntityComparisonBenchmarks.Ardalis_EntityEquality_SameId: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+//   EntityComparisonBenchmarks.EricksonLopez_EntityEquality_SameId: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+//   EntityComparisonBenchmarks.Ardalis_EntityEquality_DifferentId: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+//   EntityComparisonBenchmarks.EricksonLopez_EntityEquality_DifferentId: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+
+// **************************
+// Benchmark: EntityComparisonBenchmarks.Ardalis_EntityEquality_SameId: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet "EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1.dll" --anonymousPipes 117 118 --benchmarkName EricksonLopez.SharedKernel.Benchmarks.EntityComparisonBenchmarks.Ardalis_EntityEquality_SameId --job ".NET 10.0" --benchmarkId 4 in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1/bin/Release/net10.0
+// Failed to set up high priority (Permission denied). In order to run benchmarks with high priority, make sure you have the right permissions.
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX512 BITALG+VBMI2+VNNI+VPOPCNTDQ,AVX512 IFMA+VBMI,AVX512 F+BW+CD+DQ+VL,AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: .NET 10.0
+
+OverheadJitting  1: 1 op, 173358.00 ns, 173.3580 us/op
+WorkloadJitting  1: 1 op, 229812.00 ns, 229.8120 us/op
+
+OverheadJitting  2: 16 op, 277013.00 ns, 17.3133 us/op
+WorkloadJitting  2: 16 op, 271124.00 ns, 16.9453 us/op
+
+WorkloadPilot    1: 16 op, 902.00 ns, 56.3750 ns/op
+WorkloadPilot    2: 32 op, 1052.00 ns, 32.8750 ns/op
+WorkloadPilot    3: 64 op, 1573.00 ns, 24.5781 ns/op
+WorkloadPilot    4: 128 op, 2844.00 ns, 22.2188 ns/op
+WorkloadPilot    5: 256 op, 4897.00 ns, 19.1289 ns/op
+WorkloadPilot    6: 512 op, 9524.00 ns, 18.6016 ns/op
+WorkloadPilot    7: 1024 op, 18788.00 ns, 18.3477 ns/op
+WorkloadPilot    8: 2048 op, 38428.00 ns, 18.7637 ns/op
+WorkloadPilot    9: 4096 op, 74551.00 ns, 18.2009 ns/op
+WorkloadPilot   10: 8192 op, 148652.00 ns, 18.1460 ns/op
+WorkloadPilot   11: 16384 op, 297404.00 ns, 18.1521 ns/op
+WorkloadPilot   12: 32768 op, 596179.00 ns, 18.1939 ns/op
+WorkloadPilot   13: 65536 op, 1200991.00 ns, 18.3257 ns/op
+WorkloadPilot   14: 131072 op, 2412457.00 ns, 18.4056 ns/op
+WorkloadPilot   15: 262144 op, 4830202.00 ns, 18.4258 ns/op
+WorkloadPilot   16: 524288 op, 9596398.00 ns, 18.3037 ns/op
+WorkloadPilot   17: 1048576 op, 19576549.00 ns, 18.6697 ns/op
+WorkloadPilot   18: 2097152 op, 38868193.00 ns, 18.5338 ns/op
+WorkloadPilot   19: 4194304 op, 36188598.00 ns, 8.6280 ns/op
+WorkloadPilot   20: 8388608 op, 14237248.00 ns, 1.6972 ns/op
+WorkloadPilot   21: 16777216 op, 28226467.00 ns, 1.6824 ns/op
+WorkloadPilot   22: 33554432 op, 55944484.00 ns, 1.6673 ns/op
+WorkloadPilot   23: 67108864 op, 112424547.00 ns, 1.6753 ns/op
+WorkloadPilot   24: 134217728 op, 223693571.00 ns, 1.6666 ns/op
+WorkloadPilot   25: 268435456 op, 446886877.00 ns, 1.6648 ns/op
+WorkloadPilot   26: 536870912 op, 895217354.00 ns, 1.6675 ns/op
+
+OverheadWarmup   1: 536870912 op, 904506440.00 ns, 1.6848 ns/op
+OverheadWarmup   2: 536870912 op, 787176257.00 ns, 1.4662 ns/op
+OverheadWarmup   3: 536870912 op, 788306702.00 ns, 1.4683 ns/op
+OverheadWarmup   4: 536870912 op, 789551746.00 ns, 1.4707 ns/op
+OverheadWarmup   5: 536870912 op, 787008408.00 ns, 1.4659 ns/op
+OverheadWarmup   6: 536870912 op, 790900594.00 ns, 1.4732 ns/op
+OverheadWarmup   7: 536870912 op, 787806637.00 ns, 1.4674 ns/op
+
+OverheadActual   1: 536870912 op, 790358579.00 ns, 1.4722 ns/op
+OverheadActual   2: 536870912 op, 787000383.00 ns, 1.4659 ns/op
+OverheadActual   3: 536870912 op, 790071714.00 ns, 1.4716 ns/op
+OverheadActual   4: 536870912 op, 790453963.00 ns, 1.4723 ns/op
+OverheadActual   5: 536870912 op, 789932375.00 ns, 1.4714 ns/op
+OverheadActual   6: 536870912 op, 789693499.00 ns, 1.4709 ns/op
+OverheadActual   7: 536870912 op, 786867653.00 ns, 1.4657 ns/op
+OverheadActual   8: 536870912 op, 790360893.00 ns, 1.4722 ns/op
+OverheadActual   9: 536870912 op, 789912415.00 ns, 1.4713 ns/op
+OverheadActual  10: 536870912 op, 787147080.00 ns, 1.4662 ns/op
+OverheadActual  11: 536870912 op, 786820588.00 ns, 1.4656 ns/op
+OverheadActual  12: 536870912 op, 787459536.00 ns, 1.4668 ns/op
+OverheadActual  13: 536870912 op, 791201150.00 ns, 1.4737 ns/op
+OverheadActual  14: 536870912 op, 792445669.00 ns, 1.4760 ns/op
+OverheadActual  15: 536870912 op, 790082688.00 ns, 1.4716 ns/op
+
+WorkloadWarmup   1: 536870912 op, 900605054.00 ns, 1.6775 ns/op
+WorkloadWarmup   2: 536870912 op, 893884072.00 ns, 1.6650 ns/op
+WorkloadWarmup   3: 536870912 op, 895284539.00 ns, 1.6676 ns/op
+WorkloadWarmup   4: 536870912 op, 896212444.00 ns, 1.6693 ns/op
+WorkloadWarmup   5: 536870912 op, 900581480.00 ns, 1.6775 ns/op
+WorkloadWarmup   6: 536870912 op, 899382865.00 ns, 1.6752 ns/op
+WorkloadWarmup   7: 536870912 op, 900296717.00 ns, 1.6769 ns/op
+WorkloadWarmup   8: 536870912 op, 894133995.00 ns, 1.6655 ns/op
+
+// BeforeActualRun
+WorkloadActual   1: 536870912 op, 901377450.00 ns, 1.6789 ns/op
+WorkloadActual   2: 536870912 op, 895614411.00 ns, 1.6682 ns/op
+WorkloadActual   3: 536870912 op, 896363893.00 ns, 1.6696 ns/op
+WorkloadActual   4: 536870912 op, 892685024.00 ns, 1.6628 ns/op
+WorkloadActual   5: 536870912 op, 898687006.00 ns, 1.6739 ns/op
+WorkloadActual   6: 536870912 op, 902086159.00 ns, 1.6803 ns/op
+WorkloadActual   7: 536870912 op, 900323898.00 ns, 1.6770 ns/op
+WorkloadActual   8: 536870912 op, 898512153.00 ns, 1.6736 ns/op
+WorkloadActual   9: 536870912 op, 891609960.00 ns, 1.6608 ns/op
+WorkloadActual  10: 536870912 op, 894463452.00 ns, 1.6661 ns/op
+WorkloadActual  11: 536870912 op, 894107197.00 ns, 1.6654 ns/op
+WorkloadActual  12: 536870912 op, 894095835.00 ns, 1.6654 ns/op
+WorkloadActual  13: 536870912 op, 893643277.00 ns, 1.6645 ns/op
+WorkloadActual  14: 536870912 op, 894955385.00 ns, 1.6670 ns/op
+WorkloadActual  15: 536870912 op, 895689937.00 ns, 1.6684 ns/op
+
+// AfterActualRun
+WorkloadResult   1: 536870912 op, 111445075.00 ns, 0.2076 ns/op
+WorkloadResult   2: 536870912 op, 105682036.00 ns, 0.1968 ns/op
+WorkloadResult   3: 536870912 op, 106431518.00 ns, 0.1982 ns/op
+WorkloadResult   4: 536870912 op, 102752649.00 ns, 0.1914 ns/op
+WorkloadResult   5: 536870912 op, 108754631.00 ns, 0.2026 ns/op
+WorkloadResult   6: 536870912 op, 112153784.00 ns, 0.2089 ns/op
+WorkloadResult   7: 536870912 op, 110391523.00 ns, 0.2056 ns/op
+WorkloadResult   8: 536870912 op, 108579778.00 ns, 0.2022 ns/op
+WorkloadResult   9: 536870912 op, 101677585.00 ns, 0.1894 ns/op
+WorkloadResult  10: 536870912 op, 104531077.00 ns, 0.1947 ns/op
+WorkloadResult  11: 536870912 op, 104174822.00 ns, 0.1940 ns/op
+WorkloadResult  12: 536870912 op, 104163460.00 ns, 0.1940 ns/op
+WorkloadResult  13: 536870912 op, 103710902.00 ns, 0.1932 ns/op
+WorkloadResult  14: 536870912 op, 105023010.00 ns, 0.1956 ns/op
+WorkloadResult  15: 536870912 op, 105757562.00 ns, 0.1970 ns/op
+// GC:  0 0 0 0 536870912
+// Threading:  0 0 536870912
+
+// AfterAll
+// Benchmark Process 3823 has exited with code 0.
+
+Mean = 0.198 ns, StdErr = 0.002 ns (0.78%), N = 15, StdDev = 0.006 ns
+Min = 0.189 ns, Q1 = 0.194 ns, Median = 0.197 ns, Q3 = 0.202 ns, Max = 0.209 ns
+IQR = 0.008 ns, LowerFence = 0.181 ns, UpperFence = 0.215 ns
+ConfidenceInterval = [0.192 ns; 0.204 ns] (CI 99.9%), Margin = 0.006 ns (3.22% of Mean)
+Skewness = 0.45, Kurtosis = 1.82, MValue = 2
+
+// ** Remained 32 (71.1 %) benchmark(s) to run. Estimated finish 2026-12-13 15:21 (0h 5m from now) **
+// **************************
+// Benchmark: EntityComparisonBenchmarks.EricksonLopez_EntityEquality_SameId: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet "EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1.dll" --anonymousPipes 117 118 --benchmarkName EricksonLopez.SharedKernel.Benchmarks.EntityComparisonBenchmarks.EricksonLopez_EntityEquality_SameId --job ".NET 10.0" --benchmarkId 5 in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1/bin/Release/net10.0
+// Failed to set up high priority (Permission denied). In order to run benchmarks with high priority, make sure you have the right permissions.
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX512 BITALG+VBMI2+VNNI+VPOPCNTDQ,AVX512 IFMA+VBMI,AVX512 F+BW+CD+DQ+VL,AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: .NET 10.0
+
+OverheadJitting  1: 1 op, 173590.00 ns, 173.5900 us/op
+WorkloadJitting  1: 1 op, 308093.00 ns, 308.0930 us/op
+
+OverheadJitting  2: 16 op, 281322.00 ns, 17.5826 us/op
+WorkloadJitting  2: 16 op, 270666.00 ns, 16.9166 us/op
+
+WorkloadPilot    1: 16 op, 1422.00 ns, 88.8750 ns/op
+WorkloadPilot    2: 32 op, 1552.00 ns, 48.5000 ns/op
+WorkloadPilot    3: 64 op, 2013.00 ns, 31.4531 ns/op
+WorkloadPilot    4: 128 op, 3406.00 ns, 26.6094 ns/op
+WorkloadPilot    5: 256 op, 5819.00 ns, 22.7305 ns/op
+WorkloadPilot    6: 512 op, 11177.00 ns, 21.8301 ns/op
+WorkloadPilot    7: 1024 op, 21893.00 ns, 21.3799 ns/op
+WorkloadPilot    8: 2048 op, 42553.00 ns, 20.7778 ns/op
+WorkloadPilot    9: 4096 op, 84507.00 ns, 20.6316 ns/op
+WorkloadPilot   10: 8192 op, 187251.00 ns, 22.8578 ns/op
+WorkloadPilot   11: 16384 op, 337416.00 ns, 20.5942 ns/op
+WorkloadPilot   12: 32768 op, 688493.00 ns, 21.0111 ns/op
+WorkloadPilot   13: 65536 op, 1362765.00 ns, 20.7941 ns/op
+WorkloadPilot   14: 131072 op, 2718570.00 ns, 20.7410 ns/op
+WorkloadPilot   15: 262144 op, 5421706.00 ns, 20.6822 ns/op
+WorkloadPilot   16: 524288 op, 10816321.00 ns, 20.6305 ns/op
+WorkloadPilot   17: 1048576 op, 21663779.00 ns, 20.6602 ns/op
+WorkloadPilot   18: 2097152 op, 43327968.00 ns, 20.6604 ns/op
+WorkloadPilot   19: 4194304 op, 89428466.00 ns, 21.3214 ns/op
+WorkloadPilot   20: 8388608 op, 66898187.00 ns, 7.9749 ns/op
+WorkloadPilot   21: 16777216 op, 70448054.00 ns, 4.1990 ns/op
+WorkloadPilot   22: 33554432 op, 140858512.00 ns, 4.1979 ns/op
+WorkloadPilot   23: 67108864 op, 282663288.00 ns, 4.2120 ns/op
+WorkloadPilot   24: 134217728 op, 564444474.00 ns, 4.2054 ns/op
+
+OverheadWarmup   1: 134217728 op, 290064644.00 ns, 2.1612 ns/op
+OverheadWarmup   2: 134217728 op, 197091019.00 ns, 1.4684 ns/op
+OverheadWarmup   3: 134217728 op, 196876946.00 ns, 1.4668 ns/op
+OverheadWarmup   4: 134217728 op, 198113693.00 ns, 1.4761 ns/op
+OverheadWarmup   5: 134217728 op, 196840661.00 ns, 1.4666 ns/op
+OverheadWarmup   6: 134217728 op, 197580174.00 ns, 1.4721 ns/op
+OverheadWarmup   7: 134217728 op, 196858728.00 ns, 1.4667 ns/op
+
+OverheadActual   1: 134217728 op, 196695964.00 ns, 1.4655 ns/op
+OverheadActual   2: 134217728 op, 196830616.00 ns, 1.4665 ns/op
+OverheadActual   3: 134217728 op, 196859685.00 ns, 1.4667 ns/op
+OverheadActual   4: 134217728 op, 196897554.00 ns, 1.4670 ns/op
+OverheadActual   5: 134217728 op, 196973309.00 ns, 1.4676 ns/op
+OverheadActual   6: 134217728 op, 198196349.00 ns, 1.4767 ns/op
+OverheadActual   7: 134217728 op, 196999218.00 ns, 1.4678 ns/op
+OverheadActual   8: 134217728 op, 197222484.00 ns, 1.4694 ns/op
+OverheadActual   9: 134217728 op, 196813348.00 ns, 1.4664 ns/op
+OverheadActual  10: 134217728 op, 197026839.00 ns, 1.4680 ns/op
+OverheadActual  11: 134217728 op, 196679427.00 ns, 1.4654 ns/op
+OverheadActual  12: 134217728 op, 196843393.00 ns, 1.4666 ns/op
+OverheadActual  13: 134217728 op, 197164837.00 ns, 1.4690 ns/op
+OverheadActual  14: 134217728 op, 197091517.00 ns, 1.4684 ns/op
+OverheadActual  15: 134217728 op, 197818611.00 ns, 1.4739 ns/op
+
+WorkloadWarmup   1: 134217728 op, 577081892.00 ns, 4.2996 ns/op
+WorkloadWarmup   2: 134217728 op, 567356658.00 ns, 4.2271 ns/op
+WorkloadWarmup   3: 134217728 op, 563479734.00 ns, 4.1983 ns/op
+WorkloadWarmup   4: 134217728 op, 575630688.00 ns, 4.2888 ns/op
+WorkloadWarmup   5: 134217728 op, 564010742.00 ns, 4.2022 ns/op
+WorkloadWarmup   6: 134217728 op, 563649267.00 ns, 4.1995 ns/op
+WorkloadWarmup   7: 134217728 op, 563735808.00 ns, 4.2002 ns/op
+WorkloadWarmup   8: 134217728 op, 563401716.00 ns, 4.1977 ns/op
+
+// BeforeActualRun
+WorkloadActual   1: 134217728 op, 563734717.00 ns, 4.2002 ns/op
+WorkloadActual   2: 134217728 op, 564511845.00 ns, 4.2059 ns/op
+WorkloadActual   3: 134217728 op, 563858853.00 ns, 4.2011 ns/op
+WorkloadActual   4: 134217728 op, 563737851.00 ns, 4.2002 ns/op
+WorkloadActual   5: 134217728 op, 563860426.00 ns, 4.2011 ns/op
+WorkloadActual   6: 134217728 op, 564505796.00 ns, 4.2059 ns/op
+WorkloadActual   7: 134217728 op, 563413273.00 ns, 4.1978 ns/op
+WorkloadActual   8: 134217728 op, 569742688.00 ns, 4.2449 ns/op
+WorkloadActual   9: 134217728 op, 563073793.00 ns, 4.1952 ns/op
+WorkloadActual  10: 134217728 op, 582217684.00 ns, 4.3379 ns/op
+WorkloadActual  11: 134217728 op, 563547785.00 ns, 4.1988 ns/op
+WorkloadActual  12: 134217728 op, 563624397.00 ns, 4.1993 ns/op
+WorkloadActual  13: 134217728 op, 563704346.00 ns, 4.1999 ns/op
+WorkloadActual  14: 134217728 op, 563833900.00 ns, 4.2009 ns/op
+WorkloadActual  15: 134217728 op, 563295196.00 ns, 4.1969 ns/op
+
+// AfterActualRun
+WorkloadResult   1: 134217728 op, 366761408.00 ns, 2.7326 ns/op
+WorkloadResult   2: 134217728 op, 367538536.00 ns, 2.7384 ns/op
+WorkloadResult   3: 134217728 op, 366885544.00 ns, 2.7335 ns/op
+WorkloadResult   4: 134217728 op, 366764542.00 ns, 2.7326 ns/op
+WorkloadResult   5: 134217728 op, 366887117.00 ns, 2.7335 ns/op
+WorkloadResult   6: 134217728 op, 367532487.00 ns, 2.7383 ns/op
+WorkloadResult   7: 134217728 op, 366439964.00 ns, 2.7302 ns/op
+WorkloadResult   8: 134217728 op, 366100484.00 ns, 2.7277 ns/op
+WorkloadResult   9: 134217728 op, 366574476.00 ns, 2.7312 ns/op
+WorkloadResult  10: 134217728 op, 366651088.00 ns, 2.7318 ns/op
+WorkloadResult  11: 134217728 op, 366731037.00 ns, 2.7324 ns/op
+WorkloadResult  12: 134217728 op, 366860591.00 ns, 2.7333 ns/op
+WorkloadResult  13: 134217728 op, 366321887.00 ns, 2.7293 ns/op
+// GC:  0 0 0 0 134217728
+// Threading:  0 0 134217728
+
+// AfterAll
+// Benchmark Process 3852 has exited with code 0.
+
+Mean = 2.733 ns, StdErr = 0.001 ns (0.03%), N = 13, StdDev = 0.003 ns
+Min = 2.728 ns, Q1 = 2.731 ns, Median = 2.733 ns, Q3 = 2.734 ns, Max = 2.738 ns
+IQR = 0.002 ns, LowerFence = 2.728 ns, UpperFence = 2.737 ns
+ConfidenceInterval = [2.729 ns; 2.736 ns] (CI 99.9%), Margin = 0.004 ns (0.13% of Mean)
+Skewness = 0.5, Kurtosis = 2.54, MValue = 2
+
+// ** Remained 31 (68.9 %) benchmark(s) to run. Estimated finish 2026-12-13 15:22 (0h 5m from now) **
+// **************************
+// Benchmark: EntityComparisonBenchmarks.Ardalis_EntityEquality_DifferentId: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet "EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1.dll" --anonymousPipes 117 118 --benchmarkName EricksonLopez.SharedKernel.Benchmarks.EntityComparisonBenchmarks.Ardalis_EntityEquality_DifferentId --job ".NET 10.0" --benchmarkId 6 in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1/bin/Release/net10.0
+// Failed to set up high priority (Permission denied). In order to run benchmarks with high priority, make sure you have the right permissions.
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX512 BITALG+VBMI2+VNNI+VPOPCNTDQ,AVX512 IFMA+VBMI,AVX512 F+BW+CD+DQ+VL,AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: .NET 10.0
+
+OverheadJitting  1: 1 op, 164795.00 ns, 164.7950 us/op
+WorkloadJitting  1: 1 op, 266477.00 ns, 266.4770 us/op
+
+OverheadJitting  2: 16 op, 297012.00 ns, 18.5633 us/op
+WorkloadJitting  2: 16 op, 270984.00 ns, 16.9365 us/op
+
+WorkloadPilot    1: 16 op, 1042.00 ns, 65.1250 ns/op
+WorkloadPilot    2: 32 op, 1242.00 ns, 38.8125 ns/op
+WorkloadPilot    3: 64 op, 1702.00 ns, 26.5938 ns/op
+WorkloadPilot    4: 128 op, 3095.00 ns, 24.1797 ns/op
+WorkloadPilot    5: 256 op, 5037.00 ns, 19.6758 ns/op
+WorkloadPilot    6: 512 op, 9554.00 ns, 18.6602 ns/op
+WorkloadPilot    7: 1024 op, 18798.00 ns, 18.3574 ns/op
+WorkloadPilot    8: 2048 op, 39209.00 ns, 19.1450 ns/op
+WorkloadPilot    9: 4096 op, 74511.00 ns, 18.1912 ns/op
+WorkloadPilot   10: 8192 op, 154100.00 ns, 18.8110 ns/op
+WorkloadPilot   11: 16384 op, 297223.00 ns, 18.1411 ns/op
+WorkloadPilot   12: 32768 op, 593475.00 ns, 18.1114 ns/op
+WorkloadPilot   13: 65536 op, 1209904.00 ns, 18.4617 ns/op
+WorkloadPilot   14: 131072 op, 2435309.00 ns, 18.5799 ns/op
+WorkloadPilot   15: 262144 op, 4848716.00 ns, 18.4964 ns/op
+WorkloadPilot   16: 524288 op, 9631004.00 ns, 18.3697 ns/op
+WorkloadPilot   17: 1048576 op, 19254267.00 ns, 18.3623 ns/op
+WorkloadPilot   18: 2097152 op, 38353797.00 ns, 18.2885 ns/op
+WorkloadPilot   19: 4194304 op, 76907273.00 ns, 18.3361 ns/op
+WorkloadPilot   20: 8388608 op, 61972387.00 ns, 7.3877 ns/op
+WorkloadPilot   21: 16777216 op, 28154531.00 ns, 1.6781 ns/op
+WorkloadPilot   22: 33554432 op, 56541943.00 ns, 1.6851 ns/op
+WorkloadPilot   23: 67108864 op, 111495936.00 ns, 1.6614 ns/op
+WorkloadPilot   24: 134217728 op, 222628187.00 ns, 1.6587 ns/op
+WorkloadPilot   25: 268435456 op, 445580331.00 ns, 1.6599 ns/op
+WorkloadPilot   26: 536870912 op, 896246209.00 ns, 1.6694 ns/op
+
+OverheadWarmup   1: 536870912 op, 1321072597.00 ns, 2.4607 ns/op
+OverheadWarmup   2: 536870912 op, 789647124.00 ns, 1.4708 ns/op
+OverheadWarmup   3: 536870912 op, 787385545.00 ns, 1.4666 ns/op
+OverheadWarmup   4: 536870912 op, 787505019.00 ns, 1.4668 ns/op
+OverheadWarmup   5: 536870912 op, 790932203.00 ns, 1.4732 ns/op
+OverheadWarmup   6: 536870912 op, 787708323.00 ns, 1.4672 ns/op
+OverheadWarmup   7: 536870912 op, 787646782.00 ns, 1.4671 ns/op
+OverheadWarmup   8: 536870912 op, 787429002.00 ns, 1.4667 ns/op
+OverheadWarmup   9: 536870912 op, 795442612.00 ns, 1.4816 ns/op
+OverheadWarmup  10: 536870912 op, 788404647.00 ns, 1.4685 ns/op
+
+OverheadActual   1: 536870912 op, 787279036.00 ns, 1.4664 ns/op
+OverheadActual   2: 536870912 op, 787577544.00 ns, 1.4670 ns/op
+OverheadActual   3: 536870912 op, 787260388.00 ns, 1.4664 ns/op
+OverheadActual   4: 536870912 op, 800358173.00 ns, 1.4908 ns/op
+OverheadActual   5: 536870912 op, 787682585.00 ns, 1.4672 ns/op
+OverheadActual   6: 536870912 op, 788370330.00 ns, 1.4685 ns/op
+OverheadActual   7: 536870912 op, 790657573.00 ns, 1.4727 ns/op
+OverheadActual   8: 536870912 op, 792082923.00 ns, 1.4754 ns/op
+OverheadActual   9: 536870912 op, 793366680.00 ns, 1.4778 ns/op
+OverheadActual  10: 536870912 op, 787393342.00 ns, 1.4666 ns/op
+OverheadActual  11: 536870912 op, 789946015.00 ns, 1.4714 ns/op
+OverheadActual  12: 536870912 op, 790701038.00 ns, 1.4728 ns/op
+OverheadActual  13: 536870912 op, 789748358.00 ns, 1.4710 ns/op
+OverheadActual  14: 536870912 op, 787108193.00 ns, 1.4661 ns/op
+OverheadActual  15: 536870912 op, 787267010.00 ns, 1.4664 ns/op
+
+WorkloadWarmup   1: 536870912 op, 889883735.00 ns, 1.6575 ns/op
+WorkloadWarmup   2: 536870912 op, 891810106.00 ns, 1.6611 ns/op
+WorkloadWarmup   3: 536870912 op, 889205716.00 ns, 1.6563 ns/op
+WorkloadWarmup   4: 536870912 op, 889139288.00 ns, 1.6562 ns/op
+WorkloadWarmup   5: 536870912 op, 889643244.00 ns, 1.6571 ns/op
+WorkloadWarmup   6: 536870912 op, 891588673.00 ns, 1.6607 ns/op
+WorkloadWarmup   7: 536870912 op, 888729323.00 ns, 1.6554 ns/op
+
+// BeforeActualRun
+WorkloadActual   1: 536870912 op, 896033678.00 ns, 1.6690 ns/op
+WorkloadActual   2: 536870912 op, 891594138.00 ns, 1.6607 ns/op
+WorkloadActual   3: 536870912 op, 890224545.00 ns, 1.6582 ns/op
+WorkloadActual   4: 536870912 op, 895439263.00 ns, 1.6679 ns/op
+WorkloadActual   5: 536870912 op, 896619109.00 ns, 1.6701 ns/op
+WorkloadActual   6: 536870912 op, 898519414.00 ns, 1.6736 ns/op
+WorkloadActual   7: 536870912 op, 896125654.00 ns, 1.6692 ns/op
+WorkloadActual   8: 536870912 op, 890680157.00 ns, 1.6590 ns/op
+WorkloadActual   9: 536870912 op, 894732575.00 ns, 1.6666 ns/op
+WorkloadActual  10: 536870912 op, 890660499.00 ns, 1.6590 ns/op
+WorkloadActual  11: 536870912 op, 891436021.00 ns, 1.6604 ns/op
+WorkloadActual  12: 536870912 op, 889552508.00 ns, 1.6569 ns/op
+WorkloadActual  13: 536870912 op, 889957663.00 ns, 1.6577 ns/op
+WorkloadActual  14: 536870912 op, 891156950.00 ns, 1.6599 ns/op
+WorkloadActual  15: 536870912 op, 893465011.00 ns, 1.6642 ns/op
+
+// AfterActualRun
+WorkloadResult   1: 536870912 op, 107663348.00 ns, 0.2005 ns/op
+WorkloadResult   2: 536870912 op, 103223808.00 ns, 0.1923 ns/op
+WorkloadResult   3: 536870912 op, 101854215.00 ns, 0.1897 ns/op
+WorkloadResult   4: 536870912 op, 107068933.00 ns, 0.1994 ns/op
+WorkloadResult   5: 536870912 op, 108248779.00 ns, 0.2016 ns/op
+WorkloadResult   6: 536870912 op, 110149084.00 ns, 0.2052 ns/op
+WorkloadResult   7: 536870912 op, 107755324.00 ns, 0.2007 ns/op
+WorkloadResult   8: 536870912 op, 102309827.00 ns, 0.1906 ns/op
+WorkloadResult   9: 536870912 op, 106362245.00 ns, 0.1981 ns/op
+WorkloadResult  10: 536870912 op, 102290169.00 ns, 0.1905 ns/op
+WorkloadResult  11: 536870912 op, 103065691.00 ns, 0.1920 ns/op
+WorkloadResult  12: 536870912 op, 101182178.00 ns, 0.1885 ns/op
+WorkloadResult  13: 536870912 op, 101587333.00 ns, 0.1892 ns/op
+WorkloadResult  14: 536870912 op, 102786620.00 ns, 0.1915 ns/op
+WorkloadResult  15: 536870912 op, 105094681.00 ns, 0.1958 ns/op
+// GC:  0 0 0 32 536870912
+// Threading:  0 0 536870912
+
+// AfterAll
+// Benchmark Process 3868 has exited with code 0.
+
+Mean = 0.195 ns, StdErr = 0.001 ns (0.72%), N = 15, StdDev = 0.005 ns
+Min = 0.188 ns, Q1 = 0.191 ns, Median = 0.192 ns, Q3 = 0.200 ns, Max = 0.205 ns
+IQR = 0.009 ns, LowerFence = 0.176 ns, UpperFence = 0.214 ns
+ConfidenceInterval = [0.189 ns; 0.201 ns] (CI 99.9%), Margin = 0.006 ns (2.98% of Mean)
+Skewness = 0.37, Kurtosis = 1.51, MValue = 2
+
+// ** Remained 30 (66.7 %) benchmark(s) to run. Estimated finish 2026-12-13 15:24 (0h 6m from now) **
+// **************************
+// Benchmark: EntityComparisonBenchmarks.EricksonLopez_EntityEquality_DifferentId: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet "EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1.dll" --anonymousPipes 117 118 --benchmarkName EricksonLopez.SharedKernel.Benchmarks.EntityComparisonBenchmarks.EricksonLopez_EntityEquality_DifferentId --job ".NET 10.0" --benchmarkId 7 in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1/bin/Release/net10.0
+// Failed to set up high priority (Permission denied). In order to run benchmarks with high priority, make sure you have the right permissions.
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX512 BITALG+VBMI2+VNNI+VPOPCNTDQ,AVX512 IFMA+VBMI,AVX512 F+BW+CD+DQ+VL,AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: .NET 10.0
+
+OverheadJitting  1: 1 op, 170155.00 ns, 170.1550 us/op
+WorkloadJitting  1: 1 op, 348112.00 ns, 348.1120 us/op
+
+OverheadJitting  2: 16 op, 292218.00 ns, 18.2636 us/op
+WorkloadJitting  2: 16 op, 272368.00 ns, 17.0230 us/op
+
+WorkloadPilot    1: 16 op, 1212.00 ns, 75.7500 ns/op
+WorkloadPilot    2: 32 op, 1562.00 ns, 48.8125 ns/op
+WorkloadPilot    3: 64 op, 2053.00 ns, 32.0781 ns/op
+WorkloadPilot    4: 128 op, 3405.00 ns, 26.6016 ns/op
+WorkloadPilot    5: 256 op, 5989.00 ns, 23.3945 ns/op
+WorkloadPilot    6: 512 op, 11307.00 ns, 22.0840 ns/op
+WorkloadPilot    7: 1024 op, 21683.00 ns, 21.1748 ns/op
+WorkloadPilot    8: 2048 op, 42974.00 ns, 20.9834 ns/op
+WorkloadPilot    9: 4096 op, 84977.00 ns, 20.7463 ns/op
+WorkloadPilot   10: 8192 op, 189935.00 ns, 23.1854 ns/op
+WorkloadPilot   11: 16384 op, 339108.00 ns, 20.6975 ns/op
+WorkloadPilot   12: 32768 op, 679308.00 ns, 20.7308 ns/op
+WorkloadPilot   13: 65536 op, 1378486.00 ns, 21.0340 ns/op
+WorkloadPilot   14: 131072 op, 2734439.00 ns, 20.8621 ns/op
+WorkloadPilot   15: 262144 op, 5460344.00 ns, 20.8296 ns/op
+WorkloadPilot   16: 524288 op, 10890514.00 ns, 20.7720 ns/op
+WorkloadPilot   17: 1048576 op, 21837132.00 ns, 20.8255 ns/op
+WorkloadPilot   18: 2097152 op, 43534553.00 ns, 20.7589 ns/op
+WorkloadPilot   19: 4194304 op, 34298910.00 ns, 8.1775 ns/op
+WorkloadPilot   20: 8388608 op, 36826008.00 ns, 4.3900 ns/op
+WorkloadPilot   21: 16777216 op, 74463002.00 ns, 4.4383 ns/op
+WorkloadPilot   22: 33554432 op, 149113424.00 ns, 4.4439 ns/op
+WorkloadPilot   23: 67108864 op, 296998317.00 ns, 4.4256 ns/op
+WorkloadPilot   24: 134217728 op, 594408890.00 ns, 4.4287 ns/op
+
+OverheadWarmup   1: 134217728 op, 289263031.00 ns, 2.1552 ns/op
+OverheadWarmup   2: 134217728 op, 196894692.00 ns, 1.4670 ns/op
+OverheadWarmup   3: 134217728 op, 199262241.00 ns, 1.4846 ns/op
+OverheadWarmup   4: 134217728 op, 196740061.00 ns, 1.4658 ns/op
+OverheadWarmup   5: 134217728 op, 196887786.00 ns, 1.4669 ns/op
+OverheadWarmup   6: 134217728 op, 196780722.00 ns, 1.4661 ns/op
+
+OverheadActual   1: 134217728 op, 196756867.00 ns, 1.4660 ns/op
+OverheadActual   2: 134217728 op, 197290585.00 ns, 1.4699 ns/op
+OverheadActual   3: 134217728 op, 196992028.00 ns, 1.4677 ns/op
+OverheadActual   4: 134217728 op, 196844829.00 ns, 1.4666 ns/op
+OverheadActual   5: 134217728 op, 196756687.00 ns, 1.4660 ns/op
+OverheadActual   6: 134217728 op, 202748733.00 ns, 1.5106 ns/op
+OverheadActual   7: 134217728 op, 197194351.00 ns, 1.4692 ns/op
+OverheadActual   8: 134217728 op, 199080821.00 ns, 1.4833 ns/op
+OverheadActual   9: 134217728 op, 199158587.00 ns, 1.4838 ns/op
+OverheadActual  10: 134217728 op, 199095553.00 ns, 1.4834 ns/op
+OverheadActual  11: 134217728 op, 199087732.00 ns, 1.4833 ns/op
+OverheadActual  12: 134217728 op, 199534078.00 ns, 1.4866 ns/op
+OverheadActual  13: 134217728 op, 198985939.00 ns, 1.4826 ns/op
+OverheadActual  14: 134217728 op, 199721558.00 ns, 1.4880 ns/op
+OverheadActual  15: 134217728 op, 199128792.00 ns, 1.4836 ns/op
+
+WorkloadWarmup   1: 134217728 op, 593232189.00 ns, 4.4199 ns/op
+WorkloadWarmup   2: 134217728 op, 594102359.00 ns, 4.4264 ns/op
+WorkloadWarmup   3: 134217728 op, 594080079.00 ns, 4.4262 ns/op
+WorkloadWarmup   4: 134217728 op, 601916055.00 ns, 4.4846 ns/op
+WorkloadWarmup   5: 134217728 op, 593756740.00 ns, 4.4238 ns/op
+WorkloadWarmup   6: 134217728 op, 594796598.00 ns, 4.4316 ns/op
+
+// BeforeActualRun
+WorkloadActual   1: 134217728 op, 594633112.00 ns, 4.4304 ns/op
+WorkloadActual   2: 134217728 op, 596030439.00 ns, 4.4408 ns/op
+WorkloadActual   3: 134217728 op, 594729848.00 ns, 4.4311 ns/op
+WorkloadActual   4: 134217728 op, 594947437.00 ns, 4.4327 ns/op
+WorkloadActual   5: 134217728 op, 595367861.00 ns, 4.4358 ns/op
+WorkloadActual   6: 134217728 op, 594337821.00 ns, 4.4282 ns/op
+WorkloadActual   7: 134217728 op, 593535953.00 ns, 4.4222 ns/op
+WorkloadActual   8: 134217728 op, 601795852.00 ns, 4.4837 ns/op
+WorkloadActual   9: 134217728 op, 592820369.00 ns, 4.4169 ns/op
+WorkloadActual  10: 134217728 op, 594434796.00 ns, 4.4289 ns/op
+WorkloadActual  11: 134217728 op, 593683091.00 ns, 4.4233 ns/op
+WorkloadActual  12: 134217728 op, 594087086.00 ns, 4.4263 ns/op
+WorkloadActual  13: 134217728 op, 594694054.00 ns, 4.4308 ns/op
+WorkloadActual  14: 134217728 op, 596015243.00 ns, 4.4407 ns/op
+WorkloadActual  15: 134217728 op, 594985100.00 ns, 4.4330 ns/op
+
+// AfterActualRun
+WorkloadResult   1: 134217728 op, 395552291.00 ns, 2.9471 ns/op
+WorkloadResult   2: 134217728 op, 396949618.00 ns, 2.9575 ns/op
+WorkloadResult   3: 134217728 op, 395649027.00 ns, 2.9478 ns/op
+WorkloadResult   4: 134217728 op, 395866616.00 ns, 2.9494 ns/op
+WorkloadResult   5: 134217728 op, 396287040.00 ns, 2.9526 ns/op
+WorkloadResult   6: 134217728 op, 395257000.00 ns, 2.9449 ns/op
+WorkloadResult   7: 134217728 op, 394455132.00 ns, 2.9389 ns/op
+WorkloadResult   8: 134217728 op, 393739548.00 ns, 2.9336 ns/op
+WorkloadResult   9: 134217728 op, 395353975.00 ns, 2.9456 ns/op
+WorkloadResult  10: 134217728 op, 394602270.00 ns, 2.9400 ns/op
+WorkloadResult  11: 134217728 op, 395006265.00 ns, 2.9430 ns/op
+WorkloadResult  12: 134217728 op, 395613233.00 ns, 2.9475 ns/op
+WorkloadResult  13: 134217728 op, 396934422.00 ns, 2.9574 ns/op
+WorkloadResult  14: 134217728 op, 395904279.00 ns, 2.9497 ns/op
+// GC:  0 0 0 0 134217728
+// Threading:  0 0 134217728
+
+// AfterAll
+// Benchmark Process 3898 has exited with code 0.
+
+Mean = 2.947 ns, StdErr = 0.002 ns (0.06%), N = 14, StdDev = 0.007 ns
+Min = 2.934 ns, Q1 = 2.943 ns, Median = 2.947 ns, Q3 = 2.950 ns, Max = 2.958 ns
+IQR = 0.006 ns, LowerFence = 2.934 ns, UpperFence = 2.959 ns
+ConfidenceInterval = [2.939 ns; 2.954 ns] (CI 99.9%), Margin = 0.008 ns (0.26% of Mean)
+Skewness = -0.12, Kurtosis = 2.29, MValue = 2
+
+// ** Remained 29 (64.4 %) benchmark(s) to run. Estimated finish 2026-12-13 15:24 (0h 6m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net8.0 (.NETCoreApp,Version=v8.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj (in 233 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 28 (62.2 %) benchmark(s) to run. Estimated finish 2026-12-13 15:23 (0h 5m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net8.0 (.NETCoreApp,Version=v8.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj (in 233 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 27 (60.0 %) benchmark(s) to run. Estimated finish 2026-12-13 15:23 (0h 5m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net8.0 (.NETCoreApp,Version=v8.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj (in 233 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 26 (57.8 %) benchmark(s) to run. Estimated finish 2026-12-13 15:22 (0h 4m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net8.0 (.NETCoreApp,Version=v8.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj (in 233 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 25 (55.6 %) benchmark(s) to run. Estimated finish 2026-12-13 15:22 (0h 4m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net9.0 (.NETCoreApp,Version=v9.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj (in 230 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 24 (53.3 %) benchmark(s) to run. Estimated finish 2026-12-13 15:21 (0h 3m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net9.0 (.NETCoreApp,Version=v9.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj (in 230 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 23 (51.1 %) benchmark(s) to run. Estimated finish 2026-12-13 15:21 (0h 3m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net9.0 (.NETCoreApp,Version=v9.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj (in 230 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 22 (48.9 %) benchmark(s) to run. Estimated finish 2026-12-13 15:21 (0h 3m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net9.0 (.NETCoreApp,Version=v9.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj (in 230 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 21 (46.7 %) benchmark(s) to run. Estimated finish 2026-12-13 15:21 (0h 3m from now) **
+// ***** BenchmarkRunner: Finish  *****
+
+// * Export *
+  benchmarks/results/results/EricksonLopez.SharedKernel.Benchmarks.EntityComparisonBenchmarks-report.csv
+  benchmarks/results/results/EricksonLopez.SharedKernel.Benchmarks.EntityComparisonBenchmarks-report-github.md
+  benchmarks/results/results/EricksonLopez.SharedKernel.Benchmarks.EntityComparisonBenchmarks-report.html
+  benchmarks/results/results/EricksonLopez.SharedKernel.Benchmarks.EntityComparisonBenchmarks-report-full-compressed.json
+  benchmarks/results/results/EricksonLopez.SharedKernel.Benchmarks.EntityComparisonBenchmarks-report-default.md
+
+// * Detailed results *
+EntityComparisonBenchmarks.Ardalis_EntityEquality_SameId: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4; GC = Concurrent Workstation
+Mean = 0.198 ns, StdErr = 0.002 ns (0.78%), N = 15, StdDev = 0.006 ns
+Min = 0.189 ns, Q1 = 0.194 ns, Median = 0.197 ns, Q3 = 0.202 ns, Max = 0.209 ns
+IQR = 0.008 ns, LowerFence = 0.181 ns, UpperFence = 0.215 ns
+ConfidenceInterval = [0.192 ns; 0.204 ns] (CI 99.9%), Margin = 0.006 ns (3.22% of Mean)
+Skewness = 0.45, Kurtosis = 1.82, MValue = 2
+-------------------- Histogram --------------------
+[0.186 ns ; 0.193 ns) | @@
+[0.193 ns ; 0.199 ns) | @@@@@@@@
+[0.199 ns ; 0.212 ns) | @@@@@
+---------------------------------------------------
+
+EntityComparisonBenchmarks.EricksonLopez_EntityEquality_SameId: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4; GC = Concurrent Workstation
+Mean = 2.733 ns, StdErr = 0.001 ns (0.03%), N = 13, StdDev = 0.003 ns
+Min = 2.728 ns, Q1 = 2.731 ns, Median = 2.733 ns, Q3 = 2.734 ns, Max = 2.738 ns
+IQR = 0.002 ns, LowerFence = 2.728 ns, UpperFence = 2.737 ns
+ConfidenceInterval = [2.729 ns; 2.736 ns] (CI 99.9%), Margin = 0.004 ns (0.13% of Mean)
+Skewness = 0.5, Kurtosis = 2.54, MValue = 2
+-------------------- Histogram --------------------
+[2.726 ns ; 2.740 ns) | @@@@@@@@@@@@@
+---------------------------------------------------
+
+EntityComparisonBenchmarks.Ardalis_EntityEquality_DifferentId: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4; GC = Concurrent Workstation
+Mean = 0.195 ns, StdErr = 0.001 ns (0.72%), N = 15, StdDev = 0.005 ns
+Min = 0.188 ns, Q1 = 0.191 ns, Median = 0.192 ns, Q3 = 0.200 ns, Max = 0.205 ns
+IQR = 0.009 ns, LowerFence = 0.176 ns, UpperFence = 0.214 ns
+ConfidenceInterval = [0.189 ns; 0.201 ns] (CI 99.9%), Margin = 0.006 ns (2.98% of Mean)
+Skewness = 0.37, Kurtosis = 1.51, MValue = 2
+-------------------- Histogram --------------------
+[0.187 ns ; 0.193 ns) | @@@@@@@@
+[0.193 ns ; 0.203 ns) | @@@@@@
+[0.203 ns ; 0.208 ns) | @
+---------------------------------------------------
+
+EntityComparisonBenchmarks.EricksonLopez_EntityEquality_DifferentId: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4; GC = Concurrent Workstation
+Mean = 2.947 ns, StdErr = 0.002 ns (0.06%), N = 14, StdDev = 0.007 ns
+Min = 2.934 ns, Q1 = 2.943 ns, Median = 2.947 ns, Q3 = 2.950 ns, Max = 2.958 ns
+IQR = 0.006 ns, LowerFence = 2.934 ns, UpperFence = 2.959 ns
+ConfidenceInterval = [2.939 ns; 2.954 ns] (CI 99.9%), Margin = 0.008 ns (0.26% of Mean)
+Skewness = -0.12, Kurtosis = 2.29, MValue = 2
+-------------------- Histogram --------------------
+[2.930 ns ; 2.961 ns) | @@@@@@@@@@@@@@
+---------------------------------------------------
+
+EntityComparisonBenchmarks.Ardalis_EntityEquality_SameId: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+Runtime = ; GC = 
+There are not any results runs
+
+EntityComparisonBenchmarks.EricksonLopez_EntityEquality_SameId: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+Runtime = ; GC = 
+There are not any results runs
+
+EntityComparisonBenchmarks.Ardalis_EntityEquality_DifferentId: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+Runtime = ; GC = 
+There are not any results runs
+
+EntityComparisonBenchmarks.EricksonLopez_EntityEquality_DifferentId: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+Runtime = ; GC = 
+There are not any results runs
+
+EntityComparisonBenchmarks.Ardalis_EntityEquality_SameId: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+Runtime = ; GC = 
+There are not any results runs
+
+EntityComparisonBenchmarks.EricksonLopez_EntityEquality_SameId: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+Runtime = ; GC = 
+There are not any results runs
+
+EntityComparisonBenchmarks.Ardalis_EntityEquality_DifferentId: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+Runtime = ; GC = 
+There are not any results runs
+
+EntityComparisonBenchmarks.EricksonLopez_EntityEquality_DifferentId: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+Runtime = ; GC = 
+There are not any results runs
+
+// * Summary *
+
+BenchmarkDotNet v0.15.8, Linux Ubuntu 26.04.1 LTS (Resolute Raccoon)
+AMD EPYC 9V74 3.64GHz, 1 CPU, 4 logical and 2 physical cores
+.NET SDK 10.0.405
+  [Host]    : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  .NET 10.0 : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+
+
+| Method                                   | Job       | Runtime   | Mean      | Error     | StdDev    | Ratio | RatioSD | Rank | Allocated | Alloc Ratio |
+|----------------------------------------- |---------- |---------- |----------:|----------:|----------:|------:|--------:|-----:|----------:|------------:|
+| Ardalis_EntityEquality_SameId            | .NET 10.0 | .NET 10.0 | 0.1981 ns | 0.0064 ns | 0.0060 ns |     ? |       ? |    1 |         - |           ? |
+| EricksonLopez_EntityEquality_SameId      | .NET 10.0 | .NET 10.0 | 2.7327 ns | 0.0037 ns | 0.0031 ns |     ? |       ? |    2 |         - |           ? |
+| Ardalis_EntityEquality_DifferentId       | .NET 10.0 | .NET 10.0 | 0.1950 ns | 0.0058 ns | 0.0054 ns |     ? |       ? |    1 |         - |           ? |
+| EricksonLopez_EntityEquality_DifferentId | .NET 10.0 | .NET 10.0 | 2.9468 ns | 0.0075 ns | 0.0067 ns |     ? |       ? |    3 |         - |           ? |
+| Ardalis_EntityEquality_SameId            | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |    ? |        NA |           ? |
+| EricksonLopez_EntityEquality_SameId      | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |    ? |        NA |           ? |
+| Ardalis_EntityEquality_DifferentId       | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |    ? |        NA |           ? |
+| EricksonLopez_EntityEquality_DifferentId | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |    ? |        NA |           ? |
+| Ardalis_EntityEquality_SameId            | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |    ? |        NA |           ? |
+| EricksonLopez_EntityEquality_SameId      | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |    ? |        NA |           ? |
+| Ardalis_EntityEquality_DifferentId       | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |    ? |        NA |           ? |
+| EricksonLopez_EntityEquality_DifferentId | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |    ? |        NA |           ? |
+
+Benchmarks with issues:
+  EntityComparisonBenchmarks.Ardalis_EntityEquality_SameId: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+  EntityComparisonBenchmarks.EricksonLopez_EntityEquality_SameId: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+  EntityComparisonBenchmarks.Ardalis_EntityEquality_DifferentId: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+  EntityComparisonBenchmarks.EricksonLopez_EntityEquality_DifferentId: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+  EntityComparisonBenchmarks.Ardalis_EntityEquality_SameId: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+  EntityComparisonBenchmarks.EricksonLopez_EntityEquality_SameId: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+  EntityComparisonBenchmarks.Ardalis_EntityEquality_DifferentId: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+  EntityComparisonBenchmarks.EricksonLopez_EntityEquality_DifferentId: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+
+// * Warnings *
+BaselineCustomAnalyzer
+  Summary -> A question mark '?' symbol indicates that it was not possible to compute the (Ratio, RatioSD, Alloc Ratio) column(s) because the baseline or benchmark could not be found, or the baseline value is too close to zero.
+
+// * Hints *
+Outliers
+  EntityComparisonBenchmarks.EricksonLopez_EntityEquality_SameId: .NET 10.0      -> 2 outliers were removed (4.24 ns, 4.34 ns)
+  EntityComparisonBenchmarks.EricksonLopez_EntityEquality_DifferentId: .NET 10.0 -> 1 outlier  was  removed (4.48 ns)
+
+// * Legends *
+  Mean        : Arithmetic mean of all measurements
+  Error       : Half of 99.9% confidence interval
+  StdDev      : Standard deviation of all measurements
+  Ratio       : Mean of the ratio distribution ([Current]/[Baseline])
+  RatioSD     : Standard deviation of the ratio distribution ([Current]/[Baseline])
+  Rank        : Relative position of current benchmark mean among all benchmarks (Arabic style)
+  Allocated   : Allocated memory per single operation (managed only, inclusive, 1KB = 1024B)
+  Alloc Ratio : Allocated memory ratio distribution ([Current]/[Baseline])
+  1 ns        : 1 Nanosecond (0.000000001 sec)
+
+// * Diagnostic Output - MemoryDiagnoser *
+
+
+// ***** BenchmarkRunner: End *****
+Run time: 00:02:02 (122.34 sec), executed benchmarks: 4
+
+// Found 21 benchmarks:
+//   SharedKernelBenchmarks.EntityEquality_SameId: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+//   SharedKernelBenchmarks.EntityEquality_DifferentId: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+//   SharedKernelBenchmarks.EntityGetHashCode: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+//   SharedKernelBenchmarks.AggregateDrainDomainEvents_NoEvents: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+//   SharedKernelBenchmarks.AggregateDrainDomainEvents_WithEvents: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+//   SharedKernelBenchmarks.AggregateRaiseDomainEvent_FirstTime: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+//   SharedKernelBenchmarks.AggregateRaiseDomainEvent_Subsequent: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+//   SharedKernelBenchmarks.EntityEquality_SameId: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+//   SharedKernelBenchmarks.EntityEquality_DifferentId: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+//   SharedKernelBenchmarks.EntityGetHashCode: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+//   SharedKernelBenchmarks.AggregateDrainDomainEvents_NoEvents: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+//   SharedKernelBenchmarks.AggregateDrainDomainEvents_WithEvents: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+//   SharedKernelBenchmarks.AggregateRaiseDomainEvent_FirstTime: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+//   SharedKernelBenchmarks.AggregateRaiseDomainEvent_Subsequent: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+//   SharedKernelBenchmarks.EntityEquality_SameId: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+//   SharedKernelBenchmarks.EntityEquality_DifferentId: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+//   SharedKernelBenchmarks.EntityGetHashCode: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+//   SharedKernelBenchmarks.AggregateDrainDomainEvents_NoEvents: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+//   SharedKernelBenchmarks.AggregateDrainDomainEvents_WithEvents: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+//   SharedKernelBenchmarks.AggregateRaiseDomainEvent_FirstTime: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+//   SharedKernelBenchmarks.AggregateRaiseDomainEvent_Subsequent: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+
+// **************************
+// Benchmark: SharedKernelBenchmarks.EntityEquality_SameId: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet "EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1.dll" --anonymousPipes 117 118 --benchmarkName EricksonLopez.SharedKernel.Benchmarks.SharedKernelBenchmarks.EntityEquality_SameId --job ".NET 10.0" --benchmarkId 8 in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1/bin/Release/net10.0
+// Failed to set up high priority (Permission denied). In order to run benchmarks with high priority, make sure you have the right permissions.
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX512 BITALG+VBMI2+VNNI+VPOPCNTDQ,AVX512 IFMA+VBMI,AVX512 F+BW+CD+DQ+VL,AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: .NET 10.0
+
+OverheadJitting  1: 1 op, 180370.00 ns, 180.3700 us/op
+WorkloadJitting  1: 1 op, 372617.00 ns, 372.6170 us/op
+
+OverheadJitting  2: 16 op, 288993.00 ns, 18.0621 us/op
+WorkloadJitting  2: 16 op, 300550.00 ns, 18.7844 us/op
+
+WorkloadPilot    1: 16 op, 1582.00 ns, 98.8750 ns/op
+WorkloadPilot    2: 32 op, 1863.00 ns, 58.2188 ns/op
+WorkloadPilot    3: 64 op, 2083.00 ns, 32.5469 ns/op
+WorkloadPilot    4: 128 op, 4556.00 ns, 35.5938 ns/op
+WorkloadPilot    5: 256 op, 6119.00 ns, 23.9023 ns/op
+WorkloadPilot    6: 512 op, 11427.00 ns, 22.3184 ns/op
+WorkloadPilot    7: 1024 op, 22043.00 ns, 21.5264 ns/op
+WorkloadPilot    8: 2048 op, 43305.00 ns, 21.1450 ns/op
+WorkloadPilot    9: 4096 op, 85849.00 ns, 20.9592 ns/op
+WorkloadPilot   10: 8192 op, 171436.00 ns, 20.9272 ns/op
+WorkloadPilot   11: 16384 op, 343263.00 ns, 20.9511 ns/op
+WorkloadPilot   12: 32768 op, 693617.00 ns, 21.1675 ns/op
+WorkloadPilot   13: 65536 op, 1381967.00 ns, 21.0871 ns/op
+WorkloadPilot   14: 131072 op, 2770434.00 ns, 21.1367 ns/op
+WorkloadPilot   15: 262144 op, 5512697.00 ns, 21.0293 ns/op
+WorkloadPilot   16: 524288 op, 10996078.00 ns, 20.9734 ns/op
+WorkloadPilot   17: 1048576 op, 21980859.00 ns, 20.9626 ns/op
+WorkloadPilot   18: 2097152 op, 47619871.00 ns, 22.7069 ns/op
+WorkloadPilot   19: 4194304 op, 29197255.00 ns, 6.9612 ns/op
+WorkloadPilot   20: 8388608 op, 39536991.00 ns, 4.7132 ns/op
+WorkloadPilot   21: 16777216 op, 80381618.00 ns, 4.7911 ns/op
+WorkloadPilot   22: 33554432 op, 157877179.00 ns, 4.7051 ns/op
+WorkloadPilot   23: 67108864 op, 317199651.00 ns, 4.7266 ns/op
+WorkloadPilot   24: 134217728 op, 631692082.00 ns, 4.7065 ns/op
+
+OverheadWarmup   1: 134217728 op, 323879654.00 ns, 2.4131 ns/op
+OverheadWarmup   2: 134217728 op, 198985992.00 ns, 1.4826 ns/op
+OverheadWarmup   3: 134217728 op, 200202362.00 ns, 1.4916 ns/op
+OverheadWarmup   4: 134217728 op, 199185996.00 ns, 1.4841 ns/op
+OverheadWarmup   5: 134217728 op, 199353712.00 ns, 1.4853 ns/op
+OverheadWarmup   6: 134217728 op, 199100343.00 ns, 1.4834 ns/op
+
+OverheadActual   1: 134217728 op, 198918941.00 ns, 1.4821 ns/op
+OverheadActual   2: 134217728 op, 199187353.00 ns, 1.4841 ns/op
+OverheadActual   3: 134217728 op, 201052944.00 ns, 1.4980 ns/op
+OverheadActual   4: 134217728 op, 201128927.00 ns, 1.4985 ns/op
+OverheadActual   5: 134217728 op, 198892272.00 ns, 1.4819 ns/op
+OverheadActual   6: 134217728 op, 198966723.00 ns, 1.4824 ns/op
+OverheadActual   7: 134217728 op, 199097849.00 ns, 1.4834 ns/op
+OverheadActual   8: 134217728 op, 201808013.00 ns, 1.5036 ns/op
+OverheadActual   9: 134217728 op, 199388554.00 ns, 1.4856 ns/op
+OverheadActual  10: 134217728 op, 199161264.00 ns, 1.4839 ns/op
+OverheadActual  11: 134217728 op, 200660326.00 ns, 1.4950 ns/op
+OverheadActual  12: 134217728 op, 199966329.00 ns, 1.4899 ns/op
+OverheadActual  13: 134217728 op, 199233993.00 ns, 1.4844 ns/op
+OverheadActual  14: 134217728 op, 199074003.00 ns, 1.4832 ns/op
+OverheadActual  15: 134217728 op, 199065951.00 ns, 1.4832 ns/op
+
+WorkloadWarmup   1: 134217728 op, 632218930.00 ns, 4.7104 ns/op
+WorkloadWarmup   2: 134217728 op, 632699098.00 ns, 4.7140 ns/op
+WorkloadWarmup   3: 134217728 op, 633527488.00 ns, 4.7201 ns/op
+WorkloadWarmup   4: 134217728 op, 631750972.00 ns, 4.7069 ns/op
+WorkloadWarmup   5: 134217728 op, 633046560.00 ns, 4.7166 ns/op
+WorkloadWarmup   6: 134217728 op, 646911108.00 ns, 4.8199 ns/op
+WorkloadWarmup   7: 134217728 op, 631798823.00 ns, 4.7073 ns/op
+
+// BeforeActualRun
+WorkloadActual   1: 134217728 op, 633184205.00 ns, 4.7176 ns/op
+WorkloadActual   2: 134217728 op, 637762704.00 ns, 4.7517 ns/op
+WorkloadActual   3: 134217728 op, 632145652.00 ns, 4.7099 ns/op
+WorkloadActual   4: 134217728 op, 636256351.00 ns, 4.7405 ns/op
+WorkloadActual   5: 134217728 op, 639078712.00 ns, 4.7615 ns/op
+WorkloadActual   6: 134217728 op, 633710613.00 ns, 4.7215 ns/op
+WorkloadActual   7: 134217728 op, 633237586.00 ns, 4.7180 ns/op
+WorkloadActual   8: 134217728 op, 638399095.00 ns, 4.7564 ns/op
+WorkloadActual   9: 134217728 op, 633588527.00 ns, 4.7206 ns/op
+WorkloadActual  10: 134217728 op, 637098248.00 ns, 4.7468 ns/op
+WorkloadActual  11: 134217728 op, 632537362.00 ns, 4.7128 ns/op
+WorkloadActual  12: 134217728 op, 637077622.00 ns, 4.7466 ns/op
+WorkloadActual  13: 134217728 op, 632377913.00 ns, 4.7116 ns/op
+WorkloadActual  14: 134217728 op, 631049034.00 ns, 4.7017 ns/op
+WorkloadActual  15: 134217728 op, 639587474.00 ns, 4.7653 ns/op
+
+// AfterActualRun
+WorkloadResult   1: 134217728 op, 433996852.00 ns, 3.2335 ns/op
+WorkloadResult   2: 134217728 op, 438575351.00 ns, 3.2676 ns/op
+WorkloadResult   3: 134217728 op, 432958299.00 ns, 3.2258 ns/op
+WorkloadResult   4: 134217728 op, 437068998.00 ns, 3.2564 ns/op
+WorkloadResult   5: 134217728 op, 439891359.00 ns, 3.2774 ns/op
+WorkloadResult   6: 134217728 op, 434523260.00 ns, 3.2375 ns/op
+WorkloadResult   7: 134217728 op, 434050233.00 ns, 3.2339 ns/op
+WorkloadResult   8: 134217728 op, 439211742.00 ns, 3.2724 ns/op
+WorkloadResult   9: 134217728 op, 434401174.00 ns, 3.2365 ns/op
+WorkloadResult  10: 134217728 op, 437910895.00 ns, 3.2627 ns/op
+WorkloadResult  11: 134217728 op, 433350009.00 ns, 3.2287 ns/op
+WorkloadResult  12: 134217728 op, 437890269.00 ns, 3.2625 ns/op
+WorkloadResult  13: 134217728 op, 433190560.00 ns, 3.2275 ns/op
+WorkloadResult  14: 134217728 op, 431861681.00 ns, 3.2176 ns/op
+WorkloadResult  15: 134217728 op, 440400121.00 ns, 3.2812 ns/op
+// GC:  0 0 0 0 134217728
+// Threading:  0 0 134217728
+
+// AfterAll
+// Benchmark Process 3917 has exited with code 0.
+
+Mean = 3.248 ns, StdErr = 0.005 ns (0.17%), N = 15, StdDev = 0.021 ns
+Min = 3.218 ns, Q1 = 3.231 ns, Median = 3.237 ns, Q3 = 3.265 ns, Max = 3.281 ns
+IQR = 0.034 ns, LowerFence = 3.180 ns, UpperFence = 3.316 ns
+ConfidenceInterval = [3.225 ns; 3.271 ns] (CI 99.9%), Margin = 0.023 ns (0.70% of Mean)
+Skewness = 0.18, Kurtosis = 1.34, MValue = 2
+
+// ** Remained 20 (44.4 %) benchmark(s) to run. Estimated finish 2026-12-13 15:21 (0h 3m from now) **
+// **************************
+// Benchmark: SharedKernelBenchmarks.EntityEquality_DifferentId: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet "EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1.dll" --anonymousPipes 117 118 --benchmarkName EricksonLopez.SharedKernel.Benchmarks.SharedKernelBenchmarks.EntityEquality_DifferentId --job ".NET 10.0" --benchmarkId 9 in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1/bin/Release/net10.0
+// Failed to set up high priority (Permission denied). In order to run benchmarks with high priority, make sure you have the right permissions.
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX512 BITALG+VBMI2+VNNI+VPOPCNTDQ,AVX512 IFMA+VBMI,AVX512 F+BW+CD+DQ+VL,AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: .NET 10.0
+
+OverheadJitting  1: 1 op, 183875.00 ns, 183.8750 us/op
+WorkloadJitting  1: 1 op, 360239.00 ns, 360.2390 us/op
+
+OverheadJitting  2: 16 op, 284756.00 ns, 17.7973 us/op
+WorkloadJitting  2: 16 op, 272618.00 ns, 17.0386 us/op
+
+WorkloadPilot    1: 16 op, 1633.00 ns, 102.0625 ns/op
+WorkloadPilot    2: 32 op, 2053.00 ns, 64.1563 ns/op
+WorkloadPilot    3: 64 op, 2724.00 ns, 42.5625 ns/op
+WorkloadPilot    4: 128 op, 3285.00 ns, 25.6641 ns/op
+WorkloadPilot    5: 256 op, 5969.00 ns, 23.3164 ns/op
+WorkloadPilot    6: 512 op, 11257.00 ns, 21.9863 ns/op
+WorkloadPilot    7: 1024 op, 21883.00 ns, 21.3701 ns/op
+WorkloadPilot    8: 2048 op, 42804.00 ns, 20.9004 ns/op
+WorkloadPilot    9: 4096 op, 85879.00 ns, 20.9666 ns/op
+WorkloadPilot   10: 8192 op, 170175.00 ns, 20.7733 ns/op
+WorkloadPilot   11: 16384 op, 341060.00 ns, 20.8167 ns/op
+WorkloadPilot   12: 32768 op, 680238.00 ns, 20.7592 ns/op
+WorkloadPilot   13: 65536 op, 1380616.00 ns, 21.0665 ns/op
+WorkloadPilot   14: 131072 op, 2764608.00 ns, 21.0923 ns/op
+WorkloadPilot   15: 262144 op, 5506331.00 ns, 21.0050 ns/op
+WorkloadPilot   16: 524288 op, 10970389.00 ns, 20.9244 ns/op
+WorkloadPilot   17: 1048576 op, 21881419.00 ns, 20.8677 ns/op
+WorkloadPilot   18: 2097152 op, 44447552.00 ns, 21.1942 ns/op
+WorkloadPilot   19: 4194304 op, 34312664.00 ns, 8.1808 ns/op
+WorkloadPilot   20: 8388608 op, 38202836.00 ns, 4.5541 ns/op
+WorkloadPilot   21: 16777216 op, 76858700.00 ns, 4.5811 ns/op
+WorkloadPilot   22: 33554432 op, 153279304.00 ns, 4.5681 ns/op
+WorkloadPilot   23: 67108864 op, 307052117.00 ns, 4.5754 ns/op
+WorkloadPilot   24: 134217728 op, 613591787.00 ns, 4.5716 ns/op
+
+OverheadWarmup   1: 134217728 op, 269731592.00 ns, 2.0097 ns/op
+OverheadWarmup   2: 134217728 op, 199070116.00 ns, 1.4832 ns/op
+OverheadWarmup   3: 134217728 op, 199635763.00 ns, 1.4874 ns/op
+OverheadWarmup   4: 134217728 op, 199563836.00 ns, 1.4869 ns/op
+OverheadWarmup   5: 134217728 op, 199096646.00 ns, 1.4834 ns/op
+OverheadWarmup   6: 134217728 op, 199264348.00 ns, 1.4846 ns/op
+OverheadWarmup   7: 134217728 op, 199054974.00 ns, 1.4831 ns/op
+
+OverheadActual   1: 134217728 op, 199036446.00 ns, 1.4829 ns/op
+OverheadActual   2: 134217728 op, 199653990.00 ns, 1.4875 ns/op
+OverheadActual   3: 134217728 op, 199084968.00 ns, 1.4833 ns/op
+OverheadActual   4: 134217728 op, 199297125.00 ns, 1.4849 ns/op
+OverheadActual   5: 134217728 op, 198991178.00 ns, 1.4826 ns/op
+OverheadActual   6: 134217728 op, 199467550.00 ns, 1.4861 ns/op
+OverheadActual   7: 134217728 op, 199496292.00 ns, 1.4864 ns/op
+OverheadActual   8: 134217728 op, 199044598.00 ns, 1.4830 ns/op
+OverheadActual   9: 134217728 op, 199231537.00 ns, 1.4844 ns/op
+OverheadActual  10: 134217728 op, 199157376.00 ns, 1.4838 ns/op
+OverheadActual  11: 134217728 op, 199068734.00 ns, 1.4832 ns/op
+OverheadActual  12: 134217728 op, 199272878.00 ns, 1.4847 ns/op
+OverheadActual  13: 134217728 op, 199130837.00 ns, 1.4836 ns/op
+OverheadActual  14: 134217728 op, 199140571.00 ns, 1.4837 ns/op
+OverheadActual  15: 134217728 op, 199143796.00 ns, 1.4837 ns/op
+
+WorkloadWarmup   1: 134217728 op, 614559637.00 ns, 4.5788 ns/op
+WorkloadWarmup   2: 134217728 op, 613251410.00 ns, 4.5691 ns/op
+WorkloadWarmup   3: 134217728 op, 615145903.00 ns, 4.5832 ns/op
+WorkloadWarmup   4: 134217728 op, 614897742.00 ns, 4.5813 ns/op
+WorkloadWarmup   5: 134217728 op, 612729808.00 ns, 4.5652 ns/op
+WorkloadWarmup   6: 134217728 op, 616920489.00 ns, 4.5964 ns/op
+WorkloadWarmup   7: 134217728 op, 612904479.00 ns, 4.5665 ns/op
+
+// BeforeActualRun
+WorkloadActual   1: 134217728 op, 613603444.00 ns, 4.5717 ns/op
+WorkloadActual   2: 134217728 op, 613895070.00 ns, 4.5739 ns/op
+WorkloadActual   3: 134217728 op, 613826898.00 ns, 4.5734 ns/op
+WorkloadActual   4: 134217728 op, 613921810.00 ns, 4.5741 ns/op
+WorkloadActual   5: 134217728 op, 613859948.00 ns, 4.5736 ns/op
+WorkloadActual   6: 134217728 op, 613027113.00 ns, 4.5674 ns/op
+WorkloadActual   7: 134217728 op, 620410229.00 ns, 4.6224 ns/op
+WorkloadActual   8: 134217728 op, 614581607.00 ns, 4.5790 ns/op
+WorkloadActual   9: 134217728 op, 614394778.00 ns, 4.5776 ns/op
+WorkloadActual  10: 134217728 op, 618396621.00 ns, 4.6074 ns/op
+WorkloadActual  11: 134217728 op, 613052822.00 ns, 4.5676 ns/op
+WorkloadActual  12: 134217728 op, 614821749.00 ns, 4.5808 ns/op
+WorkloadActual  13: 134217728 op, 613694162.00 ns, 4.5724 ns/op
+WorkloadActual  14: 134217728 op, 613556005.00 ns, 4.5713 ns/op
+WorkloadActual  15: 134217728 op, 613669410.00 ns, 4.5722 ns/op
+
+// AfterActualRun
+WorkloadResult   1: 134217728 op, 414459648.00 ns, 3.0880 ns/op
+WorkloadResult   2: 134217728 op, 414751274.00 ns, 3.0901 ns/op
+WorkloadResult   3: 134217728 op, 414683102.00 ns, 3.0896 ns/op
+WorkloadResult   4: 134217728 op, 414778014.00 ns, 3.0903 ns/op
+WorkloadResult   5: 134217728 op, 414716152.00 ns, 3.0899 ns/op
+WorkloadResult   6: 134217728 op, 413883317.00 ns, 3.0837 ns/op
+WorkloadResult   7: 134217728 op, 415437811.00 ns, 3.0953 ns/op
+WorkloadResult   8: 134217728 op, 415250982.00 ns, 3.0939 ns/op
+WorkloadResult   9: 134217728 op, 413909026.00 ns, 3.0839 ns/op
+WorkloadResult  10: 134217728 op, 415677953.00 ns, 3.0970 ns/op
+WorkloadResult  11: 134217728 op, 414550366.00 ns, 3.0886 ns/op
+WorkloadResult  12: 134217728 op, 414412209.00 ns, 3.0876 ns/op
+WorkloadResult  13: 134217728 op, 414525614.00 ns, 3.0885 ns/op
+// GC:  0 0 0 0 134217728
+// Threading:  0 0 134217728
+
+// AfterAll
+// Benchmark Process 3965 has exited with code 0.
+
+Mean = 3.090 ns, StdErr = 0.001 ns (0.04%), N = 13, StdDev = 0.004 ns
+Min = 3.084 ns, Q1 = 3.088 ns, Median = 3.090 ns, Q3 = 3.090 ns, Max = 3.097 ns
+IQR = 0.002 ns, LowerFence = 3.084 ns, UpperFence = 3.094 ns
+ConfidenceInterval = [3.085 ns; 3.094 ns] (CI 99.9%), Margin = 0.005 ns (0.15% of Mean)
+Skewness = 0.25, Kurtosis = 2.2, MValue = 2
+
+// ** Remained 19 (42.2 %) benchmark(s) to run. Estimated finish 2026-12-13 15:21 (0h 3m from now) **
+// **************************
+// Benchmark: SharedKernelBenchmarks.EntityGetHashCode: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet "EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1.dll" --anonymousPipes 117 118 --benchmarkName EricksonLopez.SharedKernel.Benchmarks.SharedKernelBenchmarks.EntityGetHashCode --job ".NET 10.0" --benchmarkId 10 in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1/bin/Release/net10.0
+// Failed to set up high priority (Permission denied). In order to run benchmarks with high priority, make sure you have the right permissions.
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX512 BITALG+VBMI2+VNNI+VPOPCNTDQ,AVX512 IFMA+VBMI,AVX512 F+BW+CD+DQ+VL,AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: .NET 10.0
+
+OverheadJitting  1: 1 op, 191255.00 ns, 191.2550 us/op
+WorkloadJitting  1: 1 op, 414859.00 ns, 414.8590 us/op
+
+OverheadJitting  2: 16 op, 273027.00 ns, 17.0642 us/op
+WorkloadJitting  2: 16 op, 265056.00 ns, 16.5660 us/op
+
+WorkloadPilot    1: 16 op, 1552.00 ns, 97.0000 ns/op
+WorkloadPilot    2: 32 op, 1472.00 ns, 46.0000 ns/op
+WorkloadPilot    3: 64 op, 2163.00 ns, 33.7969 ns/op
+WorkloadPilot    4: 128 op, 3315.00 ns, 25.8984 ns/op
+WorkloadPilot    5: 256 op, 5878.00 ns, 22.9609 ns/op
+WorkloadPilot    6: 512 op, 11176.00 ns, 21.8281 ns/op
+WorkloadPilot    7: 1024 op, 21562.00 ns, 21.0566 ns/op
+WorkloadPilot    8: 2048 op, 41963.00 ns, 20.4897 ns/op
+WorkloadPilot    9: 4096 op, 82363.00 ns, 20.1082 ns/op
+WorkloadPilot   10: 8192 op, 164115.00 ns, 20.0336 ns/op
+WorkloadPilot   11: 16384 op, 328830.00 ns, 20.0702 ns/op
+WorkloadPilot   12: 32768 op, 674546.00 ns, 20.5855 ns/op
+WorkloadPilot   13: 65536 op, 1334950.00 ns, 20.3697 ns/op
+WorkloadPilot   14: 131072 op, 2631403.00 ns, 20.0760 ns/op
+WorkloadPilot   15: 262144 op, 5235806.00 ns, 19.9730 ns/op
+WorkloadPilot   16: 524288 op, 10414837.00 ns, 19.8647 ns/op
+WorkloadPilot   17: 1048576 op, 20800860.00 ns, 19.8372 ns/op
+WorkloadPilot   18: 2097152 op, 42448042.00 ns, 20.2408 ns/op
+WorkloadPilot   19: 4194304 op, 44853569.00 ns, 10.6939 ns/op
+WorkloadPilot   20: 8388608 op, 55572128.00 ns, 6.6247 ns/op
+WorkloadPilot   21: 16777216 op, 111419607.00 ns, 6.6411 ns/op
+WorkloadPilot   22: 33554432 op, 221497032.00 ns, 6.6011 ns/op
+WorkloadPilot   23: 67108864 op, 442577063.00 ns, 6.5949 ns/op
+WorkloadPilot   24: 134217728 op, 885886257.00 ns, 6.6004 ns/op
+
+OverheadWarmup   1: 134217728 op, 289094938.00 ns, 2.1539 ns/op
+OverheadWarmup   2: 134217728 op, 197543515.00 ns, 1.4718 ns/op
+OverheadWarmup   3: 134217728 op, 197246115.00 ns, 1.4696 ns/op
+OverheadWarmup   4: 134217728 op, 196837534.00 ns, 1.4666 ns/op
+OverheadWarmup   5: 134217728 op, 197232365.00 ns, 1.4695 ns/op
+OverheadWarmup   6: 134217728 op, 196919767.00 ns, 1.4672 ns/op
+OverheadWarmup   7: 134217728 op, 196925136.00 ns, 1.4672 ns/op
+OverheadWarmup   8: 134217728 op, 196845406.00 ns, 1.4666 ns/op
+
+OverheadActual   1: 134217728 op, 196900829.00 ns, 1.4670 ns/op
+OverheadActual   2: 134217728 op, 197569219.00 ns, 1.4720 ns/op
+OverheadActual   3: 134217728 op, 196881640.00 ns, 1.4669 ns/op
+OverheadActual   4: 134217728 op, 199718554.00 ns, 1.4880 ns/op
+OverheadActual   5: 134217728 op, 201312179.00 ns, 1.4999 ns/op
+OverheadActual   6: 134217728 op, 196866227.00 ns, 1.4668 ns/op
+OverheadActual   7: 134217728 op, 197008850.00 ns, 1.4678 ns/op
+OverheadActual   8: 134217728 op, 197288519.00 ns, 1.4699 ns/op
+OverheadActual   9: 134217728 op, 197109330.00 ns, 1.4686 ns/op
+OverheadActual  10: 134217728 op, 196733007.00 ns, 1.4658 ns/op
+OverheadActual  11: 134217728 op, 196744846.00 ns, 1.4659 ns/op
+OverheadActual  12: 134217728 op, 196643544.00 ns, 1.4651 ns/op
+OverheadActual  13: 134217728 op, 196928340.00 ns, 1.4672 ns/op
+OverheadActual  14: 134217728 op, 196758446.00 ns, 1.4660 ns/op
+OverheadActual  15: 134217728 op, 200035999.00 ns, 1.4904 ns/op
+
+WorkloadWarmup   1: 134217728 op, 888611422.00 ns, 6.6207 ns/op
+WorkloadWarmup   2: 134217728 op, 885335397.00 ns, 6.5963 ns/op
+WorkloadWarmup   3: 134217728 op, 890432427.00 ns, 6.6342 ns/op
+WorkloadWarmup   4: 134217728 op, 892505967.00 ns, 6.6497 ns/op
+WorkloadWarmup   5: 134217728 op, 887050975.00 ns, 6.6090 ns/op
+WorkloadWarmup   6: 134217728 op, 887021854.00 ns, 6.6088 ns/op
+WorkloadWarmup   7: 134217728 op, 887424167.00 ns, 6.6118 ns/op
+WorkloadWarmup   8: 134217728 op, 891171252.00 ns, 6.6397 ns/op
+WorkloadWarmup   9: 134217728 op, 903055457.00 ns, 6.7283 ns/op
+WorkloadWarmup  10: 134217728 op, 886592548.00 ns, 6.6056 ns/op
+
+// BeforeActualRun
+WorkloadActual   1: 134217728 op, 886940539.00 ns, 6.6082 ns/op
+WorkloadActual   2: 134217728 op, 887542817.00 ns, 6.6127 ns/op
+WorkloadActual   3: 134217728 op, 899802219.00 ns, 6.7040 ns/op
+WorkloadActual   4: 134217728 op, 886008445.00 ns, 6.6013 ns/op
+WorkloadActual   5: 134217728 op, 887055990.00 ns, 6.6091 ns/op
+WorkloadActual   6: 134217728 op, 888358417.00 ns, 6.6188 ns/op
+WorkloadActual   7: 134217728 op, 889871929.00 ns, 6.6301 ns/op
+WorkloadActual   8: 134217728 op, 891540533.00 ns, 6.6425 ns/op
+WorkloadActual   9: 134217728 op, 886038414.00 ns, 6.6015 ns/op
+WorkloadActual  10: 134217728 op, 886966559.00 ns, 6.6084 ns/op
+WorkloadActual  11: 134217728 op, 888866452.00 ns, 6.6226 ns/op
+WorkloadActual  12: 134217728 op, 886211302.00 ns, 6.6028 ns/op
+WorkloadActual  13: 134217728 op, 886166619.00 ns, 6.6025 ns/op
+WorkloadActual  14: 134217728 op, 886511879.00 ns, 6.6050 ns/op
+WorkloadActual  15: 134217728 op, 887513416.00 ns, 6.6125 ns/op
+
+// AfterActualRun
+WorkloadResult   1: 134217728 op, 690012199.00 ns, 5.1410 ns/op
+WorkloadResult   2: 134217728 op, 690614477.00 ns, 5.1455 ns/op
+WorkloadResult   3: 134217728 op, 689080105.00 ns, 5.1340 ns/op
+WorkloadResult   4: 134217728 op, 690127650.00 ns, 5.1419 ns/op
+WorkloadResult   5: 134217728 op, 691430077.00 ns, 5.1516 ns/op
+WorkloadResult   6: 134217728 op, 692943589.00 ns, 5.1628 ns/op
+WorkloadResult   7: 134217728 op, 694612193.00 ns, 5.1753 ns/op
+WorkloadResult   8: 134217728 op, 689110074.00 ns, 5.1343 ns/op
+WorkloadResult   9: 134217728 op, 690038219.00 ns, 5.1412 ns/op
+WorkloadResult  10: 134217728 op, 691938112.00 ns, 5.1553 ns/op
+WorkloadResult  11: 134217728 op, 689282962.00 ns, 5.1356 ns/op
+WorkloadResult  12: 134217728 op, 689238279.00 ns, 5.1352 ns/op
+WorkloadResult  13: 134217728 op, 689583539.00 ns, 5.1378 ns/op
+WorkloadResult  14: 134217728 op, 690585076.00 ns, 5.1453 ns/op
+// GC:  0 0 0 32 134217728
+// Threading:  0 0 134217728
+
+// AfterAll
+// Benchmark Process 3981 has exited with code 0.
+
+Mean = 5.145 ns, StdErr = 0.003 ns (0.06%), N = 14, StdDev = 0.012 ns
+Min = 5.134 ns, Q1 = 5.136 ns, Median = 5.142 ns, Q3 = 5.150 ns, Max = 5.175 ns
+IQR = 0.014 ns, LowerFence = 5.115 ns, UpperFence = 5.171 ns
+ConfidenceInterval = [5.132 ns; 5.159 ns] (CI 99.9%), Margin = 0.014 ns (0.26% of Mean)
+Skewness = 1.11, Kurtosis = 3.19, MValue = 2
+
+// ** Remained 18 (40.0 %) benchmark(s) to run. Estimated finish 2026-12-13 15:22 (0h 3m from now) **
+// **************************
+// Benchmark: SharedKernelBenchmarks.AggregateDrainDomainEvents_NoEvents: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet "EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1.dll" --anonymousPipes 117 118 --benchmarkName EricksonLopez.SharedKernel.Benchmarks.SharedKernelBenchmarks.AggregateDrainDomainEvents_NoEvents --job ".NET 10.0" --benchmarkId 11 in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1/bin/Release/net10.0
+// Failed to set up high priority (Permission denied). In order to run benchmarks with high priority, make sure you have the right permissions.
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX512 BITALG+VBMI2+VNNI+VPOPCNTDQ,AVX512 IFMA+VBMI,AVX512 F+BW+CD+DQ+VL,AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: .NET 10.0
+
+OverheadJitting  1: 1 op, 194671.00 ns, 194.6710 us/op
+WorkloadJitting  1: 1 op, 509922.00 ns, 509.9220 us/op
+
+OverheadJitting  2: 16 op, 283914.00 ns, 17.7446 us/op
+WorkloadJitting  2: 16 op, 318345.00 ns, 19.8966 us/op
+
+WorkloadPilot    1: 16 op, 841.00 ns, 52.5625 ns/op
+WorkloadPilot    2: 32 op, 1032.00 ns, 32.2500 ns/op
+WorkloadPilot    3: 64 op, 1272.00 ns, 19.8750 ns/op
+WorkloadPilot    4: 128 op, 1752.00 ns, 13.6875 ns/op
+WorkloadPilot    5: 256 op, 2854.00 ns, 11.1484 ns/op
+WorkloadPilot    6: 512 op, 4928.00 ns, 9.6250 ns/op
+WorkloadPilot    7: 1024 op, 6330.00 ns, 6.1816 ns/op
+WorkloadPilot    8: 2048 op, 12268.00 ns, 5.9902 ns/op
+WorkloadPilot    9: 4096 op, 24156.00 ns, 5.8975 ns/op
+WorkloadPilot   10: 8192 op, 48242.00 ns, 5.8889 ns/op
+WorkloadPilot   11: 16384 op, 115513.00 ns, 7.0504 ns/op
+WorkloadPilot   12: 32768 op, 190514.00 ns, 5.8140 ns/op
+WorkloadPilot   13: 65536 op, 383613.00 ns, 5.8535 ns/op
+WorkloadPilot   14: 131072 op, 778674.00 ns, 5.9408 ns/op
+WorkloadPilot   15: 262144 op, 1547442.00 ns, 5.9030 ns/op
+WorkloadPilot   16: 524288 op, 3081984.00 ns, 5.8784 ns/op
+WorkloadPilot   17: 1048576 op, 6146633.00 ns, 5.8619 ns/op
+WorkloadPilot   18: 2097152 op, 12262780.00 ns, 5.8473 ns/op
+WorkloadPilot   19: 4194304 op, 24587403.00 ns, 5.8621 ns/op
+WorkloadPilot   20: 8388608 op, 49112593.00 ns, 5.8547 ns/op
+WorkloadPilot   21: 16777216 op, 82253005.00 ns, 4.9027 ns/op
+WorkloadPilot   22: 33554432 op, 95968074.00 ns, 2.8601 ns/op
+WorkloadPilot   23: 67108864 op, 192417237.00 ns, 2.8672 ns/op
+WorkloadPilot   24: 134217728 op, 388279161.00 ns, 2.8929 ns/op
+WorkloadPilot   25: 268435456 op, 767763083.00 ns, 2.8601 ns/op
+
+OverheadWarmup   1: 268435456 op, 642003513.00 ns, 2.3916 ns/op
+OverheadWarmup   2: 268435456 op, 398921886.00 ns, 1.4861 ns/op
+OverheadWarmup   3: 268435456 op, 401615657.00 ns, 1.4961 ns/op
+OverheadWarmup   4: 268435456 op, 398299188.00 ns, 1.4838 ns/op
+OverheadWarmup   5: 268435456 op, 398470964.00 ns, 1.4844 ns/op
+OverheadWarmup   6: 268435456 op, 398845722.00 ns, 1.4858 ns/op
+OverheadWarmup   7: 268435456 op, 400857874.00 ns, 1.4933 ns/op
+OverheadWarmup   8: 268435456 op, 400321357.00 ns, 1.4913 ns/op
+
+OverheadActual   1: 268435456 op, 398177044.00 ns, 1.4833 ns/op
+OverheadActual   2: 268435456 op, 398258426.00 ns, 1.4836 ns/op
+OverheadActual   3: 268435456 op, 401243925.00 ns, 1.4948 ns/op
+OverheadActual   4: 268435456 op, 398358074.00 ns, 1.4840 ns/op
+OverheadActual   5: 268435456 op, 398340669.00 ns, 1.4839 ns/op
+OverheadActual   6: 268435456 op, 398138778.00 ns, 1.4832 ns/op
+OverheadActual   7: 268435456 op, 398285938.00 ns, 1.4837 ns/op
+OverheadActual   8: 268435456 op, 398148411.00 ns, 1.4832 ns/op
+OverheadActual   9: 268435456 op, 398341190.00 ns, 1.4839 ns/op
+OverheadActual  10: 268435456 op, 398536291.00 ns, 1.4847 ns/op
+OverheadActual  11: 268435456 op, 398078526.00 ns, 1.4830 ns/op
+OverheadActual  12: 268435456 op, 398314155.00 ns, 1.4838 ns/op
+OverheadActual  13: 268435456 op, 398107387.00 ns, 1.4831 ns/op
+OverheadActual  14: 268435456 op, 398885427.00 ns, 1.4860 ns/op
+OverheadActual  15: 268435456 op, 398291682.00 ns, 1.4838 ns/op
+
+WorkloadWarmup   1: 268435456 op, 768203474.00 ns, 2.8618 ns/op
+WorkloadWarmup   2: 268435456 op, 766937886.00 ns, 2.8571 ns/op
+WorkloadWarmup   3: 268435456 op, 766537680.00 ns, 2.8556 ns/op
+WorkloadWarmup   4: 268435456 op, 768650252.00 ns, 2.8634 ns/op
+WorkloadWarmup   5: 268435456 op, 768887697.00 ns, 2.8643 ns/op
+WorkloadWarmup   6: 268435456 op, 783576400.00 ns, 2.9190 ns/op
+WorkloadWarmup   7: 268435456 op, 767236400.00 ns, 2.8582 ns/op
+WorkloadWarmup   8: 268435456 op, 766954309.00 ns, 2.8571 ns/op
+WorkloadWarmup   9: 268435456 op, 767666851.00 ns, 2.8598 ns/op
+WorkloadWarmup  10: 268435456 op, 767994005.00 ns, 2.8610 ns/op
+WorkloadWarmup  11: 268435456 op, 767643683.00 ns, 2.8597 ns/op
+
+// BeforeActualRun
+WorkloadActual   1: 268435456 op, 770067203.00 ns, 2.8687 ns/op
+WorkloadActual   2: 268435456 op, 768086232.00 ns, 2.8613 ns/op
+WorkloadActual   3: 268435456 op, 768247389.00 ns, 2.8619 ns/op
+WorkloadActual   4: 268435456 op, 771773387.00 ns, 2.8751 ns/op
+WorkloadActual   5: 268435456 op, 771959325.00 ns, 2.8758 ns/op
+WorkloadActual   6: 268435456 op, 767002375.00 ns, 2.8573 ns/op
+WorkloadActual   7: 268435456 op, 770774556.00 ns, 2.8714 ns/op
+WorkloadActual   8: 268435456 op, 767840535.00 ns, 2.8604 ns/op
+WorkloadActual   9: 268435456 op, 768038057.00 ns, 2.8612 ns/op
+WorkloadActual  10: 268435456 op, 767006821.00 ns, 2.8573 ns/op
+WorkloadActual  11: 268435456 op, 767691471.00 ns, 2.8599 ns/op
+WorkloadActual  12: 268435456 op, 767743869.00 ns, 2.8601 ns/op
+WorkloadActual  13: 268435456 op, 766853445.00 ns, 2.8568 ns/op
+WorkloadActual  14: 268435456 op, 768135799.00 ns, 2.8615 ns/op
+WorkloadActual  15: 268435456 op, 767186053.00 ns, 2.8580 ns/op
+
+// AfterActualRun
+WorkloadResult   1: 268435456 op, 371775521.00 ns, 1.3850 ns/op
+WorkloadResult   2: 268435456 op, 369794550.00 ns, 1.3776 ns/op
+WorkloadResult   3: 268435456 op, 369955707.00 ns, 1.3782 ns/op
+WorkloadResult   4: 268435456 op, 368710693.00 ns, 1.3736 ns/op
+WorkloadResult   5: 268435456 op, 372482874.00 ns, 1.3876 ns/op
+WorkloadResult   6: 268435456 op, 369548853.00 ns, 1.3767 ns/op
+WorkloadResult   7: 268435456 op, 369746375.00 ns, 1.3774 ns/op
+WorkloadResult   8: 268435456 op, 368715139.00 ns, 1.3736 ns/op
+WorkloadResult   9: 268435456 op, 369399789.00 ns, 1.3761 ns/op
+WorkloadResult  10: 268435456 op, 369452187.00 ns, 1.3763 ns/op
+WorkloadResult  11: 268435456 op, 368561763.00 ns, 1.3730 ns/op
+WorkloadResult  12: 268435456 op, 369844117.00 ns, 1.3778 ns/op
+WorkloadResult  13: 268435456 op, 368894371.00 ns, 1.3742 ns/op
+// GC:  0 0 0 32 268435456
+// Threading:  0 0 268435456
+
+// AfterAll
+// Benchmark Process 4004 has exited with code 0.
+
+Mean = 1.377 ns, StdErr = 0.001 ns (0.09%), N = 13, StdDev = 0.004 ns
+Min = 1.373 ns, Q1 = 1.374 ns, Median = 1.377 ns, Q3 = 1.378 ns, Max = 1.388 ns
+IQR = 0.004 ns, LowerFence = 1.369 ns, UpperFence = 1.383 ns
+ConfidenceInterval = [1.372 ns; 1.383 ns] (CI 99.9%), Margin = 0.005 ns (0.38% of Mean)
+Skewness = 1.16, Kurtosis = 3.24, MValue = 2
+
+// ** Remained 17 (37.8 %) benchmark(s) to run. Estimated finish 2026-12-13 15:22 (0h 3m from now) **
+// **************************
+// Benchmark: SharedKernelBenchmarks.AggregateDrainDomainEvents_WithEvents: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet "EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1.dll" --anonymousPipes 117 118 --benchmarkName EricksonLopez.SharedKernel.Benchmarks.SharedKernelBenchmarks.AggregateDrainDomainEvents_WithEvents --job ".NET 10.0" --benchmarkId 12 in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1/bin/Release/net10.0
+// Failed to set up high priority (Permission denied). In order to run benchmarks with high priority, make sure you have the right permissions.
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX512 BITALG+VBMI2+VNNI+VPOPCNTDQ,AVX512 IFMA+VBMI,AVX512 F+BW+CD+DQ+VL,AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: .NET 10.0
+
+OverheadJitting  1: 1 op, 176042.00 ns, 176.0420 us/op
+WorkloadJitting  1: 1 op, 449421.00 ns, 449.4210 us/op
+
+OverheadJitting  2: 16 op, 272707.00 ns, 17.0442 us/op
+WorkloadJitting  2: 16 op, 300559.00 ns, 18.7849 us/op
+
+WorkloadPilot    1: 16 op, 12459.00 ns, 778.6875 ns/op
+WorkloadPilot    2: 32 op, 39278.00 ns, 1.2274 us/op
+WorkloadPilot    3: 64 op, 27150.00 ns, 424.2188 ns/op
+WorkloadPilot    4: 128 op, 63054.00 ns, 492.6094 ns/op
+WorkloadPilot    5: 256 op, 68002.00 ns, 265.6328 ns/op
+WorkloadPilot    6: 512 op, 139448.00 ns, 272.3594 ns/op
+WorkloadPilot    7: 1024 op, 249442.00 ns, 243.5957 ns/op
+WorkloadPilot    8: 2048 op, 359566.00 ns, 175.5693 ns/op
+WorkloadPilot    9: 4096 op, 858611.00 ns, 209.6218 ns/op
+WorkloadPilot   10: 8192 op, 1698395.00 ns, 207.3236 ns/op
+WorkloadPilot   11: 16384 op, 3376619.00 ns, 206.0925 ns/op
+WorkloadPilot   12: 32768 op, 6737134.00 ns, 205.6010 ns/op
+WorkloadPilot   13: 65536 op, 13279028.00 ns, 202.6219 ns/op
+WorkloadPilot   14: 131072 op, 20310542.00 ns, 154.9571 ns/op
+WorkloadPilot   15: 262144 op, 36643498.00 ns, 139.7839 ns/op
+WorkloadPilot   16: 524288 op, 45822267.00 ns, 87.3990 ns/op
+WorkloadPilot   17: 1048576 op, 49080360.00 ns, 46.8067 ns/op
+WorkloadPilot   18: 2097152 op, 101437880.00 ns, 48.3694 ns/op
+WorkloadPilot   19: 4194304 op, 191144693.00 ns, 45.5724 ns/op
+WorkloadPilot   20: 8388608 op, 382682822.00 ns, 45.6193 ns/op
+WorkloadPilot   21: 16777216 op, 776238492.00 ns, 46.2674 ns/op
+
+OverheadWarmup   1: 16777216 op, 34155017.00 ns, 2.0358 ns/op
+OverheadWarmup   2: 16777216 op, 34109249.00 ns, 2.0331 ns/op
+OverheadWarmup   3: 16777216 op, 34128037.00 ns, 2.0342 ns/op
+OverheadWarmup   4: 16777216 op, 34054567.00 ns, 2.0298 ns/op
+OverheadWarmup   5: 16777216 op, 34178361.00 ns, 2.0372 ns/op
+OverheadWarmup   6: 16777216 op, 34176830.00 ns, 2.0371 ns/op
+
+OverheadActual   1: 16777216 op, 34040706.00 ns, 2.0290 ns/op
+OverheadActual   2: 16777216 op, 34099364.00 ns, 2.0325 ns/op
+OverheadActual   3: 16777216 op, 34070712.00 ns, 2.0308 ns/op
+OverheadActual   4: 16777216 op, 34119384.00 ns, 2.0337 ns/op
+OverheadActual   5: 16777216 op, 34046725.00 ns, 2.0293 ns/op
+OverheadActual   6: 16777216 op, 34064092.00 ns, 2.0304 ns/op
+OverheadActual   7: 16777216 op, 35266675.00 ns, 2.1021 ns/op
+OverheadActual   8: 16777216 op, 34044052.00 ns, 2.0292 ns/op
+OverheadActual   9: 16777216 op, 45555997.00 ns, 2.7153 ns/op
+OverheadActual  10: 16777216 op, 25585670.00 ns, 1.5250 ns/op
+OverheadActual  11: 16777216 op, 25054367.00 ns, 1.4934 ns/op
+OverheadActual  12: 16777216 op, 24872326.00 ns, 1.4825 ns/op
+OverheadActual  13: 16777216 op, 24872877.00 ns, 1.4825 ns/op
+OverheadActual  14: 16777216 op, 24866156.00 ns, 1.4821 ns/op
+OverheadActual  15: 16777216 op, 24919387.00 ns, 1.4853 ns/op
+OverheadActual  16: 16777216 op, 24873518.00 ns, 1.4826 ns/op
+OverheadActual  17: 16777216 op, 25104783.00 ns, 1.4964 ns/op
+OverheadActual  18: 16777216 op, 24882792.00 ns, 1.4831 ns/op
+OverheadActual  19: 16777216 op, 24878234.00 ns, 1.4829 ns/op
+OverheadActual  20: 16777216 op, 24883002.00 ns, 1.4831 ns/op
+
+WorkloadWarmup   1: 16777216 op, 779818956.00 ns, 46.4808 ns/op
+WorkloadWarmup   2: 16777216 op, 764677459.00 ns, 45.5783 ns/op
+WorkloadWarmup   3: 16777216 op, 773303351.00 ns, 46.0925 ns/op
+WorkloadWarmup   4: 16777216 op, 765804970.00 ns, 45.6455 ns/op
+WorkloadWarmup   5: 16777216 op, 765924097.00 ns, 45.6526 ns/op
+WorkloadWarmup   6: 16777216 op, 758988917.00 ns, 45.2393 ns/op
+
+// BeforeActualRun
+WorkloadActual   1: 16777216 op, 772925974.00 ns, 46.0700 ns/op
+WorkloadActual   2: 16777216 op, 771439463.00 ns, 45.9814 ns/op
+WorkloadActual   3: 16777216 op, 774219052.00 ns, 46.1471 ns/op
+WorkloadActual   4: 16777216 op, 769919488.00 ns, 45.8908 ns/op
+WorkloadActual   5: 16777216 op, 771383454.00 ns, 45.9780 ns/op
+WorkloadActual   6: 16777216 op, 776092971.00 ns, 46.2587 ns/op
+WorkloadActual   7: 16777216 op, 782795153.00 ns, 46.6582 ns/op
+WorkloadActual   8: 16777216 op, 767090712.00 ns, 45.7222 ns/op
+WorkloadActual   9: 16777216 op, 774313497.00 ns, 46.1527 ns/op
+WorkloadActual  10: 16777216 op, 773131113.00 ns, 46.0822 ns/op
+WorkloadActual  11: 16777216 op, 773007889.00 ns, 46.0749 ns/op
+WorkloadActual  12: 16777216 op, 769372936.00 ns, 45.8582 ns/op
+WorkloadActual  13: 16777216 op, 773749125.00 ns, 46.1190 ns/op
+WorkloadActual  14: 16777216 op, 775204057.00 ns, 46.2058 ns/op
+WorkloadActual  15: 16777216 op, 770859642.00 ns, 45.9468 ns/op
+
+// AfterActualRun
+WorkloadResult   1: 16777216 op, 747580747.50 ns, 44.5593 ns/op
+WorkloadResult   2: 16777216 op, 746094236.50 ns, 44.4707 ns/op
+WorkloadResult   3: 16777216 op, 748873825.50 ns, 44.6364 ns/op
+WorkloadResult   4: 16777216 op, 744574261.50 ns, 44.3801 ns/op
+WorkloadResult   5: 16777216 op, 746038227.50 ns, 44.4673 ns/op
+WorkloadResult   6: 16777216 op, 750747744.50 ns, 44.7481 ns/op
+WorkloadResult   7: 16777216 op, 741745485.50 ns, 44.2115 ns/op
+WorkloadResult   8: 16777216 op, 748968270.50 ns, 44.6420 ns/op
+WorkloadResult   9: 16777216 op, 747785886.50 ns, 44.5715 ns/op
+WorkloadResult  10: 16777216 op, 747662662.50 ns, 44.5642 ns/op
+WorkloadResult  11: 16777216 op, 744027709.50 ns, 44.3475 ns/op
+WorkloadResult  12: 16777216 op, 748403898.50 ns, 44.6083 ns/op
+WorkloadResult  13: 16777216 op, 749858830.50 ns, 44.6951 ns/op
+WorkloadResult  14: 16777216 op, 745514415.50 ns, 44.4361 ns/op
+// GC:  192 0 0 3221225472 16777216
+// Threading:  0 0 16777216
+
+// AfterAll
+// Benchmark Process 4027 has exited with code 0.
+
+Mean = 44.524 ns, StdErr = 0.039 ns (0.09%), N = 14, StdDev = 0.147 ns
+Min = 44.211 ns, Q1 = 44.444 ns, Median = 44.562 ns, Q3 = 44.629 ns, Max = 44.748 ns
+IQR = 0.185 ns, LowerFence = 44.166 ns, UpperFence = 44.907 ns
+ConfidenceInterval = [44.358 ns; 44.690 ns] (CI 99.9%), Margin = 0.166 ns (0.37% of Mean)
+Skewness = -0.45, Kurtosis = 2.26, MValue = 2
+
+// ** Remained 16 (35.6 %) benchmark(s) to run. Estimated finish 2026-12-13 15:23 (0h 3m from now) **
+// **************************
+// Benchmark: SharedKernelBenchmarks.AggregateRaiseDomainEvent_FirstTime: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet "EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1.dll" --anonymousPipes 117 118 --benchmarkName EricksonLopez.SharedKernel.Benchmarks.SharedKernelBenchmarks.AggregateRaiseDomainEvent_FirstTime --job ".NET 10.0" --benchmarkId 13 in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1/bin/Release/net10.0
+// Failed to set up high priority (Permission denied). In order to run benchmarks with high priority, make sure you have the right permissions.
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX512 BITALG+VBMI2+VNNI+VPOPCNTDQ,AVX512 IFMA+VBMI,AVX512 F+BW+CD+DQ+VL,AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: .NET 10.0
+
+OverheadJitting  1: 1 op, 219537.00 ns, 219.5370 us/op
+WorkloadJitting  1: 1 op, 309842.00 ns, 309.8420 us/op
+
+OverheadJitting  2: 16 op, 408468.00 ns, 25.5293 us/op
+WorkloadJitting  2: 16 op, 421528.00 ns, 26.3455 us/op
+
+WorkloadPilot    1: 16 op, 6400.00 ns, 400.0000 ns/op
+WorkloadPilot    2: 32 op, 19389.00 ns, 605.9063 ns/op
+WorkloadPilot    3: 64 op, 26089.00 ns, 407.6406 ns/op
+WorkloadPilot    4: 128 op, 38287.00 ns, 299.1172 ns/op
+WorkloadPilot    5: 256 op, 49945.00 ns, 195.0977 ns/op
+WorkloadPilot    6: 512 op, 81932.00 ns, 160.0234 ns/op
+WorkloadPilot    7: 1024 op, 157425.00 ns, 153.7354 ns/op
+WorkloadPilot    8: 2048 op, 314328.00 ns, 153.4805 ns/op
+WorkloadPilot    9: 4096 op, 520105.00 ns, 126.9788 ns/op
+WorkloadPilot   10: 8192 op, 1066389.00 ns, 130.1744 ns/op
+WorkloadPilot   11: 16384 op, 2120581.00 ns, 129.4300 ns/op
+WorkloadPilot   12: 32768 op, 4283144.00 ns, 130.7112 ns/op
+WorkloadPilot   13: 65536 op, 8679467.00 ns, 132.4382 ns/op
+WorkloadPilot   14: 131072 op, 16972016.00 ns, 129.4862 ns/op
+WorkloadPilot   15: 262144 op, 20927130.00 ns, 79.8307 ns/op
+WorkloadPilot   16: 524288 op, 43886129.00 ns, 83.7061 ns/op
+WorkloadPilot   17: 1048576 op, 34425699.00 ns, 32.8309 ns/op
+WorkloadPilot   18: 2097152 op, 61731456.00 ns, 29.4359 ns/op
+WorkloadPilot   19: 4194304 op, 121099691.00 ns, 28.8724 ns/op
+WorkloadPilot   20: 8388608 op, 231875143.00 ns, 27.6417 ns/op
+WorkloadPilot   21: 16777216 op, 464889485.00 ns, 27.7096 ns/op
+WorkloadPilot   22: 33554432 op, 943449705.00 ns, 28.1170 ns/op
+
+OverheadWarmup   1: 33554432 op, 115654485.00 ns, 3.4468 ns/op
+OverheadWarmup   2: 33554432 op, 122150216.00 ns, 3.6404 ns/op
+OverheadWarmup   3: 33554432 op, 97335251.00 ns, 2.9008 ns/op
+OverheadWarmup   4: 33554432 op, 97763880.00 ns, 2.9136 ns/op
+OverheadWarmup   5: 33554432 op, 88126396.00 ns, 2.6264 ns/op
+
+OverheadActual   1: 33554432 op, 88061329.00 ns, 2.6244 ns/op
+OverheadActual   2: 33554432 op, 88075000.00 ns, 2.6248 ns/op
+OverheadActual   3: 33554432 op, 88160307.00 ns, 2.6274 ns/op
+OverheadActual   4: 33554432 op, 100168704.00 ns, 2.9853 ns/op
+OverheadActual   5: 33554432 op, 88213175.00 ns, 2.6290 ns/op
+OverheadActual   6: 33554432 op, 97312697.00 ns, 2.9001 ns/op
+OverheadActual   7: 33554432 op, 97326889.00 ns, 2.9006 ns/op
+OverheadActual   8: 33554432 op, 97486867.00 ns, 2.9053 ns/op
+OverheadActual   9: 33554432 op, 97249754.00 ns, 2.8983 ns/op
+OverheadActual  10: 33554432 op, 97269683.00 ns, 2.8989 ns/op
+OverheadActual  11: 33554432 op, 97274942.00 ns, 2.8990 ns/op
+OverheadActual  12: 33554432 op, 97250695.00 ns, 2.8983 ns/op
+OverheadActual  13: 33554432 op, 97285537.00 ns, 2.8993 ns/op
+OverheadActual  14: 33554432 op, 100344106.00 ns, 2.9905 ns/op
+OverheadActual  15: 33554432 op, 97301702.00 ns, 2.8998 ns/op
+OverheadActual  16: 33554432 op, 97296794.00 ns, 2.8997 ns/op
+
+WorkloadWarmup   1: 33554432 op, 945656213.00 ns, 28.1828 ns/op
+WorkloadWarmup   2: 33554432 op, 987435829.00 ns, 29.4279 ns/op
+WorkloadWarmup   3: 33554432 op, 972393229.00 ns, 28.9796 ns/op
+WorkloadWarmup   4: 33554432 op, 955262220.00 ns, 28.4690 ns/op
+WorkloadWarmup   5: 33554432 op, 977130689.00 ns, 29.1208 ns/op
+WorkloadWarmup   6: 33554432 op, 996410921.00 ns, 29.6954 ns/op
+WorkloadWarmup   7: 33554432 op, 993666691.00 ns, 29.6136 ns/op
+
+// BeforeActualRun
+WorkloadActual   1: 33554432 op, 940162217.00 ns, 28.0190 ns/op
+WorkloadActual   2: 33554432 op, 987885246.00 ns, 29.4413 ns/op
+WorkloadActual   3: 33554432 op, 979321328.00 ns, 29.1860 ns/op
+WorkloadActual   4: 33554432 op, 984812374.00 ns, 29.3497 ns/op
+WorkloadActual   5: 33554432 op, 956653983.00 ns, 28.5105 ns/op
+WorkloadActual   6: 33554432 op, 952174202.00 ns, 28.3770 ns/op
+WorkloadActual   7: 33554432 op, 998982796.00 ns, 29.7720 ns/op
+WorkloadActual   8: 33554432 op, 990598803.00 ns, 29.5221 ns/op
+WorkloadActual   9: 33554432 op, 957052858.00 ns, 28.5224 ns/op
+WorkloadActual  10: 33554432 op, 968821868.00 ns, 28.8731 ns/op
+WorkloadActual  11: 33554432 op, 951215943.00 ns, 28.3484 ns/op
+WorkloadActual  12: 33554432 op, 989915314.00 ns, 29.5018 ns/op
+WorkloadActual  13: 33554432 op, 987576662.00 ns, 29.4321 ns/op
+WorkloadActual  14: 33554432 op, 976900523.00 ns, 29.1139 ns/op
+WorkloadActual  15: 33554432 op, 956623820.00 ns, 28.5096 ns/op
+WorkloadActual  16: 33554432 op, 981133765.00 ns, 29.2401 ns/op
+
+// AfterActualRun
+WorkloadResult   1: 33554432 op, 842881977.50 ns, 25.1198 ns/op
+WorkloadResult   2: 33554432 op, 890605006.50 ns, 26.5421 ns/op
+WorkloadResult   3: 33554432 op, 882041088.50 ns, 26.2869 ns/op
+WorkloadResult   4: 33554432 op, 887532134.50 ns, 26.4505 ns/op
+WorkloadResult   5: 33554432 op, 859373743.50 ns, 25.6113 ns/op
+WorkloadResult   6: 33554432 op, 854893962.50 ns, 25.4778 ns/op
+WorkloadResult   7: 33554432 op, 901702556.50 ns, 26.8728 ns/op
+WorkloadResult   8: 33554432 op, 893318563.50 ns, 26.6230 ns/op
+WorkloadResult   9: 33554432 op, 859772618.50 ns, 25.6232 ns/op
+WorkloadResult  10: 33554432 op, 871541628.50 ns, 25.9740 ns/op
+WorkloadResult  11: 33554432 op, 853935703.50 ns, 25.4493 ns/op
+WorkloadResult  12: 33554432 op, 892635074.50 ns, 26.6026 ns/op
+WorkloadResult  13: 33554432 op, 890296422.50 ns, 26.5329 ns/op
+WorkloadResult  14: 33554432 op, 879620283.50 ns, 26.2147 ns/op
+WorkloadResult  15: 33554432 op, 859343580.50 ns, 25.6104 ns/op
+WorkloadResult  16: 33554432 op, 883853525.50 ns, 26.3409 ns/op
+// GC:  272 0 0 4563402752 33554432
+// Threading:  0 0 33554432
+
+// AfterAll
+// Benchmark Process 4045 has exited with code 0.
+
+Mean = 26.083 ns, StdErr = 0.133 ns (0.51%), N = 16, StdDev = 0.531 ns
+Min = 25.120 ns, Q1 = 25.611 ns, Median = 26.251 ns, Q3 = 26.535 ns, Max = 26.873 ns
+IQR = 0.924 ns, LowerFence = 24.225 ns, UpperFence = 27.921 ns
+ConfidenceInterval = [25.543 ns; 26.624 ns] (CI 99.9%), Margin = 0.540 ns (2.07% of Mean)
+Skewness = -0.26, Kurtosis = 1.54, MValue = 2
+
+// ** Remained 15 (33.3 %) benchmark(s) to run. Estimated finish 2026-12-13 15:23 (0h 2m from now) **
+// **************************
+// Benchmark: SharedKernelBenchmarks.AggregateRaiseDomainEvent_Subsequent: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+// *** Execute ***
+// Launch: 1 / 1
+// Execute: dotnet "EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1.dll" --anonymousPipes 117 118 --benchmarkName EricksonLopez.SharedKernel.Benchmarks.SharedKernelBenchmarks.AggregateRaiseDomainEvent_Subsequent --job ".NET 10.0" --benchmarkId 14 in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 10.0-1/bin/Release/net10.0
+// Failed to set up high priority (Permission denied). In order to run benchmarks with high priority, make sure you have the right permissions.
+// BeforeAnythingElse
+
+// Benchmark Process Environment Information:
+// BenchmarkDotNet v0.15.8
+// Runtime=.NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+// GC=Concurrent Workstation
+// HardwareIntrinsics=AVX512 BITALG+VBMI2+VNNI+VPOPCNTDQ,AVX512 IFMA+VBMI,AVX512 F+BW+CD+DQ+VL,AVX2+BMI1+BMI2+F16C+FMA+LZCNT+MOVBE,AVX,SSE3+SSSE3+SSE4.1+SSE4.2+POPCNT,X86Base+SSE+SSE2,AES+PCLMUL VectorSize=256
+// Job: .NET 10.0
+
+OverheadJitting  1: 1 op, 201351.00 ns, 201.3510 us/op
+WorkloadJitting  1: 1 op, 278795.00 ns, 278.7950 us/op
+
+OverheadJitting  2: 16 op, 398895.00 ns, 24.9309 us/op
+WorkloadJitting  2: 16 op, 409030.00 ns, 25.5644 us/op
+
+WorkloadPilot    1: 16 op, 4597.00 ns, 287.3125 ns/op
+WorkloadPilot    2: 32 op, 22523.00 ns, 703.8438 ns/op
+WorkloadPilot    3: 64 op, 21492.00 ns, 335.8125 ns/op
+WorkloadPilot    4: 128 op, 30365.00 ns, 237.2266 ns/op
+WorkloadPilot    5: 256 op, 47711.00 ns, 186.3711 ns/op
+WorkloadPilot    6: 512 op, 90666.00 ns, 177.0820 ns/op
+WorkloadPilot    7: 1024 op, 172858.00 ns, 168.8066 ns/op
+WorkloadPilot    8: 2048 op, 352415.00 ns, 172.0776 ns/op
+WorkloadPilot    9: 4096 op, 575288.00 ns, 140.4512 ns/op
+WorkloadPilot   10: 8192 op, 1204185.00 ns, 146.9952 ns/op
+WorkloadPilot   11: 16384 op, 2390404.00 ns, 145.8987 ns/op
+WorkloadPilot   12: 32768 op, 4764634.00 ns, 145.4051 ns/op
+WorkloadPilot   13: 65536 op, 9231795.00 ns, 140.8660 ns/op
+WorkloadPilot   14: 131072 op, 17711509.00 ns, 135.1281 ns/op
+WorkloadPilot   15: 262144 op, 23943340.00 ns, 91.3366 ns/op
+WorkloadPilot   16: 524288 op, 46080778.00 ns, 87.8921 ns/op
+WorkloadPilot   17: 1048576 op, 34493731.00 ns, 32.8958 ns/op
+WorkloadPilot   18: 2097152 op, 74825046.00 ns, 35.6794 ns/op
+WorkloadPilot   19: 4194304 op, 138776709.00 ns, 33.0869 ns/op
+WorkloadPilot   20: 8388608 op, 291957706.00 ns, 34.8041 ns/op
+WorkloadPilot   21: 16777216 op, 586262392.00 ns, 34.9440 ns/op
+
+OverheadWarmup   1: 16777216 op, 53604646.00 ns, 3.1951 ns/op
+OverheadWarmup   2: 16777216 op, 57834573.00 ns, 3.4472 ns/op
+OverheadWarmup   3: 16777216 op, 62461651.00 ns, 3.7230 ns/op
+OverheadWarmup   4: 16777216 op, 58383381.00 ns, 3.4799 ns/op
+OverheadWarmup   5: 16777216 op, 48600675.00 ns, 2.8968 ns/op
+OverheadWarmup   6: 16777216 op, 48670739.00 ns, 2.9010 ns/op
+OverheadWarmup   7: 16777216 op, 44083980.00 ns, 2.6276 ns/op
+
+OverheadActual   1: 16777216 op, 48782526.00 ns, 2.9077 ns/op
+OverheadActual   2: 16777216 op, 48597961.00 ns, 2.8967 ns/op
+OverheadActual   3: 16777216 op, 48635166.00 ns, 2.8989 ns/op
+OverheadActual   4: 16777216 op, 48633975.00 ns, 2.8988 ns/op
+OverheadActual   5: 16777216 op, 48599353.00 ns, 2.8967 ns/op
+OverheadActual   6: 16777216 op, 44085983.00 ns, 2.6277 ns/op
+OverheadActual   7: 16777216 op, 44012003.00 ns, 2.6233 ns/op
+OverheadActual   8: 16777216 op, 47515918.00 ns, 2.8322 ns/op
+OverheadActual   9: 16777216 op, 48641946.00 ns, 2.8993 ns/op
+OverheadActual  10: 16777216 op, 48595226.00 ns, 2.8965 ns/op
+OverheadActual  11: 16777216 op, 48748435.00 ns, 2.9056 ns/op
+OverheadActual  12: 16777216 op, 48657539.00 ns, 2.9002 ns/op
+OverheadActual  13: 16777216 op, 48652392.00 ns, 2.8999 ns/op
+OverheadActual  14: 16777216 op, 48674596.00 ns, 2.9012 ns/op
+OverheadActual  15: 16777216 op, 48691110.00 ns, 2.9022 ns/op
+
+WorkloadWarmup   1: 16777216 op, 583536719.00 ns, 34.7815 ns/op
+WorkloadWarmup   2: 16777216 op, 583613634.00 ns, 34.7861 ns/op
+WorkloadWarmup   3: 16777216 op, 592768014.00 ns, 35.3317 ns/op
+WorkloadWarmup   4: 16777216 op, 590515200.00 ns, 35.1974 ns/op
+WorkloadWarmup   5: 16777216 op, 559076899.00 ns, 33.3236 ns/op
+WorkloadWarmup   6: 16777216 op, 572455459.00 ns, 34.1210 ns/op
+WorkloadWarmup   7: 16777216 op, 578822330.00 ns, 34.5005 ns/op
+WorkloadWarmup   8: 16777216 op, 560230266.00 ns, 33.3923 ns/op
+
+// BeforeActualRun
+WorkloadActual   1: 16777216 op, 560584349.00 ns, 33.4134 ns/op
+WorkloadActual   2: 16777216 op, 590242195.00 ns, 35.1812 ns/op
+WorkloadActual   3: 16777216 op, 585678841.00 ns, 34.9092 ns/op
+WorkloadActual   4: 16777216 op, 558586327.00 ns, 33.2943 ns/op
+WorkloadActual   5: 16777216 op, 595859139.00 ns, 35.5160 ns/op
+WorkloadActual   6: 16777216 op, 559454303.00 ns, 33.3461 ns/op
+WorkloadActual   7: 16777216 op, 562717831.00 ns, 33.5406 ns/op
+WorkloadActual   8: 16777216 op, 597572326.00 ns, 35.6181 ns/op
+WorkloadActual   9: 16777216 op, 590946047.00 ns, 35.2231 ns/op
+WorkloadActual  10: 16777216 op, 555271420.00 ns, 33.0968 ns/op
+WorkloadActual  11: 16777216 op, 585746125.00 ns, 34.9132 ns/op
+WorkloadActual  12: 16777216 op, 580531490.00 ns, 34.6024 ns/op
+WorkloadActual  13: 16777216 op, 560757730.00 ns, 33.4238 ns/op
+WorkloadActual  14: 16777216 op, 590550267.00 ns, 35.1995 ns/op
+WorkloadActual  15: 16777216 op, 577277158.00 ns, 34.4084 ns/op
+WorkloadActual  16: 16777216 op, 558313625.00 ns, 33.2781 ns/op
+WorkloadActual  17: 16777216 op, 587268464.00 ns, 35.0039 ns/op
+WorkloadActual  18: 16777216 op, 599249496.00 ns, 35.7181 ns/op
+WorkloadActual  19: 16777216 op, 591328146.00 ns, 35.2459 ns/op
+WorkloadActual  20: 16777216 op, 562492438.00 ns, 33.5272 ns/op
+WorkloadActual  21: 16777216 op, 594438027.00 ns, 35.4313 ns/op
+WorkloadActual  22: 16777216 op, 561746833.00 ns, 33.4827 ns/op
+WorkloadActual  23: 16777216 op, 572270144.00 ns, 34.1100 ns/op
+WorkloadActual  24: 16777216 op, 575764691.00 ns, 34.3182 ns/op
+WorkloadActual  25: 16777216 op, 589383566.00 ns, 35.1300 ns/op
+
+// AfterActualRun
+WorkloadResult   1: 16777216 op, 511949183.00 ns, 30.5145 ns/op
+WorkloadResult   2: 16777216 op, 541607029.00 ns, 32.2823 ns/op
+WorkloadResult   3: 16777216 op, 537043675.00 ns, 32.0103 ns/op
+WorkloadResult   4: 16777216 op, 509951161.00 ns, 30.3955 ns/op
+WorkloadResult   5: 16777216 op, 547223973.00 ns, 32.6171 ns/op
+WorkloadResult   6: 16777216 op, 510819137.00 ns, 30.4472 ns/op
+WorkloadResult   7: 16777216 op, 514082665.00 ns, 30.6417 ns/op
+WorkloadResult   8: 16777216 op, 548937160.00 ns, 32.7192 ns/op
+WorkloadResult   9: 16777216 op, 542310881.00 ns, 32.3242 ns/op
+WorkloadResult  10: 16777216 op, 506636254.00 ns, 30.1979 ns/op
+WorkloadResult  11: 16777216 op, 537110959.00 ns, 32.0143 ns/op
+WorkloadResult  12: 16777216 op, 531896324.00 ns, 31.7035 ns/op
+WorkloadResult  13: 16777216 op, 512122564.00 ns, 30.5249 ns/op
+WorkloadResult  14: 16777216 op, 541915101.00 ns, 32.3007 ns/op
+WorkloadResult  15: 16777216 op, 528641992.00 ns, 31.5095 ns/op
+WorkloadResult  16: 16777216 op, 509678459.00 ns, 30.3792 ns/op
+WorkloadResult  17: 16777216 op, 538633298.00 ns, 32.1050 ns/op
+WorkloadResult  18: 16777216 op, 550614330.00 ns, 32.8192 ns/op
+WorkloadResult  19: 16777216 op, 542692980.00 ns, 32.3470 ns/op
+WorkloadResult  20: 16777216 op, 513857272.00 ns, 30.6283 ns/op
+WorkloadResult  21: 16777216 op, 545802861.00 ns, 32.5324 ns/op
+WorkloadResult  22: 16777216 op, 513111667.00 ns, 30.5838 ns/op
+WorkloadResult  23: 16777216 op, 523634978.00 ns, 31.2111 ns/op
+WorkloadResult  24: 16777216 op, 527129525.00 ns, 31.4194 ns/op
+WorkloadResult  25: 16777216 op, 540748400.00 ns, 32.2311 ns/op
+// GC:  136 0 0 2281701376 16777216
+// Threading:  0 0 16777216
+
+// AfterAll
+// Benchmark Process 4062 has exited with code 0.
+
+Mean = 31.538 ns, StdErr = 0.179 ns (0.57%), N = 25, StdDev = 0.896 ns
+Min = 30.198 ns, Q1 = 30.584 ns, Median = 31.703 ns, Q3 = 32.301 ns, Max = 32.819 ns
+IQR = 1.717 ns, LowerFence = 28.009 ns, UpperFence = 34.876 ns
+ConfidenceInterval = [30.868 ns; 32.209 ns] (CI 99.9%), Margin = 0.671 ns (2.13% of Mean)
+Skewness = -0.15, Kurtosis = 1.33, MValue = 2.83
+
+// ** Remained 14 (31.1 %) benchmark(s) to run. Estimated finish 2026-12-13 15:23 (0h 2m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net8.0 (.NETCoreApp,Version=v8.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj (in 233 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 13 (28.9 %) benchmark(s) to run. Estimated finish 2026-12-13 15:23 (0h 2m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net8.0 (.NETCoreApp,Version=v8.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj (in 233 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 12 (26.7 %) benchmark(s) to run. Estimated finish 2026-12-13 15:23 (0h 2m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net8.0 (.NETCoreApp,Version=v8.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj (in 233 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 11 (24.4 %) benchmark(s) to run. Estimated finish 2026-12-13 15:22 (0h 2m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net8.0 (.NETCoreApp,Version=v8.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj (in 233 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 10 (22.2 %) benchmark(s) to run. Estimated finish 2026-12-13 15:22 (0h 1m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net8.0 (.NETCoreApp,Version=v8.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj (in 233 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 9 (20.0 %) benchmark(s) to run. Estimated finish 2026-12-13 15:22 (0h 1m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net8.0 (.NETCoreApp,Version=v8.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj (in 233 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 8 (17.8 %) benchmark(s) to run. Estimated finish 2026-12-13 15:22 (0h 1m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net8.0 (.NETCoreApp,Version=v8.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2/BenchmarkDotNet.Autogenerated.csproj (in 233 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 8.0-2
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 7 (15.6 %) benchmark(s) to run. Estimated finish 2026-12-13 15:22 (0h 1m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net9.0 (.NETCoreApp,Version=v9.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj (in 230 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 6 (13.3 %) benchmark(s) to run. Estimated finish 2026-12-13 15:21 (0h 0m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net9.0 (.NETCoreApp,Version=v9.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj (in 230 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 5 (11.1 %) benchmark(s) to run. Estimated finish 2026-12-13 15:21 (0h 0m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net9.0 (.NETCoreApp,Version=v9.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj (in 230 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 4 (8.9 %) benchmark(s) to run. Estimated finish 2026-12-13 15:21 (0h 0m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net9.0 (.NETCoreApp,Version=v9.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj (in 230 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 3 (6.7 %) benchmark(s) to run. Estimated finish 2026-12-13 15:21 (0h 0m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net9.0 (.NETCoreApp,Version=v9.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj (in 230 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 2 (4.4 %) benchmark(s) to run. Estimated finish 2026-12-13 15:21 (0h 0m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net9.0 (.NETCoreApp,Version=v9.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj (in 230 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 1 (2.2 %) benchmark(s) to run. Estimated finish 2026-12-13 15:20 (0h 0m from now) **
+// Build Error: Standard output: 
+  
+ Standard error: 
+   Determining projects to restore...
+/home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj : error NU1201: Project EricksonLopez.SharedKernel.Benchmarks is not compatible with net9.0 (.NETCoreApp,Version=v9.0). Project EricksonLopez.SharedKernel.Benchmarks supports: net10.0 (.NETCoreApp,Version=v10.0)
+  Failed to restore /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3/BenchmarkDotNet.Autogenerated.csproj (in 230 ms).
+  2 of 3 projects are up-to-date for restore.
+
+// BenchmarkDotNet has failed to build the auto-generated boilerplate code.
+// It can be found in /home/runner/work/dotnet-shared-kernel/dotnet-shared-kernel/benchmarks/EricksonLopez.SharedKernel.Benchmarks/bin/Release/net10.0/EricksonLopez.SharedKernel.Benchmarks-.NET 9.0-3
+// Please follow the troubleshooting guide: https://benchmarkdotnet.org/articles/guides/troubleshooting.html
+
+// ** Remained 0 (0.0 %) benchmark(s) to run. Estimated finish 2026-12-13 15:20 (0h 0m from now) **
+// ***** BenchmarkRunner: Finish  *****
+
+// * Export *
+  benchmarks/results/results/EricksonLopez.SharedKernel.Benchmarks.SharedKernelBenchmarks-report.csv
+  benchmarks/results/results/EricksonLopez.SharedKernel.Benchmarks.SharedKernelBenchmarks-report-github.md
+  benchmarks/results/results/EricksonLopez.SharedKernel.Benchmarks.SharedKernelBenchmarks-report.html
+  benchmarks/results/results/EricksonLopez.SharedKernel.Benchmarks.SharedKernelBenchmarks-report-full-compressed.json
+  benchmarks/results/results/EricksonLopez.SharedKernel.Benchmarks.SharedKernelBenchmarks-report-default.md
+
+// * Detailed results *
+SharedKernelBenchmarks.EntityEquality_SameId: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4; GC = Concurrent Workstation
+Mean = 3.248 ns, StdErr = 0.005 ns (0.17%), N = 15, StdDev = 0.021 ns
+Min = 3.218 ns, Q1 = 3.231 ns, Median = 3.237 ns, Q3 = 3.265 ns, Max = 3.281 ns
+IQR = 0.034 ns, LowerFence = 3.180 ns, UpperFence = 3.316 ns
+ConfidenceInterval = [3.225 ns; 3.271 ns] (CI 99.9%), Margin = 0.023 ns (0.70% of Mean)
+Skewness = 0.18, Kurtosis = 1.34, MValue = 2
+-------------------- Histogram --------------------
+[3.206 ns ; 3.293 ns) | @@@@@@@@@@@@@@@
+---------------------------------------------------
+
+SharedKernelBenchmarks.EntityEquality_SameId: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+Runtime = ; GC = 
+There are not any results runs
+
+SharedKernelBenchmarks.EntityEquality_SameId: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+Runtime = ; GC = 
+There are not any results runs
+
+SharedKernelBenchmarks.EntityEquality_DifferentId: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4; GC = Concurrent Workstation
+Mean = 3.090 ns, StdErr = 0.001 ns (0.04%), N = 13, StdDev = 0.004 ns
+Min = 3.084 ns, Q1 = 3.088 ns, Median = 3.090 ns, Q3 = 3.090 ns, Max = 3.097 ns
+IQR = 0.002 ns, LowerFence = 3.084 ns, UpperFence = 3.094 ns
+ConfidenceInterval = [3.085 ns; 3.094 ns] (CI 99.9%), Margin = 0.005 ns (0.15% of Mean)
+Skewness = 0.25, Kurtosis = 2.2, MValue = 2
+-------------------- Histogram --------------------
+[3.081 ns ; 3.099 ns) | @@@@@@@@@@@@@
+---------------------------------------------------
+
+SharedKernelBenchmarks.EntityEquality_DifferentId: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+Runtime = ; GC = 
+There are not any results runs
+
+SharedKernelBenchmarks.EntityEquality_DifferentId: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+Runtime = ; GC = 
+There are not any results runs
+
+SharedKernelBenchmarks.EntityGetHashCode: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4; GC = Concurrent Workstation
+Mean = 5.145 ns, StdErr = 0.003 ns (0.06%), N = 14, StdDev = 0.012 ns
+Min = 5.134 ns, Q1 = 5.136 ns, Median = 5.142 ns, Q3 = 5.150 ns, Max = 5.175 ns
+IQR = 0.014 ns, LowerFence = 5.115 ns, UpperFence = 5.171 ns
+ConfidenceInterval = [5.132 ns; 5.159 ns] (CI 99.9%), Margin = 0.014 ns (0.26% of Mean)
+Skewness = 1.11, Kurtosis = 3.19, MValue = 2
+-------------------- Histogram --------------------
+[5.127 ns ; 5.182 ns) | @@@@@@@@@@@@@@
+---------------------------------------------------
+
+SharedKernelBenchmarks.EntityGetHashCode: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+Runtime = ; GC = 
+There are not any results runs
+
+SharedKernelBenchmarks.EntityGetHashCode: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+Runtime = ; GC = 
+There are not any results runs
+
+SharedKernelBenchmarks.AggregateDrainDomainEvents_NoEvents: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4; GC = Concurrent Workstation
+Mean = 1.377 ns, StdErr = 0.001 ns (0.09%), N = 13, StdDev = 0.004 ns
+Min = 1.373 ns, Q1 = 1.374 ns, Median = 1.377 ns, Q3 = 1.378 ns, Max = 1.388 ns
+IQR = 0.004 ns, LowerFence = 1.369 ns, UpperFence = 1.383 ns
+ConfidenceInterval = [1.372 ns; 1.383 ns] (CI 99.9%), Margin = 0.005 ns (0.38% of Mean)
+Skewness = 1.16, Kurtosis = 3.24, MValue = 2
+-------------------- Histogram --------------------
+[1.371 ns ; 1.390 ns) | @@@@@@@@@@@@@
+---------------------------------------------------
+
+SharedKernelBenchmarks.AggregateDrainDomainEvents_NoEvents: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+Runtime = ; GC = 
+There are not any results runs
+
+SharedKernelBenchmarks.AggregateDrainDomainEvents_NoEvents: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+Runtime = ; GC = 
+There are not any results runs
+
+SharedKernelBenchmarks.AggregateDrainDomainEvents_WithEvents: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4; GC = Concurrent Workstation
+Mean = 44.524 ns, StdErr = 0.039 ns (0.09%), N = 14, StdDev = 0.147 ns
+Min = 44.211 ns, Q1 = 44.444 ns, Median = 44.562 ns, Q3 = 44.629 ns, Max = 44.748 ns
+IQR = 0.185 ns, LowerFence = 44.166 ns, UpperFence = 44.907 ns
+ConfidenceInterval = [44.358 ns; 44.690 ns] (CI 99.9%), Margin = 0.166 ns (0.37% of Mean)
+Skewness = -0.45, Kurtosis = 2.26, MValue = 2
+-------------------- Histogram --------------------
+[44.131 ns ; 44.828 ns) | @@@@@@@@@@@@@@
+---------------------------------------------------
+
+SharedKernelBenchmarks.AggregateDrainDomainEvents_WithEvents: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+Runtime = ; GC = 
+There are not any results runs
+
+SharedKernelBenchmarks.AggregateDrainDomainEvents_WithEvents: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+Runtime = ; GC = 
+There are not any results runs
+
+SharedKernelBenchmarks.AggregateRaiseDomainEvent_FirstTime: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4; GC = Concurrent Workstation
+Mean = 26.083 ns, StdErr = 0.133 ns (0.51%), N = 16, StdDev = 0.531 ns
+Min = 25.120 ns, Q1 = 25.611 ns, Median = 26.251 ns, Q3 = 26.535 ns, Max = 26.873 ns
+IQR = 0.924 ns, LowerFence = 24.225 ns, UpperFence = 27.921 ns
+ConfidenceInterval = [25.543 ns; 26.624 ns] (CI 99.9%), Margin = 0.540 ns (2.07% of Mean)
+Skewness = -0.26, Kurtosis = 1.54, MValue = 2
+-------------------- Histogram --------------------
+[25.095 ns ; 25.648 ns) | @@@@@@
+[25.648 ns ; 27.149 ns) | @@@@@@@@@@
+---------------------------------------------------
+
+SharedKernelBenchmarks.AggregateRaiseDomainEvent_FirstTime: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+Runtime = ; GC = 
+There are not any results runs
+
+SharedKernelBenchmarks.AggregateRaiseDomainEvent_FirstTime: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+Runtime = ; GC = 
+There are not any results runs
+
+SharedKernelBenchmarks.AggregateRaiseDomainEvent_Subsequent: .NET 10.0(Runtime=.NET 10.0, Toolchain=net10.0)
+Runtime = .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4; GC = Concurrent Workstation
+Mean = 31.538 ns, StdErr = 0.179 ns (0.57%), N = 25, StdDev = 0.896 ns
+Min = 30.198 ns, Q1 = 30.584 ns, Median = 31.703 ns, Q3 = 32.301 ns, Max = 32.819 ns
+IQR = 1.717 ns, LowerFence = 28.009 ns, UpperFence = 34.876 ns
+ConfidenceInterval = [30.868 ns; 32.209 ns] (CI 99.9%), Margin = 0.671 ns (2.13% of Mean)
+Skewness = -0.15, Kurtosis = 1.33, MValue = 2.83
+-------------------- Histogram --------------------
+[30.018 ns ; 31.055 ns) | @@@@@@@@@
+[31.055 ns ; 31.963 ns) | @@@@
+[31.963 ns ; 33.221 ns) | @@@@@@@@@@@@
+---------------------------------------------------
+
+SharedKernelBenchmarks.AggregateRaiseDomainEvent_Subsequent: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+Runtime = ; GC = 
+There are not any results runs
+
+SharedKernelBenchmarks.AggregateRaiseDomainEvent_Subsequent: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+Runtime = ; GC = 
+There are not any results runs
+
+// * Summary *
+
+BenchmarkDotNet v0.15.8, Linux Ubuntu 26.04.1 LTS (Resolute Raccoon)
+AMD EPYC 9V74 3.64GHz, 1 CPU, 4 logical and 2 physical cores
+.NET SDK 10.0.405
+  [Host]    : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  .NET 10.0 : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+
+
+| Method                                | Job       | Runtime   | Mean      | Error     | StdDev    | Ratio | RatioSD | Gen0   | Allocated | Alloc Ratio |
+|-------------------------------------- |---------- |---------- |----------:|----------:|----------:|------:|--------:|-------:|----------:|------------:|
+| EntityEquality_SameId                 | .NET 10.0 | .NET 10.0 |  3.248 ns | 0.0227 ns | 0.0212 ns |     ? |       ? |      - |         - |           ? |
+| EntityEquality_SameId                 | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
+| EntityEquality_SameId                 | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
+|                                       |           |           |           |           |           |       |         |        |           |             |
+| EntityEquality_DifferentId            | .NET 10.0 | .NET 10.0 |  3.090 ns | 0.0047 ns | 0.0039 ns |     ? |       ? |      - |         - |           ? |
+| EntityEquality_DifferentId            | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
+| EntityEquality_DifferentId            | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
+|                                       |           |           |           |           |           |       |         |        |           |             |
+| EntityGetHashCode                     | .NET 10.0 | .NET 10.0 |  5.145 ns | 0.0136 ns | 0.0121 ns |     ? |       ? |      - |         - |           ? |
+| EntityGetHashCode                     | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
+| EntityGetHashCode                     | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
+|                                       |           |           |           |           |           |       |         |        |           |             |
+| AggregateDrainDomainEvents_NoEvents   | .NET 10.0 | .NET 10.0 |  1.377 ns | 0.0052 ns | 0.0043 ns |     ? |       ? |      - |         - |           ? |
+| AggregateDrainDomainEvents_NoEvents   | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
+| AggregateDrainDomainEvents_NoEvents   | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
+|                                       |           |           |           |           |           |       |         |        |           |             |
+| AggregateDrainDomainEvents_WithEvents | .NET 10.0 | .NET 10.0 | 44.524 ns | 0.1660 ns | 0.1472 ns |     ? |       ? | 0.0114 |     192 B |           ? |
+| AggregateDrainDomainEvents_WithEvents | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
+| AggregateDrainDomainEvents_WithEvents | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
+|                                       |           |           |           |           |           |       |         |        |           |             |
+| AggregateRaiseDomainEvent_FirstTime   | .NET 10.0 | .NET 10.0 | 26.083 ns | 0.5403 ns | 0.5306 ns |     ? |       ? | 0.0081 |     136 B |           ? |
+| AggregateRaiseDomainEvent_FirstTime   | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
+| AggregateRaiseDomainEvent_FirstTime   | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
+|                                       |           |           |           |           |           |       |         |        |           |             |
+| AggregateRaiseDomainEvent_Subsequent  | .NET 10.0 | .NET 10.0 | 31.538 ns | 0.6708 ns | 0.8956 ns |     ? |       ? | 0.0081 |     136 B |           ? |
+| AggregateRaiseDomainEvent_Subsequent  | .NET 8.0  | .NET 8.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
+| AggregateRaiseDomainEvent_Subsequent  | .NET 9.0  | .NET 9.0  |        NA |        NA |        NA |     ? |       ? |     NA |        NA |           ? |
+
+Benchmarks with issues:
+  SharedKernelBenchmarks.EntityEquality_SameId: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+  SharedKernelBenchmarks.EntityEquality_SameId: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+  SharedKernelBenchmarks.EntityEquality_DifferentId: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+  SharedKernelBenchmarks.EntityEquality_DifferentId: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+  SharedKernelBenchmarks.EntityGetHashCode: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+  SharedKernelBenchmarks.EntityGetHashCode: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+  SharedKernelBenchmarks.AggregateDrainDomainEvents_NoEvents: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+  SharedKernelBenchmarks.AggregateDrainDomainEvents_NoEvents: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+  SharedKernelBenchmarks.AggregateDrainDomainEvents_WithEvents: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+  SharedKernelBenchmarks.AggregateDrainDomainEvents_WithEvents: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+  SharedKernelBenchmarks.AggregateRaiseDomainEvent_FirstTime: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+  SharedKernelBenchmarks.AggregateRaiseDomainEvent_FirstTime: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+  SharedKernelBenchmarks.AggregateRaiseDomainEvent_Subsequent: .NET 8.0(Runtime=.NET 8.0, Toolchain=net8.0)
+  SharedKernelBenchmarks.AggregateRaiseDomainEvent_Subsequent: .NET 9.0(Runtime=.NET 9.0, Toolchain=net9.0)
+
+// * Warnings *
+MultimodalDistribution
+  SharedKernelBenchmarks.AggregateRaiseDomainEvent_Subsequent: .NET 10.0 -> It seems that the distribution can have several modes (mValue = 2.83)
+BaselineCustomAnalyzer
+  Summary -> A question mark '?' symbol indicates that it was not possible to compute the (Ratio, RatioSD, Alloc Ratio) column(s) because the baseline or benchmark could not be found, or the baseline value is too close to zero.
+
+// * Hints *
+Outliers
+  SharedKernelBenchmarks.EntityEquality_DifferentId: .NET 10.0            -> 2 outliers were removed (4.61 ns, 4.62 ns)
+  SharedKernelBenchmarks.EntityGetHashCode: .NET 10.0                     -> 1 outlier  was  removed (6.70 ns)
+  SharedKernelBenchmarks.AggregateDrainDomainEvents_NoEvents: .NET 10.0   -> 2 outliers were removed (2.88 ns, 2.88 ns)
+  SharedKernelBenchmarks.AggregateDrainDomainEvents_WithEvents: .NET 10.0 -> 1 outlier  was  removed (46.66 ns)
+
+// * Legends *
+  Mean        : Arithmetic mean of all measurements
+  Error       : Half of 99.9% confidence interval
+  StdDev      : Standard deviation of all measurements
+  Ratio       : Mean of the ratio distribution ([Current]/[Baseline])
+  RatioSD     : Standard deviation of the ratio distribution ([Current]/[Baseline])
+  Gen0        : GC Generation 0 collects per 1000 operations
+  Allocated   : Allocated memory per single operation (managed only, inclusive, 1KB = 1024B)
+  Alloc Ratio : Allocated memory ratio distribution ([Current]/[Baseline])
+  1 ns        : 1 Nanosecond (0.000000001 sec)
+
+// * Diagnostic Output - MemoryDiagnoser *
+
+
+// ***** BenchmarkRunner: End *****
+Run time: 00:02:51 (171.62 sec), executed benchmarks: 7
+
+Global total time: 00:06:33 (393.99 sec), executed benchmarks: 15
+// * Artifacts cleanup *
+Artifacts cleanup is finished
