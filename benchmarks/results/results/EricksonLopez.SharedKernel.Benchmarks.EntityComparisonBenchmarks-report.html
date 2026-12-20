@@ -2,7 +2,7 @@
 <html lang='en'>
 <head>
 <meta charset='utf-8' />
-<title>EricksonLopez.SharedKernel.Benchmarks.EntityComparisonBenchmarks-20261213-151556</title>
+<title>EricksonLopez.SharedKernel.Benchmarks.EntityComparisonBenchmarks-20261220-072504</title>
 
 <style type="text/css">
 	table { border-collapse: collapse; display: block; width: 100%; overflow: auto; }
@@ -14,20 +14,20 @@
 <body>
 <pre><code>
 BenchmarkDotNet v0.15.8, Linux Ubuntu 26.04.1 LTS (Resolute Raccoon)
-AMD EPYC 9V74 3.64GHz, 1 CPU, 4 logical and 2 physical cores
+AMD EPYC 7763 2.70GHz, 1 CPU, 4 logical and 2 physical cores
 .NET SDK 10.0.405
-  [Host]    : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
-  .NET 10.0 : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v4
+  [Host]    : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
+  .NET 10.0 : .NET 10.0.16 (10.0.16, 10.0.1626.57010), X64 RyuJIT x86-64-v3
 </code></pre>
 <pre><code></code></pre>
 
 <table>
 <thead><tr><th>Method                            </th><th>Job</th><th>Runtime</th><th>Mean</th><th>Error</th><th>StdDev</th><th>Ratio</th><th>RatioSD</th><th>Rank</th><th>Allocated</th><th>Alloc Ratio</th>
 </tr>
-</thead><tbody><tr><td>Ardalis_EntityEquality_SameId</td><td>.NET 10.0</td><td>.NET 10.0</td><td>0.1981 ns</td><td>0.0064 ns</td><td>0.0060 ns</td><td>?</td><td>?</td><td>1</td><td>-</td><td>?</td>
-</tr><tr><td>EricksonLopez_EntityEquality_SameId</td><td>.NET 10.0</td><td>.NET 10.0</td><td>2.7327 ns</td><td>0.0037 ns</td><td>0.0031 ns</td><td>?</td><td>?</td><td>2</td><td>-</td><td>?</td>
-</tr><tr><td>Ardalis_EntityEquality_DifferentId</td><td>.NET 10.0</td><td>.NET 10.0</td><td>0.1950 ns</td><td>0.0058 ns</td><td>0.0054 ns</td><td>?</td><td>?</td><td>1</td><td>-</td><td>?</td>
-</tr><tr><td>EricksonLopez_EntityEquality_DifferentId</td><td>.NET 10.0</td><td>.NET 10.0</td><td>2.9468 ns</td><td>0.0075 ns</td><td>0.0067 ns</td><td>?</td><td>?</td><td>3</td><td>-</td><td>?</td>
+</thead><tbody><tr><td>Ardalis_EntityEquality_SameId</td><td>.NET 10.0</td><td>.NET 10.0</td><td>0.4967 ns</td><td>0.0094 ns</td><td>0.0079 ns</td><td>?</td><td>?</td><td>1</td><td>-</td><td>?</td>
+</tr><tr><td>EricksonLopez_EntityEquality_SameId</td><td>.NET 10.0</td><td>.NET 10.0</td><td>3.4594 ns</td><td>0.0113 ns</td><td>0.0088 ns</td><td>?</td><td>?</td><td>3</td><td>-</td><td>?</td>
+</tr><tr><td>Ardalis_EntityEquality_DifferentId</td><td>.NET 10.0</td><td>.NET 10.0</td><td>0.5345 ns</td><td>0.0151 ns</td><td>0.0134 ns</td><td>?</td><td>?</td><td>2</td><td>-</td><td>?</td>
+</tr><tr><td>EricksonLopez_EntityEquality_DifferentId</td><td>.NET 10.0</td><td>.NET 10.0</td><td>3.4811 ns</td><td>0.0329 ns</td><td>0.0308 ns</td><td>?</td><td>?</td><td>3</td><td>-</td><td>?</td>
 </tr><tr><td>Ardalis_EntityEquality_SameId</td><td>.NET 8.0</td><td>.NET 8.0</td><td>NA</td><td>NA</td><td>NA</td><td>?</td><td>?</td><td>?</td><td>NA</td><td>?</td>
 </tr><tr><td>EricksonLopez_EntityEquality_SameId</td><td>.NET 8.0</td><td>.NET 8.0</td><td>NA</td><td>NA</td><td>NA</td><td>?</td><td>?</td><td>?</td><td>NA</td><td>?</td>
 </tr><tr><td>Ardalis_EntityEquality_DifferentId</td><td>.NET 8.0</td><td>.NET 8.0</td><td>NA</td><td>NA</td><td>NA</td><td>?</td><td>?</td><td>?</td><td>NA</td><td>?</td>
