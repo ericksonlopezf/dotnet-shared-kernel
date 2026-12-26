@@ -1,4 +1,4 @@
-# Ecosystem Reference Architecture — `EricksonLopez.*`
+# Ecosystem Reference Architecture — `EricksonLopez.*` (`v5.0.0`)
 
 The `EricksonLopez.*` library suite is a modular, high-performance .NET ecosystem built for Domain-Driven Design (DDD), Clean Architecture, CQRS, and Native AOT compilation.
 
@@ -6,105 +6,134 @@ Instead of a monolithic "god-framework", concerns are partitioned into focused, 
 
 ---
 
-## 🏛️ Tiered Architectural Topology
-
-```mermaid
-graph TD
-    subgraph "Tier 0 — Foundation Domain Primitives (Zero External Dependencies)"
-        SK["EricksonLopez.SharedKernel<br/><i>Entity, AggregateRoot, DomainEvent, ValueObject, IStrongId</i>"]
-        DP["EricksonLopez.DomainPrimitives<br/><i>SourceGen Tooling for StronglyTypedId</i>"]
-        RES["EricksonLopez.Result<br/><i>Result&lt;T&gt;, Error, ValidationResult</i>"]
-    end
-
-    subgraph "Tier 1 — Domain Behavior & Envelopes"
-        VO["EricksonLopez.ValueObjects<br/><i>Fiscal & Rich LatAm VOs</i>"]
-        SPEC["EricksonLopez.Specification<br/><i>Specification&lt;T&gt;, ISpecification</i>"]
-        EVT["EricksonLopez.Events<br/><i>IIntegrationEvent, EventEnvelope</i>"]
-    end
-
-    subgraph "Tier 2 — Application & Workflow Contracts"
-        MED["EricksonLopez.Mediator<br/><i>ICommand, IQuery, IHandler, Behaviors</i>"]
-        PROC["EricksonLopez.Processes<br/><i>ISaga, IProcess</i>"]
-        MAP["EricksonLopez.Mapper<br/><i>Zero-Allocation Object Mapping</i>"]
-        PAG["EricksonLopez.Pagination<br/><i>PagedList&lt;T&gt;, Keyset/Offset Parameters</i>"]
-    end
-
-    subgraph "Tier 3 — Infrastructure & Persistence Adapters"
-        MSG["EricksonLopez.Messaging<br/><i>IMessageTransport, Consumers</i>"]
-        OUT["EricksonLopez.Outbox<br/><i>OutboxMessage, Transactional Outbox Store</i>"]
-        SQL["EricksonLopez.SqlBuilder<br/><i>Type-Safe SQL Query Builder</i>"]
-    end
-
-    %% Dependencies
-    SPEC --> SK
-    VO --> SK
-    EVT --> SK
-    MED --> RES
-    PROC --> MED
-    OUT --> EVT
-    MSG --> EVT
-```
-
----
-
-## 📦 Package Catalog & Responsibilities
-
-| Package | Tier | Responsibility | Dependencies | Target Frameworks |
-|---|---|---|---|---|
-| **`EricksonLopez.SharedKernel`** | **Tier 0** | Core DDD identity, aggregate roots, domain events, value objects, and strongly-typed ID contracts. | Pure .NET BCL | `net8.0`, `net9.0`, `net10.0` |
-| **`EricksonLopez.DomainPrimitives`** | **Tier 0** | Source Generators for Strongly Typed IDs and Roslyn code analysis. | Pure .NET BCL | `net8.0`, `net9.0`, `net10.0` |
-| **`EricksonLopez.Result`** | **Tier 0** | Functional error handling, railway-oriented programming primitives. | Pure .NET BCL | `net8.0`, `net9.0`, `net10.0` |
-| **`EricksonLopez.ValueObjects`** | **Tier 1** | Common domain value objects (Money, DateRange, Fiscal IDs). | `SharedKernel` | `net8.0`, `net9.0`, `net10.0` |
-| **`EricksonLopez.Specification`** | **Tier 1** | Declarative query specification pattern and evaluators. | `SharedKernel` | `net8.0`, `net9.0`, `net10.0` |
-| **`EricksonLopez.Events`** | **Tier 1** | Integration event contracts, message envelopes, correlation headers. | `SharedKernel` | `net8.0`, `net9.0`, `net10.0` |
-| **`EricksonLopez.Mediator`** | **Tier 2** | In-process decoupled Command/Query dispatching and pipeline behaviors. | `Result` | `net8.0`, `net9.0`, `net10.0` |
-| **`EricksonLopez.Processes`** | **Tier 2** | Long-running business processes and saga orchestration contracts. | `Mediator` | `net8.0`, `net9.0`, `net10.0` |
-| **`EricksonLopez.Mapper`** | **Tier 2** | Ultra-fast, allocation-conscious object projection and mapping. | Pure .NET BCL | `net8.0`, `net9.0`, `net10.0` |
-| **`EricksonLopez.Pagination`** | **Tier 2** | Keyset and offset pagination contracts for APIs and queries. | Pure .NET BCL | `net8.0`, `net9.0`, `net10.0` |
-| **`EricksonLopez.Messaging`** | **Tier 3** | Distributed message transport (RabbitMQ, Kafka, Azure Service Bus). | `Events` | `net8.0`, `net9.0`, `net10.0` |
-| **`EricksonLopez.Outbox`** | **Tier 3** | Transactional outbox persistence and background relay mechanisms. | `Events` | `net8.0`, `net9.0`, `net10.0` |
-| **`EricksonLopez.SqlBuilder`** | **Tier 3** | Fluent, type-safe SQL query generation for Dapper/ADO.NET. | Pure .NET BCL | `net8.0`, `net9.0`, `net10.0` |
-
----
-
-## 🎯 Decision Guide: "Which Packages Do I Need?"
-
-Use this matrix to determine the minimal package footprint for your application layer:
+## Tiered Architectural Topology
 
 ```mermaid
 flowchart TD
-    Start["What are you building?"] --> Q1{"Layer?"}
-    
-    Q1 -->|Domain Layer| D1["Are you modeling Aggregates & Events?"]
-    D1 -->|Yes| P1["Install EricksonLopez.SharedKernel"]
-    D1 -->|Need SourceGen IDs| P2["Add EricksonLopez.DomainPrimitives"]
-    
-    Q1 -->|Application Layer| A1{"CQRS or Functional Flow?"}
-    A1 -->|Functional Errors| P3["Install EricksonLopez.Result"]
-    A1 -->|In-Process Handlers| P4["Install EricksonLopez.Mediator"]
-    A1 -->|Query Paging| P5["Install EricksonLopez.Pagination"]
-    
-    Q1 -->|Infrastructure Layer| I1{"Outbox / Messaging?"}
-    I1 -->|Integration Events| P6["Install EricksonLopez.Events"]
-    I1 -->|Reliable Outbox| P7["Install EricksonLopez.Outbox"]
-    I1 -->|Message Bus| P8["Install EricksonLopez.Messaging"]
-    I1 -->|Raw SQL / Dapper| P9["Install EricksonLopez.SqlBuilder"]
+    subgraph T0 ["Tier 0 - Foundation Contracts and Core Primitives"]
+        EVT_C["EricksonLopez.Events.Contracts (3.0.0): IDomainEvent, IEvent, EventId"]
+        DP_ABS["EricksonLopez.DomainPrimitives.Abstractions (4.0.0): IStrongId&lt;TSelf, TValue&gt;, ValueObject"]
+        SK["EricksonLopez.SharedKernel (5.0.0): Entity, AggregateRoot, DomainEvent, IHasDomainEvents, IEntityId"]
+        RES["EricksonLopez.Result: Result&lt;T&gt;, Error, ValidationResult"]
+    end
+
+    subgraph T05 ["Tier 0.5 - Compile-Time Metadata and Source Generation"]
+        PERS["EricksonLopez.SharedKernel.Persistence: [Table], [Column], [Audit], [TenantScoped], EntityMetadata"]
+        SG["EricksonLopez.SharedKernel.SourceGenerators: DapperRegistrationGenerator, MetadataSourceGenerator"]
+    end
+
+    subgraph T12 ["Tier 1 and 2 - Domain and Application Ecosystem Packages"]
+        SPEC["EricksonLopez.Specification: Specification&lt;T&gt;, ISpecification"]
+        EVT["EricksonLopez.Events: IIntegrationEvent, EventEnvelope"]
+        MED["EricksonLopez.Mediator: ICommand, IQuery, IHandler"]
+        PAG["EricksonLopez.Pagination: PagedList&lt;T&gt;, Keyset and Offset Parameters"]
+    end
+
+    subgraph T3 ["Tier 3 - SharedKernel Integration Adapters and Test SDK"]
+        DAP["EricksonLopez.SharedKernel.Dapper"]
+        EFC["EricksonLopez.SharedKernel.EntityFrameworkCore"]
+        JSN["EricksonLopez.SharedKernel.Json"]
+        OTEL["EricksonLopez.SharedKernel.OpenTelemetry"]
+        TST["EricksonLopez.SharedKernel.Testing"]
+    end
+
+    SK --> EVT_C
+    PERS --> SK
+    DAP --> SK
+    DAP --> DP_ABS
+    EFC --> SK
+    EFC --> DP_ABS
+    JSN --> SK
+    JSN --> DP_ABS
+    OTEL --> SK
+    TST --> SK
+    EVT --> EVT_C
+    MED --> RES
 ```
 
 ---
 
-## 🛠️ Cross-Package Integration Example
+## SharedKernel Solution Package Catalog (`v5.0.0`)
 
-Here is how the packages seamlessly collaborate across Clean Architecture boundaries without tight coupling:
+| Package | Stratum | Responsibility | Dependencies | Target Frameworks |
+|---|---|---|---|---|
+| **`EricksonLopez.SharedKernel`** | **Tier 0** | Core DDD `Entity<TId>`, `AggregateRoot<TId>`, `DomainEvent`, `IHasDomainEvents`, `IEntityId`/`IEntityId<TSelf>`, `IDomainEventDispatcher`, `OperationTimeContext`, and `Auditable*` types (audit/ambient clock slated for `v6.0.0` extraction). | `EricksonLopez.Events.Contracts` (`3.0.0`, zero third-party deps) | `net10.0` |
+| **`EricksonLopez.SharedKernel.Persistence`** | **Tier 0.5** | Compile-time persistence attributes (`[Table]`, `[Column]`, `[Audit]`, `[TenantScoped]`) and `EntityMetadata`/`PropertyMetadata` (`ADR-037`). | `EricksonLopez.SharedKernel` | `net10.0` |
+| **`EricksonLopez.SharedKernel.SourceGenerators`** | **Tier 0.5** | Roslyn incremental source generators (`DapperRegistrationGenerator`, `MetadataSourceGenerator`). `StrongIdGenerator` was removed in `v4.0.0` (`BC-012`). | `Microsoft.CodeAnalysis.CSharp` (`PrivateAssets=all`) | `netstandard2.0` |
+| **`EricksonLopez.SharedKernel.Dapper`** | **Tier 3** | `DapperStrongIdRegistry`, `StrongIdTypeHandler<,>`, `EntityIdTypeHandler<TId>`, `DapperBclTypeHandlerRegistry`, and BCL date/time handlers. | `EricksonLopez.SharedKernel`, `EricksonLopez.DomainPrimitives.Abstractions` (`4.0.0`), `Dapper` | `net10.0` |
+| **`EricksonLopez.SharedKernel.EntityFrameworkCore`** | **Tier 3** | `DomainEventsInterceptor`, `DomainEventDispatchTiming`, `StrongIdValueConverter<,>`, `EntityEqualityComparer`, model/DI extensions. | `EricksonLopez.SharedKernel`, `EricksonLopez.DomainPrimitives.Abstractions` (`4.0.0`), `Microsoft.EntityFrameworkCore`, `Microsoft.Extensions.DependencyInjection.Abstractions` | `net10.0` |
+| **`EricksonLopez.SharedKernel.Json`** | **Tier 3** | `SharedKernelJsonModifiers` (AOT-safe) and `StrongIdJsonConverter<,>` / `StrongIdJsonConverterFactory` (`[RequiresDynamicCode]` / `[RequiresUnreferencedCode]`). | `EricksonLopez.SharedKernel`, `EricksonLopez.DomainPrimitives.Abstractions` (`4.0.0`) | `net10.0` |
+| **`EricksonLopez.SharedKernel.OpenTelemetry`** | **Tier 3** | `OpenTelemetryDomainEventDispatcher`, `SharedKernelInstrumentation`, and `TracerProviderBuilder`/`MeterProviderBuilder` extensions. | `EricksonLopez.SharedKernel`, `OpenTelemetry.Api`, `Microsoft.Extensions.DependencyInjection.Abstractions` | `net10.0` |
+| **`EricksonLopez.SharedKernel.Testing`** | **Test SDK** | Framework-agnostic `DomainEventCollector` and `AggregateRootTestExtensions`. | `EricksonLopez.SharedKernel` | `net10.0` |
+
+### ValueObject & Strong-ID Ecosystem Boundaries
+
+- **`ValueObject` Extraction ([ADR-017](adr/adr-017-extraction-of-valueobject.md))**: `ValueObject` is **not** defined in `EricksonLopez.SharedKernel`. It lives in `EricksonLopez.DomainPrimitives.Abstractions` (`4.0.0`), or you can model value objects as pure C# `record` / `readonly record struct` types directly ([ADR-003](adr/adr-003-value-object-boxing.md)).
+- **Strong-ID Contracts (`v5.0.0`)**:
+  - `EricksonLopez.SharedKernel` defines `IEntityId` and `IEntityId<TSelf>` (`Guid`-only), supported by `EntityIdTypeHandler<TId>` in `.Dapper`.
+  - `EricksonLopez.DomainPrimitives.Abstractions` (`4.0.0`) defines `IStrongId<TSelf, TValue>`, targeted by `.Dapper` (`DapperStrongIdRegistry`), `.EntityFrameworkCore` (`StrongIdValueConverter<,>`), `.Json` (`StrongIdJsonConverterFactory`), and `DapperRegistrationGenerator`.
+  - Unification of these two Strong-ID contracts is scheduled for `v6.0.0`.
+
+---
+
+## Companion Ecosystem Packages
+
+| Package | Responsibility | Dependencies |
+|---|---|---|
+| **`EricksonLopez.Events.Contracts`** (`3.0.0`) | Tier-0 event contracts (`IEvent`, `IDomainEvent`, `IIntegrationEvent`, `EventId`, envelopes). | Pure .NET BCL (0 NuGet dependencies) |
+| **`EricksonLopez.DomainPrimitives.Abstractions`** (`4.0.0`) | `IStrongId<TSelf, TValue>`, `IGuidStrongId<TSelf>`, `ValueObject`, validation attributes. | Pure .NET BCL (0 NuGet dependencies) |
+| **`EricksonLopez.Result`** | Functional error handling (`Result<T>`, `Error`). | Pure .NET BCL |
+| **`EricksonLopez.Specification`** | Query specification evaluators. | Domain contracts |
+| **`EricksonLopez.Events`** / **`EricksonLopez.Outbox`** / **`EricksonLopez.Messaging`** | Outbox stores, integration envelopes, message transports. | `EricksonLopez.Events.Contracts` |
+| **`EricksonLopez.Mediator`** / **`EricksonLopez.Pagination`** | In-process CQRS dispatching and pagination contracts. | `EricksonLopez.Result` / Pure .NET BCL |
+
+---
+
+## Cross-Package Integration Example
 
 ### 1. Domain Layer (`Domain.csproj`)
+
+Using `IEntityId<OrderId>` (from `EricksonLopez.SharedKernel` alone) or `IStrongId<OrderId, Guid>` (from `EricksonLopez.DomainPrimitives.Abstractions` when integrating with `.EntityFrameworkCore`, `.Dapper`, or `.Json`):
+
 ```csharp
+using System;
+using System.Diagnostics.CodeAnalysis;
+using EricksonLopez.DomainPrimitives;
+using EricksonLopez.DomainPrimitives.Validation;
 using EricksonLopez.SharedKernel;
 
-// Strongly Typed ID contract from SharedKernel
-public readonly record struct OrderId(Guid Value) : IStrongId<OrderId, Guid>;
+// Option A: IStrongId<OrderId, Guid> from EricksonLopez.DomainPrimitives.Abstractions (4.0.0)
+// Compatible with .Dapper, .EntityFrameworkCore, .Json, and DapperRegistrationGenerator.
+public readonly record struct OrderId(Guid Value) : IStrongId<OrderId, Guid>
+{
+    public static string PrimitiveName => nameof(OrderId);
+    public bool IsDefault => Value == Guid.Empty;
+    public static OrderId Empty => new(Guid.Empty);
+    public static OrderId Create() => new(Guid.CreateVersion7());
+    public static OrderId Create(Guid value) => new(value);
 
-// Domain Event base record from SharedKernel
+    public static bool TryCreate(Guid value, out OrderId result, out PrimitiveError validationError)
+    {
+        result = new(value);
+        validationError = default;
+        return true;
+    }
+}
+
+// Option B: IEntityId<InvoiceId> from EricksonLopez.SharedKernel (Guid-only, zero extra package refs)
+public readonly record struct InvoiceId(Guid Value) : IEntityId<InvoiceId>
+{
+    public static InvoiceId Create(Guid value) => new(value);
+    public static InvoiceId Parse(string s, IFormatProvider? provider) => new(Guid.Parse(s, provider));
+    public static bool TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider, out InvoiceId result)
+    {
+        if (Guid.TryParse(s, provider, out var guid)) { result = new(guid); return true; }
+        result = default;
+        return false;
+    }
+}
+
+// Domain Event base record from SharedKernel (implements EricksonLopez.Events.Contracts.IDomainEvent)
 public sealed record OrderPlacedEvent(OrderId OrderId, decimal Amount) : DomainEvent;
 
 // Aggregate Root from SharedKernel
@@ -115,7 +144,7 @@ public sealed class Order : AggregateRoot<OrderId>
     public Order(OrderId id, decimal amount) : base(id)
     {
         if (amount <= 0)
-            throw new ArgumentException("Amount must be positive", nameof(amount));
+            throw new ArgumentException("Amount must be positive.", nameof(amount));
 
         TotalAmount = amount;
     }
@@ -129,59 +158,31 @@ public sealed class Order : AggregateRoot<OrderId>
 }
 ```
 
-### 2. Application Layer (`Application.csproj`)
+### 2. Infrastructure Layer (`Infrastructure.csproj`)
+
 ```csharp
-using EricksonLopez.Mediator;
-using EricksonLopez.Result;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using EricksonLopez.SharedKernel;
 
-// Command handled via Mediator + Result error flow
-public sealed record PlaceOrderCommand(Guid RawOrderId, decimal Amount) : ICommand<Result<Guid>>;
-
-public sealed class PlaceOrderHandler : ICommandHandler<PlaceOrderCommand, Result<Guid>>
+public sealed class UnitOfWorkOutboxRelay
 {
-    private readonly IOrderRepository _repository;
+    private readonly IDomainEventDispatcher _dispatcher;
 
-    public PlaceOrderHandler(IOrderRepository repository) => _repository = repository;
+    public UnitOfWorkOutboxRelay(IDomainEventDispatcher dispatcher) => _dispatcher = dispatcher;
 
-    public async Task<Result<Guid>> Handle(PlaceOrderCommand command, CancellationToken ct)
-    {
-        if (command.Amount <= 0)
-            return Result.Failure<Guid>(Error.Validation("Order.InvalidAmount", "Amount must exceed 0."));
-
-        var orderId = new OrderId(command.RawOrderId);
-        var order = Order.Place(orderId, command.Amount);
-
-        await _repository.SaveAsync(order, ct);
-        return Result.Success(order.Id.Value);
-    }
-}
-```
-
-### 3. Infrastructure Layer (`Infrastructure.csproj`)
-```csharp
-using EricksonLopez.Events;
-using EricksonLopez.Outbox;
-
-// Unit of Work or DbContext Save Interceptor captures domain events
-public sealed class UnitOfWorkInterceptor
-{
-    private readonly IOutboxStore _outbox;
-
-    public UnitOfWorkInterceptor(IOutboxStore outbox) => _outbox = outbox;
-
-    public async Task OnBeforeCommitAsync(IEnumerable<IHasDomainEvents> aggregates, CancellationToken ct)
+    public async Task DispatchPendingAsync(IEnumerable<IHasDomainEvents> aggregates, CancellationToken ct)
     {
         foreach (var aggregate in aggregates)
         {
-            // DrainDomainEvents() atomically snapshots and clears events in one call.
-            // No separate DomainEvents property or ClearDomainEvents() exists.
+            // Inspect non-destructively via aggregate.DomainEvents if needed, or atomically
+            // snapshot and clear via DrainDomainEvents() (ClearDomainEvents() clears without returning;
+            // RequeueDomainEvents() restores drained events on rollback).
             var events = aggregate.DrainDomainEvents();
-
-            foreach (var domainEvent in events)
+            if (events.Count > 0)
             {
-                // Convert domain event into an Integration Envelope
-                var envelope = EventEnvelope.Create(domainEvent);
-                await _outbox.AppendAsync(envelope, ct);
+                await _dispatcher.DispatchAsync(events, ct);
             }
         }
     }
@@ -190,8 +191,8 @@ public sealed class UnitOfWorkInterceptor
 
 ---
 
-## 🔒 Architectural Governance Rules
+## Architectural Governance Rules
 
-1. **Upward Dependency Invariant:** Dependencies strictly flow towards Tier 0 (`SharedKernel`, `Result`, `DomainPrimitives`). Tier 0 packages **NEVER** depend on higher tiers or external NuGet packages.
-2. **Compile-Time AOT Guarantee:** Every package in the ecosystem must maintain `IsAotCompatible=true` and `IsTrimmable=true` across all supported TFMs (`net8.0`, `net9.0`, `net10.0`).
-3. **No Monolithic Leakage:** Infrastructure concerns (e.g., ORM proxy unwrappers, MassTransit, EF Core interceptors) are strictly quarantined to Tier 3 or consumer applications.
+1. **Tier-0 Purity:** `EricksonLopez.SharedKernel` references zero third-party runtime packages — only the .NET BCL and Tier-0 `EricksonLopez.Events.Contracts` (`3.0.0`, [ADR-035](adr/adr-035-events-contracts-tier-0-foundation-boundary.md)).
+2. **Native AOT & Trimming Discipline:** All runtime `src/` assemblies compile with `IsAotCompatible=true` and `IsTrimmable=true` (and `TreatWarningsAsErrors=true`). Reflection-based convenience APIs (`RegisterFromAssembly*`, `RegisterByConvention`, `ConfigureStrongIdsFromAssembly*`, `StrongIdJsonConverter*`) are explicitly gated with `[RequiresDynamicCode]` / `[RequiresUnreferencedCode]`.
+3. **No Lateral Adapter Coupling:** `.Dapper`, `.EntityFrameworkCore`, `.Json`, and `.OpenTelemetry` depend inward on `EricksonLopez.SharedKernel` and never on one another.

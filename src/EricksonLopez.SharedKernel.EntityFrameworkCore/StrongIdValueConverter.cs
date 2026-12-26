@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 /// <typeparam name="TId">The strongly-typed identifier type.</typeparam>
 /// <typeparam name="TValue">The underlying primitive value type.</typeparam>
 public class StrongIdValueConverter<TId, TValue> : ValueConverter<TId, TValue>
-    where TId : notnull, IStrongId<TId, TValue>
+    where TId : struct, IStrongId<TId, TValue>
     where TValue : notnull, IEquatable<TValue>
 {
     /// <summary>
@@ -24,7 +24,7 @@ public class StrongIdValueConverter<TId, TValue> : ValueConverter<TId, TValue>
     }
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="StrongIdValueConverter{TId, TValue}"/> class using the static factory method <see cref="IStrongId{TSelf, TValue}.Create"/> and optional mapping hints.
+    /// Initializes a new instance of the <see cref="StrongIdValueConverter{TId, TValue}"/> class using the static factory method <see cref="IDomainPrimitive{TSelf, TValue}.Create(TValue)"/> and optional mapping hints.
     /// </summary>
     /// <param name="mappingHints">The optional converter mapping hints.</param>
     public StrongIdValueConverter(ConverterMappingHints? mappingHints)
@@ -37,7 +37,7 @@ public class StrongIdValueConverter<TId, TValue> : ValueConverter<TId, TValue>
     /// </summary>
     /// <param name="factory">The factory delegate used to construct an instance of <typeparamref name="TId"/> from its underlying <typeparamref name="TValue"/>.</param>
     /// <param name="mappingHints">The optional converter mapping hints.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="factory"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="factory"/> is <see langword="null"/>.</exception>
     public StrongIdValueConverter(Func<TValue, TId> factory, ConverterMappingHints? mappingHints = null)
         : base(
             id => id.Value,

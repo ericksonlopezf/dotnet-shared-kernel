@@ -34,8 +34,13 @@ For direct support, licensing inquiries, or private consultations, contact the p
 ## Resources
 
 Before asking a question, please check out these resources:
+- [Official Portal & Landing](https://ericksonlopez.dev/libraries/shared-kernel/)
+- [Portal Conceptual Guides](https://ericksonlopez.dev/docs/shared-kernel/)
+- [Quick Start](docs/quickstart.md)
+- [Getting Started](docs/getting-started.md)
 - [Architecture & Diagrams](docs/architecture.md)
 - [Cookbook & Examples](docs/cookbook.md)
+- [Performance Guide](docs/performance.md)
 - [Best Practices](docs/best-practices.md)
 - [Anti-Patterns](docs/anti-patterns.md)
 - [Troubleshooting](docs/troubleshooting.md)

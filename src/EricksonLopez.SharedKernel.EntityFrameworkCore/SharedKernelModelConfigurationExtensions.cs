@@ -19,9 +19,9 @@ public static class SharedKernelModelConfigurationExtensions
     /// <typeparam name="TValue">The underlying primitive value type.</typeparam>
     /// <param name="configurationBuilder">The model configuration builder.</param>
     /// <returns>The modified model configuration builder instance for method chaining.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="configurationBuilder"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="configurationBuilder"/> is <see langword="null"/>.</exception>
     public static ModelConfigurationBuilder ConfigureStrongId<TId, TValue>(this ModelConfigurationBuilder configurationBuilder)
-        where TId : notnull, IStrongId<TId, TValue>
+        where TId : struct, IStrongId<TId, TValue>
         where TValue : notnull, IEquatable<TValue>
     {
         ArgumentNullException.ThrowIfNull(configurationBuilder);
@@ -36,7 +36,7 @@ public static class SharedKernelModelConfigurationExtensions
     /// <param name="configurationBuilder">The model configuration builder.</param>
     /// <param name="assembly">The assembly to scan for strongly-typed identifier types.</param>
     /// <returns>The modified model configuration builder instance for method chaining.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="configurationBuilder"/> or <paramref name="assembly"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="configurationBuilder"/> or <paramref name="assembly"/> is <see langword="null"/>.</exception>
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Assembly scanning relies on dynamic reflection which is incompatible with trimming.")]
     [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Constructing generic ValueConverters at runtime requires dynamic code generation.")]
     public static ModelConfigurationBuilder ConfigureStrongIdsFromAssembly(
@@ -81,9 +81,9 @@ public static class SharedKernelModelConfigurationExtensions
     /// Scans multiple assemblies and configures value converters for all concrete types implementing <see cref="IStrongId{TSelf,TValue}"/>.
     /// </summary>
     /// <param name="configurationBuilder">The model configuration builder.</param>
-    /// <param name="assemblies">An array of assemblies to scan for strongly-typed identifier types.</param>
+    /// <param name="assemblies">An array of assemblies to scan for strongly-typed identifier types; <see langword="null"/> elements are ignored.</param>
     /// <returns>The modified model configuration builder instance for method chaining.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="configurationBuilder"/> or <paramref name="assemblies"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="configurationBuilder"/> or <paramref name="assemblies"/> is <see langword="null"/>.</exception>
     [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode("Assembly scanning relies on dynamic reflection which is incompatible with trimming.")]
     [System.Diagnostics.CodeAnalysis.RequiresDynamicCode("Constructing generic ValueConverters at runtime requires dynamic code generation.")]
     public static ModelConfigurationBuilder ConfigureStrongIdsFromAssemblies(
@@ -105,34 +105,34 @@ public static class SharedKernelModelConfigurationExtensions
     }
 
     /// <summary>
-    /// Configures the model builder to ignore domain event draining methods across all entity types implementing <see cref="IHasDomainEvents"/>.
+    /// Configures the model builder to ignore <see cref="IHasDomainEvents.DomainEvents"/> and <see cref="IHasDomainEvents.DrainDomainEvents"/>
+    /// across all entity types implementing <see cref="IHasDomainEvents"/>.
     /// </summary>
     /// <param name="modelBuilder">The model builder to configure.</param>
     /// <returns>The modified model builder instance for method chaining.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="modelBuilder"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="modelBuilder"/> is <see langword="null"/>.</exception>
     /// <remarks>
     /// <para>
     /// The built-in <see cref="EricksonLopez.SharedKernel.AggregateRoot{TId}"/> stores
     /// domain events in a <c>private</c> field. <see cref="IHasDomainEvents.DrainDomainEvents"/>
-    /// is a method — not a property — so EF Core does not map it by default.
+    /// is a method rather than a property, so EF Core does not map it by default.
     /// </para>
     /// <para>
-    /// This call is a <b>defensive convention</b>: it explicitly registers the member
-    /// name as ignored in the model metadata, guarding against future EF Core behavior
-    /// changes or custom aggregate subclasses that might inadvertently expose domain
-    /// event state as a mappable property.
+    /// This call serves as a defensive convention: it explicitly registers both member
+    /// names as ignored in the model metadata, guarding against future EF Core behavior
+    /// changes or custom aggregate subclasses that might expose domain event state as a mappable property.
     /// </para>
     /// <para>
-    /// If your aggregate subclass adds a <b>public property</b> of type
-    /// <c>IReadOnlyList&lt;IDomainEvent&gt;</c> or similar, configure it explicitly per entity:
+    /// If your aggregate subclass adds another public domain-event collection property
+    /// beyond <see cref="IHasDomainEvents.DomainEvents"/>, configure it explicitly per entity:
     /// </para>
     /// <code>
     /// modelBuilder.Entity&lt;Order&gt;().Ignore(o =&gt; o.DomainEvents);
     /// </code>
     /// <para>
     /// When using <see cref="DomainEventsInterceptor"/>, no additional configuration is
-    /// required — the interceptor drains events via <see cref="IHasDomainEvents.DrainDomainEvents"/>
-    /// which is already not a mappable property.
+    /// required because the interceptor drains events via <see cref="IHasDomainEvents.DrainDomainEvents"/>,
+    /// which is already non-mappable.
     /// </para>
     /// </remarks>
     public static ModelBuilder IgnoreDomainEvents(this ModelBuilder modelBuilder)

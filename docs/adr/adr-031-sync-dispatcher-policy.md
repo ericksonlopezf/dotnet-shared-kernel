@@ -1,10 +1,4 @@
-## Status
-Accepted
-
-## Date
-2026-08-19
-
-﻿# ADR-031: Synchronous Dispatcher Policy in DomainEventsInterceptor
+# ADR-031: Synchronous Dispatcher Policy in DomainEventsInterceptor
 
 **Status:** Accepted
 **Date:** 2026-08-19

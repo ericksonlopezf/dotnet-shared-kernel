@@ -2,6 +2,8 @@
   <assembly fullname="EricksonLopez.SharedKernel">
     <type fullname="EricksonLopez.SharedKernel.IEntity" preserve="all" />
     <type fullname="EricksonLopez.SharedKernel.IEntity`1" preserve="all" />
+    <type fullname="EricksonLopez.SharedKernel.IEntityId" preserve="all" />
+    <type fullname="EricksonLopez.SharedKernel.IEntityId`1" preserve="all" />
     <type fullname="EricksonLopez.SharedKernel.Entity`1" preserve="all" />
     <type fullname="EricksonLopez.SharedKernel.IHasDomainEvents" preserve="all" />
     <type fullname="EricksonLopez.SharedKernel.IAggregateRoot" preserve="all" />
@@ -10,5 +12,8 @@
     <type fullname="EricksonLopez.SharedKernel.DomainEventIdentityEqualityComparer" preserve="all" />
     <type fullname="EricksonLopez.SharedKernel.IDomainEventDispatcher" preserve="all" />
     <type fullname="EricksonLopez.SharedKernel.OperationTimeContext" preserve="all" />
+    <type fullname="EricksonLopez.SharedKernel.IAuditableEntity" preserve="all" />
+    <type fullname="EricksonLopez.SharedKernel.AuditableEntity`1" preserve="all" />
+    <type fullname="EricksonLopez.SharedKernel.AuditableAggregateRoot`1" preserve="all" />
   </assembly>
 </linker>

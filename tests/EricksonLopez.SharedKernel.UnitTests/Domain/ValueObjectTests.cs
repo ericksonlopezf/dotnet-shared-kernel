@@ -79,7 +79,7 @@ public class ValueObjectTests
     }
 
     [Fact]
-    public void WithExpression_CreatesNewInstanceWithModifiedAttribute()
+    public void WithExpression_OnRecordValueObject_CreatesNewModifiedInstance()
     {
         var addr1 = new Address(TestValues.Strings.Street, TestValues.Strings.City, TestValues.Strings.PostalCode);
         var addr2 = addr1 with { City = TestValues.Strings.AlternativeCity };
@@ -104,7 +104,7 @@ public class ValueObjectTests
     }
 
     [Fact]
-    public void ToString_IncludesRecordTypeNameAndAttributes()
+    public void ToString_OnRecordValueObject_IncludesTypeNameAndAttributes()
     {
         var addr = new Address(TestValues.Strings.Street, TestValues.Strings.City, TestValues.Strings.PostalCode);
         var str = addr.ToString();
@@ -153,7 +153,7 @@ public class ValueObjectTests
     #region ValueObjectAttribute Tests
 
     [Fact]
-    public void ValueObjectAttribute_CanBeInstantiated()
+    public void ValueObjectAttribute_WhenConstructed_Succeeds()
     {
         var attr = new ValueObjectAttribute();
 
@@ -172,7 +172,7 @@ public class ValueObjectTests
     }
 
     [Fact]
-    public void ValueObjectAttribute_CanDecorateStruct()
+    public void ValueObjectAttribute_WhenAppliedToStruct_IsDiscoverable()
     {
         var structAttr = typeof(DecoratedCustomVo).GetCustomAttribute<ValueObjectAttribute>();
 

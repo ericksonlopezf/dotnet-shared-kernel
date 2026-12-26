@@ -62,7 +62,7 @@ public class StrongIdTests
     }
 
     private static TSelf InstantiateStrongId<TSelf, TValue>(TValue value)
-        where TSelf : notnull, IStrongId<TSelf, TValue>
+        where TSelf : struct, IStrongId<TSelf, TValue>
         where TValue : notnull, IEquatable<TValue>
     {
         return TSelf.Create(value);

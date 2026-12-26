@@ -19,7 +19,7 @@ public static class SharedKernelInstrumentation
     /// <summary>
     /// Specifies the instrumentation library version.
     /// </summary>
-    public const string Version = "3.0.0";
+    public const string Version = "5.0.0";
 
     /// <summary>
     /// Specifies the <see cref="System.Diagnostics.ActivitySource"/> used to create OpenTelemetry spans during domain event dispatch.
@@ -80,6 +80,7 @@ public static class SharedKernelInstrumentation
     /// </summary>
     /// <param name="eventType">The CLR name or type of the domain event.</param>
     /// <param name="tenantId">The optional tenant identifier for multi-tenant isolation.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="eventType"/> is <see langword="null"/>.</exception>
     public static void RecordDomainEventDispatched(string eventType, string? tenantId = null)
     {
         ArgumentNullException.ThrowIfNull(eventType);

@@ -16,7 +16,7 @@ flowchart TB
         Unit["Unit & Property Tests (FsCheck)<br/>• Entity&lt;TId&gt;, ValueObject, IStrongId<br/>• Pure Invariants & Mathematical Laws"]
         Adapters["Adapter & Serialization Tests<br/>• EF Core (Converters, Interceptors, Extensions)<br/>• Dapper (Type Handlers, Registry)<br/>• JSON (Converter Factory, Serialization)<br/>• OpenTelemetry (Traces, Metrics)<br/>• Testing Spies (DomainEventCollector)"]
         SourceGen["Source Generator Tests (Roslyn AST)<br/>• DapperRegistrationGenerator & MetadataSourceGenerator<br/>• Semantic Invariants & Diagnostics"]
-        Arch["Architecture & Purity Rules<br/>• NetArchTest.Rules<br/>• Strict Layer Boundaries & Zero Dependencies"]
+        Arch["Architecture & Purity Rules<br/>• BCL System.Reflection & Metadata<br/>• Strict Layer Boundaries & Zero Dependencies"]
     end
 
     subgraph Tier2["Tier 2: Mutation Testing (Stryker.NET)"]
@@ -41,7 +41,7 @@ flowchart TB
 | `EricksonLopez.SharedKernel.Dapper.Tests` | Adapter & TypeHandler | Tests covering `StrongIdTypeHandler` (including argument/format/overflow exception mapping), `DapperStrongIdRegistry`, assembly scanning (including no-strong-id no-op safety), concurrent registration, error handling, and FsCheck string/int/guid properties. | 22 | ~0.3s |
 | `EricksonLopez.SharedKernel.ArchitectureTests` | Architecture & Purity Rules | Rules enforcing kernel purity, abstraction, zero external dependencies, XML documentation, namespace isolation, and automated ADR-029 Stryker suppression justification validation. | 20 | ~0.1s |
 | `EricksonLopez.SharedKernel.OpenTelemetry.Tests` | Adapter & Observability | Tests covering `OpenTelemetryDomainEventDispatcher` tracing decorator, activity source tags, metrics (counters, histograms), error recording, and DI registration extensions. | 12 | ~0.3s |
-| `EricksonLopez.SharedKernel.Testing.Tests` | Test Utility (Spies) | Tests covering `DomainEventCollector` assertion spies, event querying by type, fluent `AggregateRootTestExtensions`, and collector reset lifecycles across .NET 8, 9, and 10. | 11 | ~0.4s |
+| `EricksonLopez.SharedKernel.Testing.Tests` | Test Utility (Spies) | Tests covering `DomainEventCollector` assertion spies, event querying by type, fluent `AggregateRootTestExtensions`, and collector reset lifecycles on `.NET 10 LTS` (`net10.0`). | 11 | ~0.4s |
 | `EricksonLopez.SharedKernel.IntegrationTests` | Integration (Native AOT CLI) | Outer-loop CI runner orchestrating `dotnet publish -p:PublishAot=true` and executing native binary processes against trimmed primitives while analyzing linker diagnostics. | 2 | ~30s |
 | `EricksonLopez.SharedKernel.NativeAotTests` | Native AOT Harness | Standalone AOT assertion runner compiled directly via ILC linker to validate Native AOT runtime behavior. (Note: Kept separate from `IntegrationTests` due to fundamentally different test runner infrastructure requirements for AOT compilation). | 4 Suites | ~0.1s (native) |
 
@@ -64,7 +64,7 @@ Tests follow the `Method_Scenario_Result` naming convention:
 - **xUnit**: Core test runner.
 - **AwesomeAssertions**: Declarative, fluent assertions.
 - **FsCheck & FsCheck.Xunit**: Property-based testing for mathematical invariant verification.
-- **NetArchTest.Rules**: Enforces Clean Architecture layer boundaries and purity.
+- **BCL `System.Reflection` & `System.Reflection.Metadata`**: Zero-dependency enforcement of Clean Architecture layer boundaries and purity.
 - **NSubstitute**: Clean, isolated test double generation for dispatchers.
 - **Coverlet**: Cross-platform line/branch code coverage collector.
 - **Stryker.NET**: Mutation testing framework for assertion verification.
@@ -131,7 +131,7 @@ We employ Mutation Testing across all framework projects to verify the discrimin
   - Low (Warning): `98%`
   - Break Build: `95%`
 - All domain invariants and adapter edge-cases must have assertions that fail if logic is mutated.
-- BCL redundancies and guard clause mutant suppressions follow [ADR-029: Mutation Testing Strategy & BCL Redundancy Policy](../docs/decisions/ADR-029-mutation-testing-bcl-redundancy-policy.md).
+- BCL redundancies and guard clause mutant suppressions follow [ADR-029: Mutation Testing Strategy & BCL Redundancy Policy](../docs/adr/adr-029-mutation-testing-bcl-redundancy-policy.md).
 
 To run mutation testing locally:
 ```bash
@@ -139,6 +139,9 @@ dotnet tool restore
 
 # Core Library
 dotnet stryker --config-file stryker-config.json
+
+# Persistence Metadata
+dotnet stryker --config-file stryker-persistence-config.json
 
 # EF Core Adapter
 dotnet stryker --config-file stryker-efcore-config.json

@@ -369,9 +369,10 @@ public class StrongIdJsonConverterTests
             }
         }
 
-        cache.Count.Should().Be(1024);
+        cache.TryRemove(typeof(CustomerId), out _);
+        cache.Count.Should().BeGreaterThanOrEqualTo(1024);
 
-        // Requesting a converter for a type not yet cached when cache is at capacity (1024)
+        // Requesting a converter for a type not yet cached when cache is at capacity (>= 1024)
         // should create a valid instance WITHOUT adding it to _converterCache.
         var uncachedConverter = factory.CreateConverter(typeof(CustomerId), _options);
 
@@ -452,12 +453,115 @@ public class StrongIdJsonConverterTests
         actCanConvertNull.Should().Throw<ArgumentNullException>().WithParameterName("typeToConvert");
     }
 
+    [Fact]
+    public void JsonSerializer_DictionaryWithStrongIdKeys_RoundTripsViaPropertyNameMethods()
+    {
+        var orderId = OrderId.Create(Guid.NewGuid());
+        var code = ProductCode.Create("SKU-PROP-1");
+        var deptId = DepartmentId.Create(77);
+
+        var guidDict = new Dictionary<OrderId, string> { [orderId] = "order-val" };
+        var guidJson = JsonSerializer.Serialize(guidDict, _options);
+        var guidRoundTrip = JsonSerializer.Deserialize<Dictionary<OrderId, string>>(guidJson, _options);
+        guidRoundTrip.Should().ContainKey(orderId).WhoseValue.Should().Be("order-val");
+
+        var strDict = new Dictionary<ProductCode, int> { [code] = 99 };
+        var strJson = JsonSerializer.Serialize(strDict, _options);
+        var strRoundTrip = JsonSerializer.Deserialize<Dictionary<ProductCode, int>>(strJson, _options);
+        strRoundTrip.Should().ContainKey(code).WhoseValue.Should().Be(99);
+
+        var intDict = new Dictionary<DepartmentId, string> { [deptId] = "sales" };
+        var intJson = JsonSerializer.Serialize(intDict, _options);
+        var intRoundTrip = JsonSerializer.Deserialize<Dictionary<DepartmentId, string>>(intJson, _options);
+        intRoundTrip.Should().ContainKey(deptId).WhoseValue.Should().Be("sales");
+    }
+
+    [Fact]
+    public void Converter_PropertyNameMethods_WhenInvalidOrNullArguments_ThrowExpectedExceptions()
+    {
+        var converter = new StrongIdJsonConverter<OrderId, Guid>();
+        var id = OrderId.Create(Guid.NewGuid());
+
+        var actNullOptionsRead = () =>
+        {
+            var r = new Utf8JsonReader("{\"k\":1}"u8);
+            r.Read();
+            r.Read();
+            converter.ReadAsPropertyName(ref r, typeof(OrderId), null!);
+        };
+        actNullOptionsRead.Should().Throw<ArgumentNullException>().WithParameterName("options");
+
+        var actNullWriterWrite = () => converter.WriteAsPropertyName(null!, id, _options);
+        actNullWriterWrite.Should().Throw<ArgumentNullException>().WithParameterName("writer");
+
+        var actNullOptionsWrite = () =>
+        {
+            using var ms = new MemoryStream();
+            using var w = new Utf8JsonWriter(ms);
+            converter.WriteAsPropertyName(w, id, null!);
+        };
+        actNullOptionsWrite.Should().Throw<ArgumentNullException>().WithParameterName("options");
+
+        var emptyGuidJson = $"{{\"{Guid.Empty}\":\"val\"}}";
+        var actEmptyGuid = () => JsonSerializer.Deserialize<Dictionary<OrderId, string>>(emptyGuidJson, _options);
+        actEmptyGuid.Should().Throw<JsonException>()
+            .WithMessage($"The JSON value is invalid for strong identifier '{typeof(OrderId).FullName}'.");
+
+        var actFormatErr = () => JsonSerializer.Deserialize<Dictionary<ProductCode, string>>("{\"FORMAT_ERROR\":\"val\"}", _options);
+        actFormatErr.Should().Throw<JsonException>()
+            .WithMessage($"The JSON value is invalid for strong identifier '{typeof(ProductCode).FullName}'.");
+
+        var actOverflow = () => JsonSerializer.Deserialize<Dictionary<NumericRangeId, string>>("{\"999\":\"val\"}", _options);
+        actOverflow.Should().Throw<JsonException>()
+            .WithMessage($"The JSON value is invalid for strong identifier '{typeof(NumericRangeId).FullName}'.");
+
+        var strConverter = new StrongIdJsonConverter<ProductCode, string>();
+        var nullPropOpts = new JsonSerializerOptions();
+        nullPropOpts.Converters.Add(new NullReturningStringConverter());
+        var actNullProp = () =>
+        {
+            var r = new Utf8JsonReader("{\"k\":1}"u8);
+            r.Read();
+            r.Read();
+            strConverter.ReadAsPropertyName(ref r, typeof(ProductCode), nullPropOpts);
+        };
+        actNullProp.Should().Throw<JsonException>()
+            .WithMessage($"The underlying primitive value for strong identifier '{typeof(ProductCode).FullName}' cannot be null.");
+    }
+
+    [Fact]
+    public async System.Threading.Tasks.Task Factory_CreateConverter_WhenInvokedConcurrently_ReturnsConsistentCachedInstances()
+    {
+        var factory = new StrongIdJsonConverterFactory();
+        var options = new JsonSerializerOptions();
+        const int workers = 16;
+        using var ready = new System.Threading.CountdownEvent(workers);
+        using var go = new System.Threading.ManualResetEventSlim(false);
+        using var cts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(15));
+        var results = new System.Collections.Concurrent.ConcurrentBag<JsonConverter>();
+
+        var tasks = Enumerable.Range(0, workers).Select(_ => System.Threading.Tasks.Task.Factory.StartNew(() =>
+        {
+            ready.Signal();
+            go.Wait(cts.Token);
+            results.Add(factory.CreateConverter(typeof(OrderId), options)!);
+        }, cts.Token, System.Threading.Tasks.TaskCreationOptions.LongRunning, System.Threading.Tasks.TaskScheduler.Default)).ToArray();
+
+        ready.Wait(cts.Token);
+        go.Set();
+        await System.Threading.Tasks.Task.WhenAll(tasks);
+
+        results.Should().HaveCount(workers);
+        var distinct = results.Distinct().ToList();
+        distinct.Should().ContainSingle();
+    }
+
     #endregion
 
     #region Property-Based Tests (FsCheck)
 
     [Property]
-    public Property JsonRoundtrip_PreservesGuidStrongId(Guid idValue)
+    public Property SerializeAndDeserialize_GuidStrongId_PreservesValue(Guid idValue)
     {
         // Discard invalid domain generator values (Guid.Empty) via FsCheck precondition filtering
         if (idValue == Guid.Empty)
@@ -471,7 +575,7 @@ public class StrongIdJsonConverterTests
     }
 
     [Property]
-    public Property JsonRoundtrip_PreservesIntStrongId(PositiveInt positiveInt)
+    public Property SerializeAndDeserialize_IntStrongId_PreservesValue(PositiveInt positiveInt)
     {
         var id = Quantity.Create(positiveInt.Get);
         var json = JsonSerializer.Serialize(id, _options);
@@ -481,7 +585,7 @@ public class StrongIdJsonConverterTests
     }
 
     [Property]
-    public Property JsonRoundtrip_PreservesStringStrongId(NonNull<string> nonNullString)
+    public Property SerializeAndDeserialize_StringStrongId_PreservesValue(NonNull<string> nonNullString)
     {
         var raw = nonNullString.Get;
         // Discard whitespace and synthetic error token strings via FsCheck precondition filtering

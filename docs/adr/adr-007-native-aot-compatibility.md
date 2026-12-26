@@ -26,7 +26,7 @@ dotnet publish tests\EricksonLopez.SharedKernel.NativeAotTests\EricksonLopez.Sha
 
 **Result:** The build completes successfully and generates native code without any trimming or dynamic code warnings, verifying that the kernel itself is fully Native AOT compatible on .NET 10.
 
-*Note on Multi-Targeting:* As decided in ADR-009, this library targets `.net8.0`, `.net9.0`, and `.net10.0`. The `<IsAotCompatible>` and `<IsTrimmable>` properties are enabled unconditionally across all supported TFMs in `EricksonLopez.SharedKernel.csproj`, guaranteeing compile-time trimming and AOT verification on all active .NET targets.
+*Note on Target Framework:* As decided in ADR-009, runtime and adapter packages target `.NET 10 LTS` (`net10.0`) exclusively. The `<IsAotCompatible>` and `<IsTrimmable>` properties are enabled unconditionally in `EricksonLopez.SharedKernel.csproj`, guaranteeing compile-time trimming and AOT verification on `.NET 10`.
 
 
 ## Consequences

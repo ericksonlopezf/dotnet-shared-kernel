@@ -14,9 +14,22 @@ namespace EricksonLopez.SharedKernel.EntityFrameworkCore;
 
 /// <summary>
 /// Represents an Entity Framework Core <see cref="SaveChangesInterceptor"/> that collects and dispatches domain events
-/// from tracked <see cref="IHasDomainEvents"/> aggregate roots and entities before saving changes, clearing event buffers
-/// only after the database transaction successfully commits.
+/// from tracked <see cref="IHasDomainEvents"/> aggregate roots and entities during <see cref="DbContext.SaveChanges()"/>
+/// and <see cref="DbContext.SaveChangesAsync(CancellationToken)"/>.
 /// </summary>
+/// <remarks>
+/// <para>
+/// In <see cref="DomainEventDispatchTiming.AfterCommit"/> mode (the default), tracked entities are recorded in
+/// <see cref="SavingChanges"/> / <see cref="SavingChangesAsync"/> and their events are drained and dispatched only after
+/// <see cref="SavedChanges"/> / <see cref="SavedChangesAsync"/> confirms persistence succeeded.
+/// </para>
+/// <para>
+/// In <see cref="DomainEventDispatchTiming.BeforeCommit"/> mode, events are drained once and dispatched prior to saving;
+/// if dispatch or persistence fails, drained events are restored via <see cref="IHasDomainEvents.RequeueDomainEvents"/>.
+/// Cascading domain events raised by pre-commit handlers themselves during dispatch are not re-drained in the same
+/// <c>SaveChanges</c> invocation.
+/// </para>
+/// </remarks>
 public sealed class DomainEventsInterceptor : SaveChangesInterceptor
 {
     private readonly IDomainEventDispatcher? _dispatcher;
@@ -24,6 +37,8 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
     private readonly Action<Exception, IReadOnlyList<IDomainEvent>>? _onDispatchError;
     private readonly ConditionalWeakTable<DbContext, List<IHasDomainEvents>> _pendingEntities = new();
     private readonly ConditionalWeakTable<DbContext, List<(IHasDomainEvents Entity, IReadOnlyList<IDomainEvent> Events)>> _beforeCommitDrainedEvents = new();
+    private readonly Lock _pendingEntitiesLock = new();
+    private readonly Lock _beforeCommitDrainedEventsLock = new();
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DomainEventsInterceptor"/> class without a dispatcher.
@@ -61,13 +76,23 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
 
     /// <summary>
     /// Intercepts synchronous <see cref="DbContext.SaveChanges()"/> calls to collect pending domain events from tracked entities.
-    /// In <see cref="DomainEventDispatchTiming.BeforeCommit"/> mode, events are dispatched immediately before saving.
-    /// In <see cref="DomainEventDispatchTiming.AfterCommit"/> mode, dispatching is deferred to <see cref="SavedChanges"/>.
     /// </summary>
+    /// <remarks>
+    /// <para>
+    /// In <see cref="DomainEventDispatchTiming.BeforeCommit"/> mode, events are dispatched immediately before saving.
+    /// In <see cref="DomainEventDispatchTiming.AfterCommit"/> mode, tracked entities are captured and dispatching is deferred to <see cref="SavedChanges"/>.
+    /// </para>
+    /// <para>
+    /// Deadlock risk (ADR-031): Synchronous <c>SaveChanges()</c> invokes <see cref="IDomainEventDispatcher.Dispatch"/>.
+    /// Custom dispatchers that bridge synchronously over asynchronous I/O (for example via <c>.GetAwaiter().GetResult()</c>)
+    /// can deadlock in environments with an active <see cref="SynchronizationContext"/> (such as legacy ASP.NET, WinForms, or WPF).
+    /// Prefer <see cref="SavingChangesAsync"/> via <see cref="DbContext.SaveChangesAsync(CancellationToken)"/> whenever possible.
+    /// </para>
+    /// </remarks>
     /// <param name="eventData">The contextual information for the SaveChanges operation.</param>
     /// <param name="result">The current interception result.</param>
     /// <returns>The interception result value.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="eventData"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="eventData"/> is <see langword="null"/>.</exception>
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
         ArgumentNullException.ThrowIfNull(eventData);
@@ -96,7 +121,7 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
                     // Stryker disable once Equality : Optimization avoiding tracking contexts with no drained events
                     if (drainedRecords.Count > 0)
                     {
-                        lock (_beforeCommitDrainedEvents)
+                        lock (_beforeCommitDrainedEventsLock)
                         {
                             _beforeCommitDrainedEvents.AddOrUpdate(eventData.Context, drainedRecords);
                         }
@@ -112,7 +137,7 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
                         {
                             RestoreDrainedEvents(drainedRecords);
                             // Stryker disable once all : Cleanup of temporary tracking state on failure
-                            lock (_beforeCommitDrainedEvents)
+                            lock (_beforeCommitDrainedEventsLock)
                             {
                                 _beforeCommitDrainedEvents.Remove(eventData.Context);
                             }
@@ -122,7 +147,7 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
                 }
                 else
                 {
-                    lock (_pendingEntities)
+                    lock (_pendingEntitiesLock)
                     {
                         _pendingEntities.AddOrUpdate(eventData.Context, entities);
                     }
@@ -135,14 +160,20 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
 
     /// <summary>
     /// Intercepts asynchronous <see cref="DbContext.SaveChangesAsync(CancellationToken)"/> calls to collect pending domain events from tracked entities.
-    /// In <see cref="DomainEventDispatchTiming.BeforeCommit"/> mode, events are dispatched immediately before saving.
-    /// In <see cref="DomainEventDispatchTiming.AfterCommit"/> mode, dispatching is deferred to <see cref="SavedChangesAsync"/>.
     /// </summary>
+    /// <remarks>
+    /// In <see cref="DomainEventDispatchTiming.BeforeCommit"/> mode, events are dispatched immediately before saving.
+    /// In <see cref="DomainEventDispatchTiming.AfterCommit"/> mode, tracked entities are captured and dispatching is deferred to <see cref="SavedChangesAsync"/>.
+    /// This is the preferred interception path (ADR-031).
+    /// </remarks>
     /// <param name="eventData">The contextual information for the SaveChanges operation.</param>
     /// <param name="result">The current interception result.</param>
-    /// <param name="cancellationToken">A token that can be used to cancel the asynchronous operation.</param>
-    /// <returns>A task representing the asynchronous operation. The task result contains the interception result.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="eventData"/> is <see langword="null"/></exception>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests during the asynchronous operation.</param>
+    /// <returns>
+    /// A <see cref="ValueTask{TResult}"/> representing the asynchronous (or synchronously completed) interception operation.
+    /// The result contains the interception result.
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="eventData"/> is <see langword="null"/>.</exception>
     public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
         DbContextEventData eventData,
         InterceptionResult<int> result,
@@ -174,7 +205,7 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
                     // Stryker disable once Equality : Optimization avoiding tracking contexts with no drained events
                     if (drainedRecords.Count > 0)
                     {
-                        lock (_beforeCommitDrainedEvents)
+                        lock (_beforeCommitDrainedEventsLock)
                         {
                             _beforeCommitDrainedEvents.AddOrUpdate(eventData.Context, drainedRecords);
                         }
@@ -191,7 +222,7 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
                         {
                             RestoreDrainedEvents(drainedRecords);
                             // Stryker disable once all : Cleanup of temporary tracking state on failure
-                            lock (_beforeCommitDrainedEvents)
+                            lock (_beforeCommitDrainedEventsLock)
                             {
                                 _beforeCommitDrainedEvents.Remove(eventData.Context);
                             }
@@ -201,7 +232,7 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
                 }
                 else
                 {
-                    lock (_pendingEntities)
+                    lock (_pendingEntitiesLock)
                     {
                         _pendingEntities.AddOrUpdate(eventData.Context, entities);
                     }
@@ -213,7 +244,16 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
         return await base.SavingChangesAsync(eventData, result, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Dispatches domain events collected during <see cref="SavingChanges"/> after persistence succeeds in <see cref="DomainEventDispatchTiming.AfterCommit"/> mode.
+    /// </summary>
+    /// <remarks>
+    /// If post-commit dispatch throws and an error callback was supplied at construction, the callback is invoked instead of propagating the exception.
+    /// </remarks>
+    /// <param name="eventData">Contextual information for the completed SaveChanges operation.</param>
+    /// <param name="result">The number of state entries written to the database.</param>
+    /// <returns>The number of state entries written to the database.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="eventData"/> is <see langword="null"/>.</exception>
     public override int SavedChanges(SaveChangesCompletedEventData eventData, int result)
     {
         ArgumentNullException.ThrowIfNull(eventData);
@@ -221,7 +261,7 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
         // Stryker disable once all : Memory cleanup of drained events after commit completion
         if (eventData.Context is not null)
         {
-            lock (_beforeCommitDrainedEvents)
+            lock (_beforeCommitDrainedEventsLock)
             {
                 _beforeCommitDrainedEvents.Remove(eventData.Context);
             }
@@ -231,7 +271,7 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
         if (eventData.Context is not null && _timing == DomainEventDispatchTiming.AfterCommit)
         {
             List<IHasDomainEvents>? entities = null;
-            lock (_pendingEntities)
+            lock (_pendingEntitiesLock)
             {
                 if (_pendingEntities.TryGetValue(eventData.Context, out var list))
                 {
@@ -269,7 +309,20 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
         return base.SavedChanges(eventData, result);
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Asynchronously dispatches domain events collected during <see cref="SavingChangesAsync"/> after persistence succeeds in <see cref="DomainEventDispatchTiming.AfterCommit"/> mode.
+    /// </summary>
+    /// <remarks>
+    /// If post-commit dispatch throws and an error callback was supplied at construction, the callback is invoked instead of propagating the exception.
+    /// </remarks>
+    /// <param name="eventData">Contextual information for the completed SaveChanges operation.</param>
+    /// <param name="result">The number of state entries written to the database.</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests during the asynchronous operation.</param>
+    /// <returns>
+    /// A <see cref="ValueTask{TResult}"/> representing the asynchronous (or synchronously completed) operation.
+    /// The result contains the number of state entries written to the database.
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="eventData"/> is <see langword="null"/>.</exception>
     public override async ValueTask<int> SavedChangesAsync(
         SaveChangesCompletedEventData eventData,
         int result,
@@ -280,7 +333,7 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
         // Stryker disable once all : Memory cleanup of drained events after commit completion
         if (eventData.Context is not null)
         {
-            lock (_beforeCommitDrainedEvents)
+            lock (_beforeCommitDrainedEventsLock)
             {
                 _beforeCommitDrainedEvents.Remove(eventData.Context);
             }
@@ -290,7 +343,7 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
         if (eventData.Context is not null && _timing == DomainEventDispatchTiming.AfterCommit)
         {
             List<IHasDomainEvents>? entities = null;
-            lock (_pendingEntities)
+            lock (_pendingEntitiesLock)
             {
                 if (_pendingEntities.TryGetValue(eventData.Context, out var list))
                 {
@@ -330,24 +383,34 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
         return await base.SavedChangesAsync(eventData, result, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Restores any domain events drained during <see cref="DomainEventDispatchTiming.BeforeCommit"/> mode and clears pending entity tracking when <see cref="DbContext.SaveChanges()"/> fails.
+    /// </summary>
+    /// <param name="eventData">Contextual information for the failed SaveChanges operation.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="eventData"/> is <see langword="null"/>.</exception>
     public override void SaveChangesFailed(DbContextErrorEventData eventData)
     {
         ArgumentNullException.ThrowIfNull(eventData);
 
         if (eventData.Context is not null)
         {
-            lock (_beforeCommitDrainedEvents)
+            lock (_beforeCommitDrainedEventsLock)
             {
                 if (_beforeCommitDrainedEvents.TryGetValue(eventData.Context, out var records))
                 {
-                    RestoreDrainedEvents(records);
-                    // Stryker disable once all : Memory cleanup of restored tracking records
-                    _beforeCommitDrainedEvents.Remove(eventData.Context);
+                    try
+                    {
+                        RestoreDrainedEvents(records);
+                    }
+                    finally
+                    {
+                        // Stryker disable once all : Memory cleanup of restored tracking records
+                        _beforeCommitDrainedEvents.Remove(eventData.Context);
+                    }
                 }
             }
 
-            lock (_pendingEntities)
+            lock (_pendingEntitiesLock)
             {
                 // Stryker disable once all : Memory cleanup of pending entities on save failure
                 _pendingEntities.Remove(eventData.Context);
@@ -358,7 +421,13 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
         base.SaveChangesFailed(eventData);
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Asynchronously restores any domain events drained during <see cref="DomainEventDispatchTiming.BeforeCommit"/> mode and clears pending entity tracking when <see cref="DbContext.SaveChangesAsync(CancellationToken)"/> fails.
+    /// </summary>
+    /// <param name="eventData">Contextual information for the failed SaveChanges operation.</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests during the asynchronous operation.</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous failure-handling operation.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="eventData"/> is <see langword="null"/>.</exception>
     public override Task SaveChangesFailedAsync(
         DbContextErrorEventData eventData,
         CancellationToken cancellationToken = default)
@@ -367,17 +436,23 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
 
         if (eventData.Context is not null)
         {
-            lock (_beforeCommitDrainedEvents)
+            lock (_beforeCommitDrainedEventsLock)
             {
                 if (_beforeCommitDrainedEvents.TryGetValue(eventData.Context, out var records))
                 {
-                    RestoreDrainedEvents(records);
-                    // Stryker disable once all : Memory cleanup of restored tracking records
-                    _beforeCommitDrainedEvents.Remove(eventData.Context);
+                    try
+                    {
+                        RestoreDrainedEvents(records);
+                    }
+                    finally
+                    {
+                        // Stryker disable once all : Memory cleanup of restored tracking records
+                        _beforeCommitDrainedEvents.Remove(eventData.Context);
+                    }
                 }
             }
 
-            lock (_pendingEntities)
+            lock (_pendingEntitiesLock)
             {
                 // Stryker disable once all : Memory cleanup of pending entities on save failure
                 _pendingEntities.Remove(eventData.Context);
@@ -392,7 +467,7 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
     /// </summary>
     /// <param name="context">The database context containing tracked entities.</param>
     /// <returns>A read-only collection of all pending domain events in emission order, or an empty collection if no events were recorded.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/>.</exception>
     public static IReadOnlyList<IDomainEvent> CollectEvents(DbContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -414,14 +489,14 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
             }
         }
 
-        return allEvents.Count == 0 ? Array.Empty<IDomainEvent>() : allEvents;
+        return allEvents.Count == 0 ? Array.Empty<IDomainEvent>() : allEvents.AsReadOnly();
     }
 
     /// <summary>
     /// Clears all pending domain events from tracked entities within the specified database context.
     /// </summary>
     /// <param name="context">The database context containing tracked entities.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/>.</exception>
     public static void ClearEvents(DbContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -437,7 +512,7 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
     /// </summary>
     /// <param name="context">The database context containing tracked entities.</param>
     /// <returns>A read-only collection of all drained domain events in emission order, or an empty collection if no events were recorded.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/>.</exception>
     public static IReadOnlyList<IDomainEvent> CollectAndDrainEvents(DbContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -455,7 +530,7 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
             }
         }
 
-        return allEvents.Count == 0 ? Array.Empty<IDomainEvent>() : allEvents;
+        return allEvents.Count == 0 ? Array.Empty<IDomainEvent>() : allEvents.AsReadOnly();
     }
 
     private static List<IHasDomainEvents> GetEntitiesWithDomainEvents(DbContext context)
@@ -487,7 +562,7 @@ public sealed class DomainEventsInterceptor : SaveChangesInterceptor
         }
 
         // Stryker disable once all : Return cached empty array rather than newly allocated empty list
-        return allEvents.Count == 0 ? Array.Empty<IDomainEvent>() : allEvents;
+        return allEvents.Count == 0 ? Array.Empty<IDomainEvent>() : allEvents.AsReadOnly();
     }
 
     private static void RestoreDrainedEvents(List<(IHasDomainEvents Entity, IReadOnlyList<IDomainEvent> Events)> records)

@@ -10,6 +10,11 @@ namespace EricksonLopez.SharedKernel;
 /// Provides an ambient per-operation timestamp so domain logic, auditing, and events can stay deterministic
 /// without threading a timestamp parameter through every entity method.
 /// </summary>
+/// <remarks>
+/// Uses an <see cref="AsyncLocal{T}"/> scope stack and normalizes scope timestamps to UTC.
+/// Per ADR-024, new application and domain services that require injectable time abstraction should prefer
+/// <see cref="TimeProvider"/> or explicit <see cref="DateTimeOffset"/> parameters.
+/// </remarks>
 public static class OperationTimeContext
 {
     internal readonly record struct ScopeToken(Guid Id, DateTimeOffset Timestamp);
@@ -44,7 +49,7 @@ public static class OperationTimeContext
 
         timestamp = timestamp.ToUniversalTime();
 
-        var scopeId = Guid.NewGuid();
+        var scopeId = Guid.CreateVersion7();
         var stack = _currentStack.Value ?? ImmutableStack<ScopeToken>.Empty;
         _currentStack.Value = stack.Push(new ScopeToken(scopeId, timestamp));
         return new OperationTimeScope(_currentStack, scopeId);
@@ -55,7 +60,7 @@ public static class OperationTimeContext
     /// </summary>
     /// <remarks>
     /// <para>
-    /// <strong>⚠️ FOR TEST USE ONLY. DO NOT CALL IN PRODUCTION CODE.</strong>
+    /// Intended for test use only; do not call in production code.
     /// </para>
     /// <para>
     /// This method is intended exclusively for test isolation — it clears the entire ambient stack for the

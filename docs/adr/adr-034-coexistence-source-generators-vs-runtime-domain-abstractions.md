@@ -24,7 +24,7 @@ Maintain both packages as independent, loosely-coupled components with clear sep
 2. **`EricksonLopez.SharedKernel` (Runtime DDD Core)**:
    - Owns structural runtime DDD patterns: `Entity<TId>`, `AggregateRoot<TId>`, `DomainEvent`, and `IDomainEvent` lifecycle contracts.
    - Generic constraint for entity identity remains universal: `where TId : notnull, IEquatable<TId>`.
-   - Allows seamless consumption of both source-generated identifiers and hand-crafted structs.
+   - Allows interoperable consumption of both source-generated identifiers and hand-crafted structs.
 
 ## Consequences
 - **Positive**: Zero coupling between the Roslyn compiler toolchain and core domain entities. Developers can adopt compile-time generation without pulling in the entire DDD SharedKernel framework.

@@ -17,13 +17,32 @@ public abstract class Entity<TId> : IEntity<TId>, IEquatable<Entity<TId>>
     /// <summary>
     /// Gets the unique identifier of the entity.
     /// </summary>
-    public TId Id { get; }
+    /// <remarks>
+    /// Uses <see langword="protected init"/> so ORMs and serializers can materialize entities via <see cref="Entity{TId}()"/>
+    /// while preventing external mutation after construction.
+    /// </remarks>
+    public TId Id { get; protected init; }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="Entity{TId}"/> class for frameworks, ORMs, and object initializers.
+    /// </summary>
+    /// <remarks>
+    /// Leaves <see cref="Id"/> initialized to <see langword="default"/>; transient entities with a default or empty identifier
+    /// never compare equal via <see cref="Equals(Entity{TId}?)"/>. Domain constructors should invoke <see cref="Entity{TId}(TId)"/>.
+    /// </remarks>
+    protected Entity()
+    {
+        Id = default!;
+    }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="Entity{TId}"/> class with the specified identifier.
     /// </summary>
     /// <param name="id">The unique identifier of the entity.</param>
-    /// <exception cref="ArgumentException"><paramref name="id"/> is equal to the default value of <typeparamref name="TId"/></exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="id"/> is equal to the default value of <typeparamref name="TId"/>, or is a <see cref="string"/>
+    /// that is empty, consists solely of white-space characters, or contains null characters.
+    /// </exception>
     protected Entity(TId id)
     {
         if (EqualityComparer<TId>.Default.Equals(id, default!))
@@ -53,12 +72,6 @@ public abstract class Entity<TId> : IEntity<TId>, IEquatable<Entity<TId>>
         Id = id;
     }
 
-    /// <summary>
-    /// Gets the type used for entity equality comparison, enabling support for derived types and dynamic proxies.
-    /// </summary>
-    /// <returns>The <see cref="Type"/> to compare for entity equality.</returns>
-    protected virtual Type GetEqualityType() => GetType();
-
     /// <inheritdoc />
     public virtual bool Equals(Entity<TId>? other)
     {
@@ -68,7 +81,16 @@ public abstract class Entity<TId> : IEntity<TId>, IEquatable<Entity<TId>>
         if (ReferenceEquals(this, other))
             return true;
 
-        if (GetEqualityType() != other.GetEqualityType())
+        if (GetType() != other.GetType())
+            return false;
+
+        if (Id is IEntityId entityId && other.Id is IEntityId otherEntityId && (entityId.IsEmpty || otherEntityId.IsEmpty))
+            return false;
+
+        if (EqualityComparer<TId>.Default.Equals(Id, default!) || EqualityComparer<TId>.Default.Equals(other.Id, default!))
+            return false;
+
+        if (Id is string leftStr && other.Id is string rightStr && (string.IsNullOrWhiteSpace(leftStr) || string.IsNullOrWhiteSpace(rightStr)))
             return false;
 
         return EqualityComparer<TId>.Default.Equals(Id, other.Id);
@@ -80,7 +102,7 @@ public abstract class Entity<TId> : IEntity<TId>, IEquatable<Entity<TId>>
 
     /// <inheritdoc />
     public override int GetHashCode()
-        => HashCode.Combine(GetEqualityType(), Id);
+        => HashCode.Combine(GetType(), Id);
 
     /// <summary>
     /// Determines whether two entity instances are equal based on their runtime type and identity.

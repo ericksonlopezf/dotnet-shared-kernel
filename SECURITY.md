@@ -4,7 +4,8 @@
 
 | Version | Supported |
 |---|---|
-| 4.0.x | ✅ (current) |
+| 5.0.x | ✅ (candidate) |
+| 4.0.x | ✅ (current stable) |
 | 3.0.x | ⚠️ (security fixes only) |
 | 2.0.x | ❌ |
 | 1.1.x | ❌ |
@@ -32,27 +33,39 @@ Alternatively, you can email **[ericksonlopezf@gmail.com](mailto:ericksonlopezf@
 
 ## Scope
 
-This policy covers the `EricksonLopez.SharedKernel` NuGet package and its source code.
-
-**Zero external runtime dependencies**: This library has no external runtime NuGet dependencies on any of its supported TFMs (`net8.0`, `net9.0`, `net10.0`). The only build-time dependency is `Microsoft.SourceLink.GitHub`, which does not ship in the final package.
+This policy covers all 8 NuGet packages and source code under `src/` in `dotnet-shared-kernel`:
+- `EricksonLopez.SharedKernel` (zero third-party runtime dependencies: references only .NET BCL and Tier-0 `EricksonLopez.Events.Contracts 3.0.0`)
+- `EricksonLopez.SharedKernel.Persistence`
+- `EricksonLopez.SharedKernel.SourceGenerators` (`netstandard2.0`, `PrivateAssets=all` Roslyn analyzer dependencies)
+- `EricksonLopez.SharedKernel.Dapper` (integrates `Dapper` and `EricksonLopez.DomainPrimitives.Abstractions`)
+- `EricksonLopez.SharedKernel.EntityFrameworkCore` (integrates `Microsoft.EntityFrameworkCore` and `EricksonLopez.DomainPrimitives.Abstractions`)
+- `EricksonLopez.SharedKernel.Json` (integrates `System.Text.Json` and `EricksonLopez.DomainPrimitives.Abstractions`)
+- `EricksonLopez.SharedKernel.OpenTelemetry` (integrates `OpenTelemetry.Api`)
+- `EricksonLopez.SharedKernel.Testing`
 
 ## Supply Chain Security
 
-This package implements multiple layers of supply chain security:
+This package suite implements multiple layers of supply chain security:
 
-### Strong Name Signing
+### Strong-Name Signing (Dual PublicSign / Full CI Signing)
 
-Assemblies are signed with a Strong Name key (`EricksonLopez.snk`) when the key is available. The key is injected from the `SNK_KEY` GitHub Actions secret (base64-encoded) and never committed to the repository.
+Local and OSS PR builds currently use `<PublicSign>true</PublicSign>` with the tracked `EricksonLopez.snk` file (which transparently retains a legacy 596-byte key pair until owner rotation). During CI/release publishing (`.github/workflows/publish.yml`), the signing key is decoded from the ephemeral `${{ secrets.SNK_KEY }}` secret, built with `PublicSign=false` for full Strong-Name signing, and shredded immediately after publishing:
 
-The signing configuration in `Directory.Build.props`:
+> **Owner Key-Rotation Action:** Planned key-hygiene hardening—replacing the tracked 596-byte `EricksonLopez.snk` with a 160-byte public-only key blob (`sn -p`), rotating `SNK_KEY` in CI secrets, and cleaning repository history—requires coordinated repository-owner key rotation.
+
 ```xml
-<SignAssembly Condition="Exists('$(MSBuildThisFileDirectory)EricksonLopez.snk')">true</SignAssembly>
-<AssemblyOriginatorKeyFile Condition="Exists('$(MSBuildThisFileDirectory)EricksonLopez.snk')">$(MSBuildThisFileDirectory)EricksonLopez.snk</AssemblyOriginatorKeyFile>
+<SignAssembly Condition="'$(STRYKER_MUTATION_RUN)' != 'true' and Exists('$(MSBuildThisFileDirectory)EricksonLopez.snk')">true</SignAssembly>
+<PublicSign Condition="'$(SignAssembly)' == 'true' and '$(PublicSign)' == ''">true</PublicSign>
+<AssemblyOriginatorKeyFile Condition="'$(SignAssembly)' == 'true' and Exists('$(MSBuildThisFileDirectory)EricksonLopez.snk')">$(MSBuildThisFileDirectory)EricksonLopez.snk</AssemblyOriginatorKeyFile>
 ```
 
 ### Sigstore Provenance Attestation
 
-Every published NuGet package receives a [Sigstore](https://www.sigstore.dev/) provenance attestation via `actions/attest-build-provenance`. This allows consumers to cryptographically verify the build provenance of the package.
+Every published NuGet package receives a [Sigstore](https://www.sigstore.dev/) provenance attestation via `actions/attest-build-provenance`. Consumers can verify package provenance locally using the GitHub CLI:
+
+```bash
+gh attestation verify EricksonLopez.SharedKernel.5.0.0.nupkg --owner ericksonlopezf
+```
 
 ### NuGet Trusted Publishing (OIDC)
 
@@ -60,13 +73,19 @@ Package publishing uses NuGet Trusted Publishing via `NuGet/login`, which authen
 
 ### Deterministic Builds
 
-Builds are deterministic (`<Deterministic>true</Deterministic>`) and `ContinuousIntegrationBuild` is enabled in CI, ensuring packages are reproducible.
+Builds are deterministic (`<Deterministic>true</Deterministic>`) and `ContinuousIntegrationBuild` is enabled in CI (`CI=true`), ensuring packages are reproducible.
 
 ### NuGet Audit
 
-`NuGetAudit=true` is configured at the `all` level with `low` severity threshold, so dependency vulnerabilities are flagged at build time.
+`NuGetAudit=true` is configured at the `all` level with `low` severity threshold, so dependency vulnerabilities are flagged at build time (`TreatWarningsAsErrors=true`).
 
 ### Dependabot
 
-Dependabot is configured to check both NuGet and GitHub Actions dependencies weekly, automatically opening PRs for security updates.
+Dependabot is configured (`.github/dependabot.yml`) to check both `nuget` and `github-actions` dependencies weekly every Monday at `03:00`, automatically opening PRs for security updates.
+
+## Security Boundaries & Known Risks
+
+- **Identity & Boundary Guards:** `Entity<TId>(TId)` rejects `default(TId)` and `Entity<string>` rejects whitespace and `'\0'` null characters (`BC-019`). `DomainEvent` explicit constructors enforce UTC offsets (`Offset == TimeSpan.Zero`, `BC-018`).
+- **No Sensitive Data in Domain Events by Default:** Consumers should avoid embedding unredacted PII, credentials, or secrets directly inside `DomainEvent` properties that are serialized to logs, OpenTelemetry tags, or integration transports.
+- **Reflection-Gated Convenience APIs:** `DapperStrongIdRegistry.RegisterFromAssembly*`, `RegisterByConvention`, `ModelConfigurationBuilder.ConfigureStrongIdsFromAssembly*`, and `StrongIdJsonConverter*` carry `[RequiresDynamicCode]` / `[RequiresUnreferencedCode]`. In Native AOT / trimmed deployments, prefer explicit registration (`Register<,>()`, `ConfigureStrongId<,>()`) or `EricksonLopez.SharedKernel.SourceGenerators`.
 

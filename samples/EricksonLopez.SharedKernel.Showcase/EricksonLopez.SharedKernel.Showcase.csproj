@@ -1,0 +1,43 @@
+<!-- Copyright © Erickson Lopez. MIT License. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel\EricksonLopez.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel.Dapper\EricksonLopez.SharedKernel.Dapper.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel.EntityFrameworkCore\EricksonLopez.SharedKernel.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel.Json\EricksonLopez.SharedKernel.Json.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel.OpenTelemetry\EricksonLopez.SharedKernel.OpenTelemetry.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel.Testing\EricksonLopez.SharedKernel.Testing.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel.Persistence\EricksonLopez.SharedKernel.Persistence.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel.SourceGenerators\EricksonLopez.SharedKernel.SourceGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" GlobalPropertiesToRemove="PublishAot;EnableTrimAnalyzer;IsTrimmable" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" />
+    <PackageReference Include="EricksonLopez.DomainPrimitives.Abstractions" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="OpenTelemetry" />
+    <PackageReference Include="OpenTelemetry.Exporter.InMemory" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>EricksonLopez.SharedKernel.Showcase</RootNamespace>
+    <AssemblyName>EricksonLopez.SharedKernel.Showcase</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <TargetFrameworks></TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <!-- IL2104/IL3053 downgraded from error solely for third-party Microsoft.EntityFrameworkCore 10.0.12 & Dapper 2.1.86 (EX-AOT-PARTIAL); IL2026/IL3050 remain enforced as errors -->
+    <NoWarn>$(NoWarn);CA1859;CA1510</NoWarn>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);IL2104;IL3053</WarningsNotAsErrors>
+  </PropertyGroup>
+
+</Project>

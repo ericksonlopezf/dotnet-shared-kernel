@@ -1,14 +1,20 @@
-# Mutation Score Report & Stryker.NET Audit
+# Mutation Score Report & Stryker.NET Policy (`v5.0.0`)
 
 ---
 
-## 1. Mutation Score Breakdown
+## 1. Stryker.NET Profile Matrix (8 Packages)
 
-| Package | Mutants Total | Mutants Killed | Score | Status |
-|---|:---:|:---:|:---:|:---:|
-| `EricksonLopez.SharedKernel` | 194 | 194 | **100.0%** | ✅ HIGH |
-| `EricksonLopez.SharedKernel.EntityFrameworkCore` | 76 | 76 | **100.0%** | ✅ HIGH |
-| `EricksonLopez.SharedKernel.Dapper` | 82 | 82 | **100.0%** | ✅ HIGH |
-| `EricksonLopez.SharedKernel.Json` | 45 | 45 | **100.0%** | ✅ HIGH |
-| `EricksonLopez.SharedKernel.Testing` | 38 | 38 | **100.0%** | ✅ HIGH |
-| **Total Aggregate** | **435** | **435** | **100.0%** | ✅ **HIGH** |
+All 8 production packages in `src/` have a dedicated Stryker.NET configuration enforcing identical quality thresholds (`high: 100`, `low: 98`, `break: 95`, `concurrency: 2`) and the anti-gaming exclusion policy (`scripts/verify-compliance.ps1` & `ADR-029`):
+
+| Package | Config Profile | Thresholds (`high / low / break`) |
+|---|---|---|
+| `EricksonLopez.SharedKernel` | `stryker-config.json` | `100 / 98 / 95` |
+| `EricksonLopez.SharedKernel.Persistence` | `stryker-persistence-config.json` | `100 / 98 / 95` |
+| `EricksonLopez.SharedKernel.SourceGenerators` | `stryker-sourcegen-config.json` | `100 / 98 / 95` |
+| `EricksonLopez.SharedKernel.Dapper` | `stryker-dapper-config.json` | `100 / 98 / 95` |
+| `EricksonLopez.SharedKernel.EntityFrameworkCore` | `stryker-efcore-config.json` | `100 / 98 / 95` |
+| `EricksonLopez.SharedKernel.Json` | `stryker-json-config.json` | `100 / 98 / 95` |
+| `EricksonLopez.SharedKernel.OpenTelemetry` | `stryker-otel-config.json` | `100 / 98 / 95` |
+| `EricksonLopez.SharedKernel.Testing` | `stryker-testing-config.json` | `100 / 98 / 95` |
+
+Release publishing in `.github/workflows/publish.yml` is gated by `scripts/verify-mutation-gate.js` and the `mutation-testing/stryker` commit status produced by `.github/workflows/mutation-testing.yml`.

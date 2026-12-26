@@ -332,7 +332,7 @@ public class OpenTelemetryDomainEventDispatcherTests
         counterMeasurements[0].eventType.Should().Be(nameof(TestOrderPlacedEvent));
 
         histogramMeasurements.Should().ContainSingle();
-        histogramMeasurements[0].value.Should().BeGreaterThanOrEqualTo(0);
+        histogramMeasurements[0].value.Should().BeGreaterThanOrEqualTo(0).And.BeLessThan(10_000);
         histogramMeasurements[0].batchSize.Should().Be(1);
     }
 
@@ -460,7 +460,7 @@ public class OpenTelemetryDomainEventDispatcherTests
     [InlineData(null, false)]
     [InlineData("", false)]
     [InlineData("tenant-123", true)]
-    public void RecordDomainEventDispatched_RecordsExpectedTags(string? tenantId, bool shouldHaveTenantTag)
+    public void RecordDomainEventDispatched_WithTenantIdCases_RecordsExpectedTags(string? tenantId, bool shouldHaveTenantTag)
     {
         var measurements = new List<KeyValuePair<string, object?>[]>();
         using var listener = new System.Diagnostics.Metrics.MeterListener();
@@ -494,7 +494,7 @@ public class OpenTelemetryDomainEventDispatcherTests
     [InlineData(null, false)]
     [InlineData("", false)]
     [InlineData("tenant-456", true)]
-    public void RecordDispatchDuration_RecordsExpectedTags(string? tenantId, bool shouldHaveTenantTag)
+    public void RecordDispatchDuration_WithTenantIdCases_RecordsExpectedTags(string? tenantId, bool shouldHaveTenantTag)
     {
         var measurements = new List<KeyValuePair<string, object?>[]>();
         using var listener = new System.Diagnostics.Metrics.MeterListener();
@@ -521,6 +521,202 @@ public class OpenTelemetryDomainEventDispatcherTests
         else
         {
             recordedTags.Should().NotContain(t => t.Key == SharedKernelInstrumentation.Attributes.TenantId);
+        }
+    }
+
+    [Fact]
+    public async Task DispatchAndDispatchAsync_WhenNoListenersAttached_DoesNotClobberAmbientActivityAndRestoresOnFailure()
+    {
+        using var isolatedSource = new ActivitySource("Isolated.NoListener.Source");
+        using var isolatedMeter = new System.Diagnostics.Metrics.Meter("Isolated.NoListener.Meter");
+        using var ambientActivity = new Activity("AmbientParentOperation");
+        ambientActivity.Start();
+
+        Activity? observedDuringSync = null;
+        Activity? observedDuringAsync = null;
+
+        var inner = Substitute.For<IDomainEventDispatcher>();
+        inner.When(d => d.Dispatch(Arg.Any<IReadOnlyList<IDomainEvent>>()))
+            .Do(_ => observedDuringSync = Activity.Current);
+        inner.DispatchAsync(Arg.Any<IReadOnlyList<IDomainEvent>>(), Arg.Any<CancellationToken>())
+            .Returns(_ =>
+            {
+                observedDuringAsync = Activity.Current;
+                return ValueTask.CompletedTask;
+            });
+
+        var sut = new OpenTelemetryDomainEventDispatcher(inner, isolatedSource, isolatedMeter);
+        var events = new IDomainEvent[] { new TestOrderPlacedEvent(Guid.NewGuid(), 10m) };
+
+        sut.Dispatch(events);
+        observedDuringSync.Should().BeSameAs(ambientActivity);
+        Activity.Current.Should().BeSameAs(ambientActivity);
+
+        await sut.DispatchAsync(events, CancellationToken.None);
+        observedDuringAsync.Should().BeSameAs(ambientActivity);
+        Activity.Current.Should().BeSameAs(ambientActivity);
+
+        // Verify Activity.Current is restored in finally even when inner throws
+        var throwingInner = Substitute.For<IDomainEventDispatcher>();
+        throwingInner.When(d => d.Dispatch(Arg.Any<IReadOnlyList<IDomainEvent>>()))
+            .Do(_ => throw new InvalidOperationException("Boom"));
+        var throwingSut = new OpenTelemetryDomainEventDispatcher(throwingInner, isolatedSource, isolatedMeter);
+
+        var act = () => throwingSut.Dispatch(events);
+        act.Should().Throw<InvalidOperationException>();
+        Activity.Current.Should().BeSameAs(ambientActivity);
+    }
+
+    [Fact]
+    public async Task DispatchAndDispatchAsync_WithSelectiveBatchOrEventSampling_HandlesNullActivitySafely()
+    {
+        var events = new IDomainEvent[] { new TestOrderPlacedEvent(Guid.NewGuid(), 42m) };
+
+        // Case 1: Batch activity NOT sampled (null), per-event activity IS sampled under an ambient parent
+        {
+            var sourceName1 = $"Selective.NoBatch.{Guid.NewGuid():N}";
+            using var source1 = new ActivitySource(sourceName1);
+            using var meter1 = new System.Diagnostics.Metrics.Meter(sourceName1);
+            var createdActivities1 = new List<Activity>();
+            using var listener1 = new ActivityListener
+            {
+                ShouldListenTo = s => s.Name == sourceName1,
+                Sample = (ref ActivityCreationOptions<ActivityContext> opts) =>
+                    opts.Name == "DomainEvents.DispatchBatch"
+                        ? ActivitySamplingResult.None
+                        : ActivitySamplingResult.AllDataAndRecorded,
+                ActivityStarted = a => createdActivities1.Add(a)
+            };
+            ActivitySource.AddActivityListener(listener1);
+
+            using var ambient1 = new Activity("AmbientParentCase1");
+            ambient1.Start();
+
+            Activity? observedSync = null;
+            Activity? observedAsync = null;
+            var inner1 = Substitute.For<IDomainEventDispatcher>();
+            inner1.When(d => d.Dispatch(Arg.Any<IReadOnlyList<IDomainEvent>>()))
+                .Do(_ => observedSync = Activity.Current);
+            inner1.DispatchAsync(Arg.Any<IReadOnlyList<IDomainEvent>>(), Arg.Any<CancellationToken>())
+                .Returns(_ =>
+                {
+                    observedAsync = Activity.Current;
+                    return ValueTask.CompletedTask;
+                });
+
+            var sut1 = new OpenTelemetryDomainEventDispatcher(inner1, source1, meter1);
+            sut1.Dispatch(events);
+            observedSync.Should().BeSameAs(ambient1);
+            Activity.Current.Should().BeSameAs(ambient1);
+
+            await sut1.DispatchAsync(events, CancellationToken.None);
+            observedAsync.Should().BeSameAs(ambient1);
+            Activity.Current.Should().BeSameAs(ambient1);
+
+            createdActivities1.Should().HaveCount(2);
+            createdActivities1.Should().OnlyContain(a => a.ParentId == ambient1.Id);
+        }
+
+        // Case 2: Batch activity IS sampled, per-event activity is NOT sampled — success + failure + ambient parent + duration bounds
+        {
+            var sourceName2 = $"Selective.BatchOnly.{Guid.NewGuid():N}";
+            using var source2 = new ActivitySource(sourceName2);
+            using var meter2 = new System.Diagnostics.Metrics.Meter(sourceName2);
+            using var listener2 = new ActivityListener
+            {
+                ShouldListenTo = s => s.Name == sourceName2,
+                Sample = (ref ActivityCreationOptions<ActivityContext> opts) =>
+                    opts.Name == "DomainEvents.DispatchBatch"
+                        ? ActivitySamplingResult.AllDataAndRecorded
+                        : ActivitySamplingResult.None
+            };
+            ActivitySource.AddActivityListener(listener2);
+
+            var asyncDurations = new List<double>();
+            using var meterListener2 = new System.Diagnostics.Metrics.MeterListener();
+            meterListener2.InstrumentPublished = (inst, l) =>
+            {
+                if (inst.Meter == meter2 && inst.Name == "domain_events.dispatch_duration")
+                    l.EnableMeasurementEvents(inst);
+            };
+            meterListener2.SetMeasurementEventCallback<double>((_, val, _, _) => asyncDurations.Add(val));
+            meterListener2.Start();
+
+            using var ambient2 = new Activity("AmbientParentCase2");
+            ambient2.Start();
+
+            Activity? observedSyncBatch = null;
+            Activity? observedAsyncBatch = null;
+            var okInner = Substitute.For<IDomainEventDispatcher>();
+            okInner.When(d => d.Dispatch(Arg.Any<IReadOnlyList<IDomainEvent>>()))
+                .Do(_ => observedSyncBatch = Activity.Current);
+            okInner.DispatchAsync(Arg.Any<IReadOnlyList<IDomainEvent>>(), Arg.Any<CancellationToken>())
+                .Returns(_ =>
+                {
+                    observedAsyncBatch = Activity.Current;
+                    return ValueTask.CompletedTask;
+                });
+
+            var okSut = new OpenTelemetryDomainEventDispatcher(okInner, source2, meter2);
+            okSut.Dispatch(events);
+            observedSyncBatch.Should().NotBeNull();
+            observedSyncBatch!.OperationName.Should().Be("DomainEvents.DispatchBatch");
+            observedSyncBatch.Should().NotBeSameAs(ambient2);
+            Activity.Current.Should().BeSameAs(ambient2);
+
+            await okSut.DispatchAsync(events, CancellationToken.None);
+            observedAsyncBatch.Should().NotBeNull();
+            observedAsyncBatch!.OperationName.Should().Be("DomainEvents.DispatchBatch");
+            observedAsyncBatch.Should().NotBeSameAs(ambient2);
+            Activity.Current.Should().BeSameAs(ambient2);
+
+            asyncDurations.Should().HaveCount(2);
+            asyncDurations.Should().OnlyContain(d => d >= 0 && d < 10_000);
+
+            var failInner = Substitute.For<IDomainEventDispatcher>();
+            failInner.When(d => d.Dispatch(Arg.Any<IReadOnlyList<IDomainEvent>>()))
+                .Do(_ => throw new InvalidOperationException("Sync fail"));
+            failInner.DispatchAsync(Arg.Any<IReadOnlyList<IDomainEvent>>(), Arg.Any<CancellationToken>())
+                .Returns(_ => ValueTask.FromException(new InvalidOperationException("Async fail")));
+            var failSut = new OpenTelemetryDomainEventDispatcher(failInner, source2, meter2);
+
+            var syncAct = () => failSut.Dispatch(events);
+            syncAct.Should().Throw<InvalidOperationException>().WithMessage("Sync fail");
+
+            var asyncAct = async () => await failSut.DispatchAsync(events, CancellationToken.None);
+            await asyncAct.Should().ThrowAsync<InvalidOperationException>().WithMessage("Async fail");
+            Activity.Current.Should().BeSameAs(ambient2);
+        }
+
+        // Case 3: Both Batch and Event activities sampled under an active ambient parent -> child parented to batch, inner sees batch
+        {
+            var sourceName3 = $"Selective.Both.{Guid.NewGuid():N}";
+            using var source3 = new ActivitySource(sourceName3);
+            using var meter3 = new System.Diagnostics.Metrics.Meter(sourceName3);
+            var createdActivities3 = new List<Activity>();
+            using var listener3 = new ActivityListener
+            {
+                ShouldListenTo = s => s.Name == sourceName3,
+                Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+                ActivityStarted = a => createdActivities3.Add(a)
+            };
+            ActivitySource.AddActivityListener(listener3);
+
+            using var ambient3 = new Activity("AmbientParentCase3");
+            ambient3.Start();
+
+            var inner3 = Substitute.For<IDomainEventDispatcher>();
+            var sut3 = new OpenTelemetryDomainEventDispatcher(inner3, source3, meter3);
+            sut3.Dispatch(events);
+            await sut3.DispatchAsync(events, CancellationToken.None);
+
+            var batches = createdActivities3.Where(a => a.OperationName == "DomainEvents.DispatchBatch").ToList();
+            var children = createdActivities3.Where(a => a.OperationName != "DomainEvents.DispatchBatch").ToList();
+            batches.Should().HaveCount(2);
+            children.Should().HaveCount(2);
+            children[0].ParentId.Should().Be(batches[0].Id);
+            children[1].ParentId.Should().Be(batches[1].Id);
+            Activity.Current.Should().BeSameAs(ambient3);
         }
     }
 }

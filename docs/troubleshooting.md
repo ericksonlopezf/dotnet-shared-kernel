@@ -1,50 +1,41 @@
-# Troubleshooting — EricksonLopez.SharedKernel
+# Troubleshooting — EricksonLopez.SharedKernel (`v5.0.0`)
 
 Common issues, diagnostic guidance, and resolutions when working with `EricksonLopez.SharedKernel`.
 
 ---
 
-## 1. Error: `Entity identity cannot be null or default.`
+## 1. Error: `Entity identity cannot be default.`
 
 **Symptom:**
 ```
-System.ArgumentException: Entity identity cannot be null or default. (Parameter 'id')
+System.ArgumentException: Entity identity cannot be default. (Parameter 'id')
 ```
 
-**Cause:**
-`Entity<TId>` enforces non-default identities upon instantiation. Passing `Guid.Empty`, `0`, `null`, or an uninitialized `default` strongly-typed ID triggers this guard.
+**Cause:**  
+`Entity<TId>(TId id)` enforces non-default identities upon instantiation (and for `Entity<string>`, rejects whitespace-only or `'\0'` strings per `BC-019`).
 
-**Resolution:**
-Generate a valid, non-default identifier before instantiating the entity or aggregate:
+**Resolution:**  
+Provide a valid, non-default identifier before instantiating the entity or aggregate:
 
 ```csharp
 // ❌ Throws ArgumentException
-var order = new Order(new OrderId(Guid.Empty), customerId);
+var order = new Order(OrderId.Empty);
 
 // ✅ Correct
-var order = new Order(new OrderId(Guid.NewGuid()), customerId);
+var order = new Order(OrderId.Create());
 ```
 
 ---
 
-## 2. Error: `Cannot assign 'Entity<TId>.Id' — it is read only`
+## 2. Error: `CS0200` / `CS8852` when assigning `Entity<TId>.Id`
 
-**Symptom:**
-```
-CS0200: Property or indexer 'Entity<TId>.Id' cannot be assigned to — it is read only
-```
+**Cause:**  
+`Entity<TId>.Id` is `public TId Id { get; protected init; }`, preventing external mutation after object initialization.
 
-**Cause:**
-`Id` is a getter-only property set exclusively via the constructor call to `base(id)`. This enforces DDD identity immutability at the type level.
-
-**Resolution:**
-Pass the identifier via constructor to the `base(id)` call:
+**Resolution:**  
+Pass the identifier to `base(id)` in your constructor:
 
 ```csharp
-// ❌ Incorrect
-public void SetId(OrderId id) => Id = id;
-
-// ✅ Correct
 public sealed class Order : AggregateRoot<OrderId>
 {
     public Order(OrderId id) : base(id) { }
@@ -53,64 +44,37 @@ public sealed class Order : AggregateRoot<OrderId>
 
 ---
 
-## 3. Error: Domain events are never dispatched to handlers
+## 3. Error: `NotSupportedException` from `DbContext.SaveChanges()`
 
-**Symptom:**
-`DomainEvents` contains items in memory, but no background worker or subscriber receives them.
+**Cause:**  
+Under `ADR-031` (`BC-017`), synchronous `DomainEventsInterceptor.SavingChanges` and `SavedChanges` invoke `IDomainEventDispatcher.Dispatch(...)`. Its default interface implementation throws `NotSupportedException` to prevent sync-over-async deadlocks.
 
-**Cause:**
-`EricksonLopez.SharedKernel` is a pure Tier 0 domain library and deliberately contains no message broker or event bus transport. Dispatching is handled by the Infrastructure layer (e.g., Unit of Work or Outbox processor).
-
-**Resolution:**
-Integrate an event collector in your infrastructure layer using `DrainDomainEvents()`, which atomically snapshots and clears all pending events:
-
-```csharp
-public async Task SaveChangesAndDispatchAsync(IHasDomainEvents aggregate, IOutboxStore outbox)
-{
-    // DrainDomainEvents() is the only API: no separate DomainEvents property or ClearDomainEvents().
-    var events = aggregate.DrainDomainEvents();
-
-    foreach (var domainEvent in events)
-    {
-        await outbox.AppendAsync(domainEvent);
-    }
-}
-```
+**Resolution:**  
+Use `await dbContext.SaveChangesAsync(ct)` in async pipelines, or implement `void Dispatch(IReadOnlyList<IDomainEvent>)` explicitly on synchronous dispatchers.
 
 ---
 
-## 4. Error: `RaiseDomainEvent(null)` throws `ArgumentNullException`
+## 4. Error: `DomainEvent timestamp must be UTC` (`BC-018`)
 
-**Symptom:**
-```
-System.ArgumentNullException: Value cannot be null. (Parameter 'domainEvent')
-```
+**Cause:**  
+Passing a local `DateTimeOffset` (e.g., `DateTimeOffset.Now`) to `DomainEvent(EventId, DateTimeOffset)` or `DomainEvent(Guid, DateTimeOffset)` triggers `ArgumentException`.
 
-**Cause:**
-`AggregateRoot<TId>.RaiseDomainEvent` explicitly guards against null domain events.
-
-**Resolution:**
-Always construct a concrete `DomainEvent` instance before raising:
-
-```csharp
-// ✅ Correct
-RaiseDomainEvent(new OrderPlacedEvent(Id, total));
-```
+**Resolution:**  
+Convert timestamps to UTC (`.ToUniversalTime()` or `DateTimeOffset.UtcNow`) before constructing the event.
 
 ---
 
-## 5. Issue: Two entities with identical IDs evaluate as unequal
+## 5. Error: `RaiseDomainEvent(null)` throws `ArgumentNullException`
 
-**Symptom:**
-`entity1 == entity2` evaluates to `false`.
+**Cause:**  
+`AggregateRoot<TId>.RaiseDomainEvent` guards against `null` domain events.
 
-**Cause:**
-The two instances belong to different concrete runtime types (`GetType()`). In DDD, entities are defined by the combination of their concrete domain type and their unique ID.
+**Resolution:**  
+Always construct a concrete `IDomainEvent` / `DomainEvent` instance before calling `RaiseDomainEvent`.
 
-```csharp
-var id = Guid.NewGuid();
-var product = new Product(id, "Keyboard");
-var supplier = new Supplier(id, "TechCorp");
+---
 
-bool equal = (product.Equals(supplier)); // Returns false (Product != Supplier)
-```
+## 6. Issue: Two entities with identical IDs evaluate as unequal
+
+**Cause:**  
+`Entity<TId>.Equals` requires exact runtime type equality (`GetType() == other.GetType()`) and rejects `default(TId)`, empty `IEntityId`, and whitespace `string` IDs. When comparing EF Core dynamic proxies, use `EntityEqualityComparer<TId>` from `EricksonLopez.SharedKernel.EntityFrameworkCore`.

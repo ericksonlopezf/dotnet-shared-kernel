@@ -7,8 +7,7 @@ using Xunit;
 
 namespace EricksonLopez.SharedKernel.Dapper.Tests;
 
-#pragma warning disable CS0618
-
+[Collection("DapperRegistryTests")]
 public sealed class BclTypeHandlerTests
 {
     [Fact]
@@ -106,7 +105,7 @@ public sealed class BclTypeHandlerTests
     }
 
     [Fact]
-    public void DateTimeOffsetTypeHandler_GuardsAndBranches()
+    public void DateTimeOffsetTypeHandler_WithNullUtcLocalAndOffsets_HandlesAllBranches()
     {
         var handler = new DateTimeOffsetTypeHandler();
         Assert.Throws<ArgumentNullException>(() => handler.SetValue(null!, DateTimeOffset.UtcNow));
@@ -128,7 +127,7 @@ public sealed class BclTypeHandlerTests
     }
 
     [Fact]
-    public void DateOnlyTypeHandler_GuardsAndBranches()
+    public void DateOnlyTypeHandler_WithNullDbNullAndValidValues_HandlesAllBranches()
     {
         var handler = new DateOnlyTypeHandler();
         Assert.Throws<ArgumentNullException>(() => handler.SetValue(null!, new DateOnly(2026, 9, 1)));
@@ -143,7 +142,7 @@ public sealed class BclTypeHandlerTests
     }
 
     [Fact]
-    public void TimeOnlyTypeHandler_GuardsAndBranches()
+    public void TimeOnlyTypeHandler_WithNullDbNullAndDateTime_HandlesAllBranches()
     {
         var handler = new TimeOnlyTypeHandler();
         Assert.Throws<ArgumentNullException>(() => handler.SetValue(null!, new TimeOnly(12, 0)));
@@ -163,5 +162,77 @@ public sealed class BclTypeHandlerTests
         // Array with null assembly entry should be skipped safely
         var exception = Record.Exception(() => DapperStrongIdRegistry.RegisterFromAssemblies(new System.Reflection.Assembly[] { null! }));
         Assert.Null(exception);
+    }
+
+    private sealed class CustomDateTimeStringObject(string text)
+    {
+        public override string ToString() => text;
+    }
+
+    private sealed class CustomConvertibleDate(DateTime value) : IConvertible
+    {
+        public TypeCode GetTypeCode() => TypeCode.Object;
+        public bool ToBoolean(IFormatProvider? provider) => throw new InvalidCastException();
+        public byte ToByte(IFormatProvider? provider) => throw new InvalidCastException();
+        public char ToChar(IFormatProvider? provider) => throw new InvalidCastException();
+        public DateTime ToDateTime(IFormatProvider? provider) => value;
+        public decimal ToDecimal(IFormatProvider? provider) => throw new InvalidCastException();
+        public double ToDouble(IFormatProvider? provider) => throw new InvalidCastException();
+        public short ToInt16(IFormatProvider? provider) => throw new InvalidCastException();
+        public int ToInt32(IFormatProvider? provider) => throw new InvalidCastException();
+        public long ToInt64(IFormatProvider? provider) => throw new InvalidCastException();
+        public sbyte ToSByte(IFormatProvider? provider) => throw new InvalidCastException();
+        public float ToSingle(IFormatProvider? provider) => throw new InvalidCastException();
+        public string ToString(IFormatProvider? provider) => value.ToString(provider);
+        public object ToType(Type conversionType, IFormatProvider? provider) => throw new InvalidCastException();
+        public ushort ToUInt16(IFormatProvider? provider) => throw new InvalidCastException();
+        public uint ToUInt32(IFormatProvider? provider) => throw new InvalidCastException();
+        public ulong ToUInt64(IFormatProvider? provider) => throw new InvalidCastException();
+    }
+
+    [Fact]
+    public void DateTimeOffsetTypeHandler_Parse_WithOffsetLessString_NormalizesToUtc()
+    {
+        var handler = new DateTimeOffsetTypeHandler();
+
+        var parsed = handler.Parse("2026-09-01 12:00:00");
+
+        Assert.Equal(TimeSpan.Zero, parsed.Offset);
+        Assert.Equal(new DateTimeOffset(2026, 9, 1, 12, 0, 0, TimeSpan.Zero), parsed);
+    }
+
+    [Fact]
+    public void DateTimeOffsetTypeHandler_Parse_WithExplicitOffsetString_PreservesOffset()
+    {
+        var handler = new DateTimeOffsetTypeHandler();
+
+        var minusFour = handler.Parse("2026-09-01T12:00:00-04:00");
+        Assert.Equal(TimeSpan.FromHours(-4), minusFour.Offset);
+        Assert.Equal(new DateTimeOffset(2026, 9, 1, 12, 0, 0, TimeSpan.FromHours(-4)), minusFour);
+
+        var plusTwo = handler.Parse("2026-09-01T12:00:00+02:00");
+        Assert.Equal(TimeSpan.FromHours(2), plusTwo.Offset);
+    }
+
+    [Fact]
+    public void DateTimeOffsetTypeHandler_Parse_WithNonStringObject_UsesToStringFallback()
+    {
+        var handler = new DateTimeOffsetTypeHandler();
+
+        var parsed = handler.Parse(new CustomDateTimeStringObject("2026-09-01 12:00:00"));
+
+        Assert.Equal(TimeSpan.Zero, parsed.Offset);
+        Assert.Equal(new DateTimeOffset(2026, 9, 1, 12, 0, 0, TimeSpan.Zero), parsed);
+    }
+
+    [Fact]
+    public void DateOnlyTypeHandler_Parse_WithConvertibleObjectAndInvalidString_HandlesFallback()
+    {
+        var handler = new DateOnlyTypeHandler();
+
+        var parsed = handler.Parse(new CustomConvertibleDate(new DateTime(2026, 9, 1, 8, 30, 0)));
+        Assert.Equal(new DateOnly(2026, 9, 1), parsed);
+
+        Assert.Throws<FormatException>(() => handler.Parse("not-a-valid-date"));
     }
 }

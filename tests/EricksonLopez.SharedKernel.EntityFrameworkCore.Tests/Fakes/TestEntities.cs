@@ -39,4 +39,27 @@ public sealed class PlainEntity
     public string Description { get; set; } = string.Empty;
 }
 
+public sealed class ThrowingRequeueEntity : IHasDomainEvents
+{
+    private readonly System.Collections.Generic.List<EricksonLopez.Events.Contracts.IDomainEvent> _events = [];
+
+    public int Id { get; set; }
+
+    public System.Collections.Generic.IReadOnlyList<EricksonLopez.Events.Contracts.IDomainEvent> DomainEvents => _events;
+
+    public void AddEvent(EricksonLopez.Events.Contracts.IDomainEvent domainEvent) => _events.Add(domainEvent);
+
+    public System.Collections.Generic.IReadOnlyList<EricksonLopez.Events.Contracts.IDomainEvent> DrainDomainEvents()
+    {
+        var copy = _events.ToArray();
+        _events.Clear();
+        return copy;
+    }
+
+    public void ClearDomainEvents() => _events.Clear();
+
+    public void RequeueDomainEvents(System.Collections.Generic.IEnumerable<EricksonLopez.Events.Contracts.IDomainEvent> events)
+        => throw new InvalidOperationException("Simulated RequeueDomainEvents failure.");
+}
+
 

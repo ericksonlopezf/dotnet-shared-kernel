@@ -5,7 +5,7 @@ namespace EricksonLopez.SharedKernel.Persistence;
 using System;
 
 /// <summary>
-/// Specifies the database table that a class is mapped to.
+/// Specifies the database table that a class or struct is mapped to.
 /// </summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct, Inherited = false)]
 public sealed class TableAttribute : Attribute

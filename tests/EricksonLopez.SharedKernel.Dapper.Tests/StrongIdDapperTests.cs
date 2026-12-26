@@ -200,13 +200,12 @@ public class StrongIdDapperTests
 
     #region DapperStrongIdRegistry Tests
 
-#pragma warning disable CS0618
     [Fact]
-    public void Register_RegistersSpecificStrongIdTypeHandler()
+    public void Register_ForGenericStrongId_RegistersSpecificTypeHandler()
     {
         DapperStrongIdRegistry.Register<DepartmentId, int>();
 
-        SqlMapper.LookupDbType(typeof(DepartmentId), "col", false, out var handler);
+        var handler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(DepartmentId));
         handler.Should().NotBeNull();
         handler.Should().BeOfType<StrongIdTypeHandler<DepartmentId, int>>();
 
@@ -225,23 +224,23 @@ public class StrongIdDapperTests
     }
 
     [Fact]
-    public void RegisterFromAssembly_ScansAndRegistersAllStrongIdsInAssembly()
+    public void RegisterFromAssembly_WithValidAssembly_RegistersAllStrongIds()
     {
         DapperStrongIdRegistry.RegisterFromAssembly(typeof(OrderId).Assembly);
 
-        SqlMapper.LookupDbType(typeof(OrderId), "col", false, out var orderHandler);
+        var orderHandler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(OrderId));
         orderHandler.Should().NotBeNull();
         orderHandler.Should().BeOfType<StrongIdTypeHandler<OrderId, Guid>>();
 
-        SqlMapper.LookupDbType(typeof(ProductCode), "col", false, out var productHandler);
+        var productHandler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(ProductCode));
         productHandler.Should().NotBeNull();
         productHandler.Should().BeOfType<StrongIdTypeHandler<ProductCode, string>>();
 
         // Abstract and interface types must NOT be registered
-        SqlMapper.LookupDbType(typeof(AbstractStrongId), "col", false, out var abstractHandler);
+        var abstractHandler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(AbstractStrongId));
         abstractHandler.Should().BeNull();
 
-        SqlMapper.LookupDbType(typeof(ICustomStrongId), "col", false, out var interfaceHandler);
+        var interfaceHandler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(ICustomStrongId));
         interfaceHandler.Should().BeNull();
     }
 
@@ -263,7 +262,7 @@ public class StrongIdDapperTests
         var act = () => DapperStrongIdRegistry.RegisterFromAssembly(assembly);
         act.Should().NotThrow();
 
-        SqlMapper.LookupDbType(typeof(OrderId), "col", false, out var handler);
+        var handler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(OrderId));
         handler.Should().NotBeNull();
         handler.Should().BeOfType<StrongIdTypeHandler<OrderId, Guid>>();
     }
@@ -280,7 +279,7 @@ public class StrongIdDapperTests
 
         act.Should().NotThrow(because: "Concurrent registrations from multiple startup threads must be safe and idempotent.");
 
-        SqlMapper.LookupDbType(typeof(OrderId), "col", false, out var orderHandler);
+        var orderHandler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(OrderId));
         orderHandler.Should().NotBeNull();
         orderHandler.Should().BeOfType<StrongIdTypeHandler<OrderId, Guid>>();
     }
@@ -304,7 +303,7 @@ public class StrongIdDapperTests
 
         act.Should().NotThrow();
 
-        SqlMapper.LookupDbType(typeof(OrderId), "col", false, out var orderHandler);
+        var orderHandler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(OrderId));
         orderHandler.Should().NotBeNull();
         orderHandler.Should().BeOfType<StrongIdTypeHandler<OrderId, Guid>>();
     }
@@ -318,11 +317,10 @@ public class StrongIdDapperTests
 
         act.Should().NotThrow();
 
-        SqlMapper.LookupDbType(typeof(OrderId), "col", false, out var orderHandler);
+        var orderHandler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(OrderId));
         orderHandler.Should().NotBeNull();
         orderHandler.Should().BeOfType<StrongIdTypeHandler<OrderId, Guid>>();
     }
-#pragma warning restore CS0618
 
 
     #endregion
@@ -364,7 +362,7 @@ public class StrongIdDapperTests
         TPrimitive rawValue,
         TStrongId expectedParsed,
         Func<TPrimitive, bool> condition)
-        where TStrongId : IStrongId<TStrongId, TPrimitive>
+        where TStrongId : struct, IStrongId<TStrongId, TPrimitive>
         where TPrimitive : notnull, IEquatable<TPrimitive>
     {
         var parsed = handler.Parse(rawValue);
@@ -465,26 +463,11 @@ public class StrongIdDapperTests
         public static bool TryCreate(float value, out ConcreteFloatId result, out PrimitiveError validationError) { result = new(value); validationError = default; return true; }
     }
 
-    public sealed class ConcreteClassId : IStrongId<ConcreteClassId, string>
-    {
-        public string Value { get; }
-        public ConcreteClassId(string value) { Value = value; }
-        public static string PrimitiveName => nameof(ConcreteClassId);
-        public bool IsDefault => string.IsNullOrEmpty(Value);
-        public static ConcreteClassId Empty => new(string.Empty);
-        public static ConcreteClassId Create() => new(string.Empty);
-        public static ConcreteClassId Create(string value) => new(value);
-        public static bool TryCreate(string value, out ConcreteClassId result, out PrimitiveError validationError) { result = new(value); validationError = default; return true; }
-        public bool Equals(ConcreteClassId? other) => other is not null && Value == other.Value;
-        public override bool Equals(object? obj) => obj is ConcreteClassId other && Equals(other);
-        public override int GetHashCode() => Value?.GetHashCode() ?? 0;
-    }
-
     [Fact]
-    public void SetValue_InfersAllSupportedPrimitiveDbTypes()
+    public void SetValue_ForAllSupportedPrimitives_InfersExpectedDbTypes()
     {
         void Check<TSelf, TValue>(TSelf id, DbType expected)
-            where TSelf : notnull, IStrongId<TSelf, TValue>
+            where TSelf : struct, IStrongId<TSelf, TValue>
             where TValue : notnull, IEquatable<TValue>
         {
             var handler = new StrongIdTypeHandler<TSelf, TValue>();
@@ -509,13 +492,120 @@ public class StrongIdDapperTests
         Check<ConcreteFloatId, float>(new(100.5f), DbType.Single);
     }
 
-    [Fact]
-    public void SetValue_WithClassStrongIdNull_SetsDBNull()
+    public readonly record struct ConcreteTimeSpanId(TimeSpan Value) : IStrongId<ConcreteTimeSpanId, TimeSpan>
     {
-        var handler = new StrongIdTypeHandler<ConcreteClassId, string>();
+        public static string PrimitiveName => nameof(ConcreteTimeSpanId);
+        public bool IsDefault => Value == TimeSpan.Zero;
+        public static ConcreteTimeSpanId Empty => new(TimeSpan.Zero);
+        public static ConcreteTimeSpanId Create() => new(TimeSpan.Zero);
+        public static ConcreteTimeSpanId Create(TimeSpan value) => new(value);
+        public static bool TryCreate(TimeSpan value, out ConcreteTimeSpanId result, out PrimitiveError validationError) { result = new(value); validationError = default; return true; }
+    }
+
+    [Fact]
+    public void SetValue_WithUnmappedPrimitiveType_LeavesDefaultParameterDbType()
+    {
+        var handler = new StrongIdTypeHandler<ConcreteTimeSpanId, TimeSpan>();
         var param = new FakeDbDataParameter();
-        handler.SetValue(param, null);
-        param.Value.Should().Be(DBNull.Value);
+        var id = ConcreteTimeSpanId.Create(TimeSpan.FromMinutes(15));
+
+        handler.SetValue(param, id);
+
+        param.DbType.Should().Be(default(DbType));
+        param.Value.Should().Be(TimeSpan.FromMinutes(15));
+    }
+
+    [Fact]
+    public void Parse_WithGuidStrongIdFromStringAndByteArray_ParsesCorrectlyAndRejectsInvalid()
+    {
+        var handler = new StrongIdTypeHandler<OrderId, Guid>();
+        var guid = Guid.NewGuid();
+
+        var fromString = handler.Parse(guid.ToString());
+        fromString.Value.Should().Be(guid);
+
+        var fromBytes = handler.Parse(guid.ToByteArray());
+        fromBytes.Value.Should().Be(guid);
+
+        var actBadString = () => handler.Parse("not-a-valid-guid");
+        actBadString.Should().Throw<DataException>();
+
+        var actBadBytes = () => handler.Parse(new byte[15]);
+        actBadBytes.Should().Throw<DataException>();
+    }
+
+    [Fact]
+    public void RegisterByConvention_WhenReflectionTypeLoadExceptionThrown_RegistersAvailableTypes()
+    {
+        var assembly = new FakeThrowingAssembly();
+        var act = () => DapperStrongIdRegistry.RegisterByConvention(assembly);
+        act.Should().NotThrow();
+
+        var handler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(OrderId));
+        handler.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task RegisterByConvention_WhenInvokedConcurrentlyFromMultipleThreads_IsIdempotentAndThreadSafe()
+    {
+        var assembly = typeof(OrderId).Assembly;
+        const int workers = 16;
+        using var ready = new CountdownEvent(workers);
+        using var go = new ManualResetEventSlim(false);
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+
+        var tasks = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(System.Linq.Enumerable.Range(0, workers), _ => Task.Factory.StartNew(() =>
+        {
+            ready.Signal();
+            go.Wait(cts.Token);
+            DapperStrongIdRegistry.RegisterByConvention(assembly);
+        }, cts.Token, TaskCreationOptions.LongRunning, TaskScheduler.Default)));
+
+        ready.Wait(cts.Token);
+        go.Set();
+        await Task.WhenAll(tasks);
+
+        var handler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(OrderId));
+        handler.Should().NotBeNull();
+    }
+
+    [Fact]
+    public void RegisterByConvention_WhenAssemblyContainsNonValueTypeAndMissingValueOrCtorStructs_SkipsInvalidCandidates()
+    {
+        var assembly = new FilteredCandidatesAssembly();
+        DapperStrongIdRegistry.RegisterByConvention(assembly);
+
+        var refHandler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(ReferenceConventionId));
+        refHandler.Should().BeNull();
+
+        var noValHandler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(NoValuePropertyId));
+        noValHandler.Should().BeNull();
+
+        var noCtorHandler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(NoMatchingConstructorId));
+        noCtorHandler.Should().BeNull();
+    }
+
+    private sealed class FilteredCandidatesAssembly : System.Reflection.Assembly
+    {
+        public override Type[] GetTypes() =>
+        [
+            typeof(ReferenceConventionId),
+            typeof(NoValuePropertyId),
+            typeof(NoMatchingConstructorId)
+        ];
+    }
+
+    public sealed class ReferenceConventionId
+    {
+        public Guid Value { get; }
+        public ReferenceConventionId(Guid value) => Value = value;
+    }
+
+    public readonly record struct NoValuePropertyId(Guid Raw);
+
+    public readonly struct NoMatchingConstructorId
+    {
+        public Guid Value => Guid.Empty;
     }
 
     #endregion

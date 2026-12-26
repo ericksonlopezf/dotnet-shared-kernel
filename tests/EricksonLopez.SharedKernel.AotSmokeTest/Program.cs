@@ -1,12 +1,25 @@
 // Copyright © Erickson Lopez. MIT License.
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
+using System.Threading;
+using System.Threading.Tasks;
 using EricksonLopez.DomainPrimitives;
+using EricksonLopez.Events.Contracts;
 using EricksonLopez.SharedKernel;
+using EricksonLopez.SharedKernel.Dapper;
+using EricksonLopez.SharedKernel.Json;
 using EricksonLopez.SharedKernel.NativeAotTests.Types;
+using EricksonLopez.SharedKernel.OpenTelemetry;
+using EricksonLopez.SharedKernel.Persistence;
+using EricksonLopez.SharedKernel.Testing;
 
 Console.WriteLine("=================================================");
 Console.WriteLine(" EricksonLopez.SharedKernel NativeAOT Test Suite ");
@@ -159,6 +172,106 @@ Assert(money1.Amount == 100.00m, "Original Struct ValueObject remains unchanged 
 var structVoAttr = typeof(MoneyVo).GetCustomAttribute<ValueObjectAttribute>();
 Assert(structVoAttr != null, "ValueObjectAttribute on struct is preserved under NativeAOT trimming");
 
+// ── 5. Auditable, IEntityId<TSelf> & OperationTimeContext Tests ─────────────
+Console.WriteLine("\n--- Running Auditable, IEntityId & OperationTimeContext Tests ---");
+
+var fixedNow = new DateTimeOffset(2026, 12, 1, 10, 0, 0, TimeSpan.Zero);
+using (OperationTimeContext.BeginScope(fixedNow))
+{
+    Assert(OperationTimeContext.Current == fixedNow, "OperationTimeContext.BeginScope sets ambient UTC timestamp");
+    var invId = InvoiceEntityId.Create(Guid.NewGuid());
+    IEntityId invInterface = invId;
+    Assert(!invInterface.IsEmpty && !invInterface.IsDefault, "IEntityId non-empty check holds under AOT");
+
+    var audAggregate = new AuditableInvoiceAggregate(invId, fixedNow, "aot-runner");
+    audAggregate.MarkAsUpdated("aot-updater", fixedNow.AddMinutes(5));
+    audAggregate.MarkAsDeleted("aot-deleter", fixedNow.AddMinutes(10));
+    Assert(audAggregate.IsDeleted && audAggregate.UpdatedBy == "aot-updater", "AuditableAggregateRoot mutators work under AOT");
+}
+Assert(OperationTimeContext.Current is null, "OperationTimeContext scope restores to null on dispose");
+
+// ── 6. Persistence Metadata Tests ───────────────────────────────────────────
+Console.WriteLine("\n--- Running Persistence Metadata Tests ---");
+
+var totalMeta = new PropertyMetadata(
+    ClrName: "Total",
+    ClrType: typeof(decimal),
+    ColumnName: "total",
+    DatabaseType: "numeric",
+    IsKey: false,
+    IsNullable: false,
+    IsAuditColumn: false,
+    IsSoftDeleteColumn: false,
+    IsTenantColumn: false,
+    IsConcurrencyToken: false,
+    Getter: static o => ((AotPersistenceOrder)o).Total,
+    Setter: static (o, v) => ((AotPersistenceOrder)o).Total = (decimal)v!);
+
+var entityMeta = new EntityMetadata
+{
+    ClrType = typeof(AotPersistenceOrder),
+    TableName = "aot_orders",
+    Schema = "public",
+    Columns = [totalMeta],
+    PrimaryKeys = []
+};
+var targetOrder = new AotPersistenceOrder { Total = 42.5m };
+totalMeta.SetValue(targetOrder, 99.5m);
+Assert(entityMeta.GetColumn("Total").GetValue<AotPersistenceOrder, decimal>(targetOrder) == 99.5m, "Persistence EntityMetadata & PropertyMetadata work under AOT");
+
+// ── 7. Dapper TypeHandler & AOT Registry Tests ──────────────────────────────
+Console.WriteLine("\n--- Running Dapper AOT Tests ---");
+
+if (System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported)
+{
+    DapperBclTypeHandlerRegistry.RegisterAll();
+    DapperStrongIdRegistry.Register<OrderStrongId, Guid>();
+}
+
+var strongIdHandler = new StrongIdTypeHandler<OrderStrongId, Guid>();
+var strongIdParam = new AotDbParameter();
+var testOrderGuid = Guid.NewGuid();
+strongIdHandler.SetValue(strongIdParam, OrderStrongId.Create(testOrderGuid));
+Assert(strongIdParam.DbType == DbType.Guid && strongIdHandler.Parse(testOrderGuid).Value == testOrderGuid, "StrongIdTypeHandler works under AOT");
+
+var entityIdHandler = new EntityIdTypeHandler<InvoiceEntityId>();
+var idParam = new AotDbParameter();
+var testInvGuid = Guid.NewGuid();
+entityIdHandler.SetValue(idParam, InvoiceEntityId.Create(testInvGuid));
+Assert(idParam.DbType == DbType.Guid && entityIdHandler.Parse(testInvGuid).Value == testInvGuid, "EntityIdTypeHandler works under AOT");
+
+var dtoHandler = new DateTimeOffsetTypeHandler();
+var dtoParsed = dtoHandler.Parse("2026-09-01 12:00:00");
+Assert(dtoParsed.Offset == TimeSpan.Zero, "DateTimeOffsetTypeHandler normalizes offset-less string to UTC under AOT");
+
+var dateHandler = new DateOnlyTypeHandler();
+Assert(dateHandler.Parse("2026-09-01") == new DateOnly(2026, 9, 1), "DateOnlyTypeHandler parses ISO date under AOT");
+
+var timeHandler = new TimeOnlyTypeHandler();
+Assert(timeHandler.Parse("14:30:00") == new TimeOnly(14, 30, 0), "TimeOnlyTypeHandler parses time under AOT");
+
+// ── 8. Json Modifiers + Source-Generated JsonSerializerContext Tests ─────────
+Console.WriteLine("\n--- Running System.Text.Json Source-Gen & Modifiers Tests ---");
+
+var modifiedResolver = AotSmokeJsonContext.Default.WithAddedModifier(SharedKernelJsonModifiers.IgnoreLegacyDomainEventAliases);
+var jsonOptions = new JsonSerializerOptions { TypeInfoResolver = modifiedResolver };
+var eventTypeInfo = (JsonTypeInfo<OrderPlacedDomainEvent>)modifiedResolver.GetTypeInfo(typeof(OrderPlacedDomainEvent), jsonOptions)!;
+var evtForJson = new OrderPlacedDomainEvent(Guid.NewGuid(), "AOT JSON");
+var serializedEvent = JsonSerializer.Serialize(evtForJson, eventTypeInfo);
+Assert(serializedEvent.Contains("\"Id\":") && !serializedEvent.Contains("\"EventId\":"), "SharedKernelJsonModifiers removes legacy EventId alias under AOT");
+
+// ── 9. OpenTelemetry Dispatcher & Testing Collector Tests ───────────────────
+Console.WriteLine("\n--- Running OpenTelemetry & Testing Harness Tests ---");
+
+var collector = activeAggregate.CollectEvents();
+Assert(collector.CollectedEvents.Count == 0, "Testing DomainEventCollector works under AOT");
+activeAggregate.AddItem("OTel Item");
+var otelInner = new AotNoOpDispatcher();
+var otelDispatcher = new OpenTelemetryDomainEventDispatcher(otelInner);
+var otelEvents = activeAggregate.DrainDomainEvents();
+otelDispatcher.Dispatch(otelEvents);
+Assert(otelInner.DispatchedCount == 1, "OpenTelemetryDomainEventDispatcher dispatches synchronously under AOT");
+
 Console.WriteLine("\n=================================================");
 Console.WriteLine($" ALL {passedTests} NATIVE AOT SUITE TESTS PASSED SUCCESSFULLY! ");
 Console.WriteLine("=== AOT Validator: OK ===");
@@ -247,6 +360,63 @@ namespace EricksonLopez.SharedKernel.NativeAotTests.Types
 
     [ValueObject]
     public readonly record struct MoneyVo(decimal Amount, string Currency);
+
+    public readonly record struct InvoiceEntityId(Guid Value) : IEntityId<InvoiceEntityId>
+    {
+        public static InvoiceEntityId Create(Guid value) => new(value);
+        public static InvoiceEntityId Parse(string s, IFormatProvider? provider) => new(Guid.Parse(s, provider));
+        public static bool TryParse(string? s, IFormatProvider? provider, out InvoiceEntityId result)
+        {
+            if (Guid.TryParse(s, provider, out var guid))
+            {
+                result = new(guid);
+                return true;
+            }
+            result = default;
+            return false;
+        }
+    }
+
+    public sealed class AuditableInvoiceAggregate : AuditableAggregateRoot<InvoiceEntityId>
+    {
+        public AuditableInvoiceAggregate(InvoiceEntityId id, DateTimeOffset createdAt, string? createdBy)
+            : base(id, createdAt, createdBy) { }
+    }
+
+    public sealed class AotPersistenceOrder
+    {
+        public decimal Total { get; set; }
+    }
+
+    public sealed class AotDbParameter : IDbDataParameter
+    {
+        public DbType DbType { get; set; }
+        public ParameterDirection Direction { get; set; }
+        public bool IsNullable => false;
+        [AllowNull]
+        public string ParameterName { get; set; } = string.Empty;
+        [AllowNull]
+        public string SourceColumn { get; set; } = string.Empty;
+        public DataRowVersion SourceVersion { get; set; }
+        public object? Value { get; set; }
+        public byte Precision { get; set; }
+        public byte Scale { get; set; }
+        public int Size { get; set; }
+    }
+
+    public sealed class AotNoOpDispatcher : IDomainEventDispatcher
+    {
+        public int DispatchedCount { get; private set; }
+        public void Dispatch(IReadOnlyList<IDomainEvent> domainEvents) => DispatchedCount += domainEvents.Count;
+        public ValueTask DispatchAsync(IReadOnlyList<IDomainEvent> domainEvents, CancellationToken cancellationToken = default)
+        {
+            DispatchedCount += domainEvents.Count;
+            return ValueTask.CompletedTask;
+        }
+    }
+
+    [JsonSerializable(typeof(OrderPlacedDomainEvent))]
+    public partial class AotSmokeJsonContext : JsonSerializerContext;
 }
 
 

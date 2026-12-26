@@ -5,7 +5,7 @@ namespace EricksonLopez.SharedKernel.Persistence;
 using System;
 
 /// <summary>
-/// Marks a property as an audit field. The Unit of Work will automatically populate this field during inserts/updates.
+/// Marks a property as an audit field for compile-time persistence metadata extraction and automated auditing.
 /// </summary>
 [AttributeUsage(AttributeTargets.Property, Inherited = false)]
 public sealed class AuditAttribute : Attribute

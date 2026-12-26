@@ -6,6 +6,13 @@ name: Publish NuGet
 #    The workflow_dispatch input 'version' will be set to the new SemVer.
 # 2. Manual: Also triggered by pushing a 'v*.*.*' tag manually (legacy support).
 # 3. Manual dispatch: Via GitHub UI for debugging.
+#
+# Quality Gate Orchestration:
+#   1. mutation-gate-check: Evaluates the 4 Invariant Conditions on 'main'.
+#   2. stryker-gate: Runs conditionally if mutation evidence is missing, expired (>7d),
+#      drifted in src/, or below the break threshold (<95%).
+#   3. publish: Builds, tests, packs, signs, attests, and pushes to NuGet.org
+#      only when quality gate is strictly cleared.
 # ─────────────────────────────────────────────────────────────────────────────────
 
 on:
@@ -18,14 +25,73 @@ on:
         description: "Version to publish (e.g. 1.2.3 — without 'v' prefix)"
         required: false
         type: string
+      skip_mutation_gate:
+        description: "Bypass Stryker mutation quality gate (Emergency / Pre-tested)"
+        required: false
+        default: false
+        type: boolean
 
 env:
   DOTNET_NOLOGO: true
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
 
+permissions:
+  contents: read
+
 jobs:
+  # ─── Job 1: Verify Stryker Mutation Quality Gate on main ────────────────────
+  mutation-gate-check:
+    name: Verify Mutation Quality Gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      statuses: read
+      actions: read
+    outputs:
+      needs_stryker: ${{ steps.check.outputs.needs_stryker }}
+      can_proceed: ${{ steps.check.outputs.can_proceed }}
+      evaluated_commit: ${{ steps.check.outputs.evaluated_commit }}
+      mutation_score: ${{ steps.check.outputs.mutation_score }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Evaluate Mutation Quality Gate on main
+        id: check
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const verifyMutationGate = require('./scripts/verify-mutation-gate.js');
+            await verifyMutationGate({ github, context, core });
+
+  # ─── Job 2: Conditional Stryker Execution if needed ────────────────────────
+  stryker-gate:
+    name: Run Stryker Mutation Gate (Conditional)
+    needs: mutation-gate-check
+    if: needs.mutation-gate-check.outputs.needs_stryker == 'true'
+    permissions:
+      contents: read
+      statuses: write
+      actions: read
+    uses: ./.github/workflows/mutation-testing.yml
+    with:
+      mutation-level: "Standard"
+      run-all: true
+    secrets: inherit
+
+  # ─── Job 3: Publish to NuGet (Strict Quality Gate Required) ────────────────
   publish:
     name: Pack & Publish
+    needs: [mutation-gate-check, stryker-gate]
+    if: |
+      always() &&
+      (needs.mutation-gate-check.result == 'success') &&
+      (
+        (needs.mutation-gate-check.outputs.needs_stryker == 'false' && needs.mutation-gate-check.outputs.can_proceed == 'true') ||
+        (needs.mutation-gate-check.outputs.needs_stryker == 'true' && needs.stryker-gate.result == 'success')
+      )
     runs-on: ubuntu-latest
     permissions:
       id-token: write        # Required for Sigstore OIDC attestation
@@ -36,7 +102,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -59,37 +125,23 @@ jobs:
             echo "Resolved version from Directory.Build.props: $VERSION"
           fi
 
-      # ─── Validate Stryker Mutation Testing Quality Gate ───────────────────────
-      - name: Validate Stryker Mutation Quality Gate
-        id: mutation-gate
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
-        with:
-          script: |
-            const verifyMutationGate = require('./scripts/verify-mutation-gate.js');
-            await verifyMutationGate({ github, context, core });
-
       - name: Setup .NET
-        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: "10.0.x"
+          dotnet-version: |
+            10.0.x
 
-      # ─── Strong Name key ──────────────────────────────────────────────────────
-      - name: Restore Strong Name key
-        env:
-          SNK_KEY: ${{ secrets.SNK_KEY }}
-        run: |
-          if [ -n "$SNK_KEY" ]; then
-            echo "$SNK_KEY" | tr -d '\n\r ' | base64 --decode > EricksonLopez.snk
-            echo "Strong Name key restored from secret."
-          else
-            echo "SNK_KEY secret not set — building without strong name signing."
-          fi
+      - name: Verify repository compliance
+        shell: pwsh
+        run: ./scripts/verify-compliance.ps1
 
       - name: Restore
         run: dotnet restore EricksonLopez.SharedKernel.slnx
 
       - name: Build (Release)
-        run: dotnet build EricksonLopez.SharedKernel.slnx --no-restore --configuration Release
+        env:
+          VERSION: ${{ steps.version.outputs.VERSION }}
+        run: dotnet build EricksonLopez.SharedKernel.slnx --no-restore --configuration Release -p:VersionPrefix="$VERSION"
 
       # ─── Full test suite before publish ──────────────────────────────────────
       - name: Run tests before publish
@@ -115,8 +167,9 @@ jobs:
       - name: Pack All Packages
         run: |
           VERSION="${{ steps.version.outputs.VERSION }}"
-          PACK_ARGS="--no-build --configuration Release --output ./nupkgs -p:VersionPrefix=$VERSION -p:TreatWarningsAsErrors=true"
+          PACK_ARGS="--no-build --configuration Release --output ./nupkgs -p:VersionPrefix=$VERSION -p:ContinuousIntegrationBuild=true -p:TreatWarningsAsErrors=true"
           dotnet pack src/EricksonLopez.SharedKernel/EricksonLopez.SharedKernel.csproj $PACK_ARGS
+          dotnet pack src/EricksonLopez.SharedKernel.Persistence/EricksonLopez.SharedKernel.Persistence.csproj $PACK_ARGS
           dotnet pack src/EricksonLopez.SharedKernel.EntityFrameworkCore/EricksonLopez.SharedKernel.EntityFrameworkCore.csproj $PACK_ARGS
           dotnet pack src/EricksonLopez.SharedKernel.Dapper/EricksonLopez.SharedKernel.Dapper.csproj $PACK_ARGS
           dotnet pack src/EricksonLopez.SharedKernel.Json/EricksonLopez.SharedKernel.Json.csproj $PACK_ARGS
@@ -128,9 +181,11 @@ jobs:
 
       # ─── Sigstore Provenance Attestation ─────────────────────────────────────
       - name: Generate Sigstore Provenance Attestation
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        uses: actions/attest-build-provenance@042250b29b4a0f2fb0be4ebac7efbb5a17a0ad4b # v4.2.2
         with:
-          subject-path: './nupkgs/*.nupkg'
+          subject-path: |
+            ./nupkgs/*.nupkg
+            ./nupkgs/*.snupkg
 
       # ─── NuGet.org publish via OIDC ──────────────────────────────────────────
       - name: NuGet login (OIDC)
@@ -149,7 +204,7 @@ jobs:
       # ─── GitHub Release ───────────────────────────────────────────────────────
       - name: Create GitHub Release (tag-triggered only)
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
+        uses: softprops/action-gh-release@cb282413bf134c0bf9c1472c83cbd2c7a8ac258f # v3.1.0
         with:
           tag_name: v${{ steps.version.outputs.VERSION }}
           name: Release ${{ steps.version.outputs.VERSION }}
@@ -157,10 +212,13 @@ jobs:
           body: |
             ## Ecosystem Packages in this release
             - `EricksonLopez.SharedKernel`
+            - `EricksonLopez.SharedKernel.Persistence`
             - `EricksonLopez.SharedKernel.EntityFrameworkCore`
             - `EricksonLopez.SharedKernel.Dapper`
             - `EricksonLopez.SharedKernel.Json`
             - `EricksonLopez.SharedKernel.SourceGenerators`
             - `EricksonLopez.SharedKernel.OpenTelemetry`
             - `EricksonLopez.SharedKernel.Testing`
-          files: ./nupkgs/*.nupkg
+          files: |
+            ./nupkgs/*.nupkg
+            ./nupkgs/*.snupkg

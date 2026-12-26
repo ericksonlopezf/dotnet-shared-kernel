@@ -19,6 +19,10 @@ public class AggregateRootTests
 
     private class TestAggregateRoot : AggregateRoot<Guid>
     {
+        public TestAggregateRoot() : base()
+        {
+        }
+
         public TestAggregateRoot(Guid id) : base(id)
         {
         }
@@ -358,8 +362,12 @@ public class AggregateRootTests
 
         IHasDomainEvents iface = minimal;
 
-        // Tests default RequeueDomainEvents no-op
-        iface.RequeueDomainEvents([new TestEvent()]);
+        // Tests default RequeueDomainEvents throws NotSupportedException to prevent silent event loss on rollback
+        Action actRequeue = () => iface.RequeueDomainEvents([new TestEvent()]);
+        var ex = actRequeue.Should().Throw<NotSupportedException>()
+            .WithMessage("*RequeueDomainEvents is not supported*")
+            .Which;
+        ex.Message.Should().Contain("Implementing types must explicitly implement event restoration to prevent silent event loss on rollback.");
 
         // Tests default ClearDomainEvents calling DrainDomainEvents
         iface.ClearDomainEvents();
@@ -438,6 +446,40 @@ public class AggregateRootTests
 
         act.Should().Throw<NotSupportedException>()
             .WithMessage("Synchronous dispatch is not supported by default to prevent sync-over-async threadpool starvation and deadlocks. Implement Dispatch explicitly or use DispatchAsync.");
+    }
+
+    [Fact]
+    public void Constructor_Parameterless_InitializesDefaultIdAndEmptyEvents()
+    {
+        var aggregate = new TestAggregateRoot();
+
+        aggregate.Id.Should().Be(Guid.Empty);
+        aggregate.PendingDomainEventsCount.Should().Be(0);
+        aggregate.DomainEvents.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void RequeueDomainEvents_WhenEnumeratorThrowsMidEnumeration_LeavesBufferAndSnapshotAtomic()
+    {
+        var aggregate = new TestAggregateRoot(Guid.NewGuid());
+        aggregate.DoSomething();
+        var originalEvent = aggregate.DomainEvents[0];
+        var originalSnapshot = aggregate.DomainEvents;
+
+        static IEnumerable<IDomainEvent> ThrowingSequence()
+        {
+            yield return new AnotherTestEvent();
+            throw new InvalidOperationException("Iterator failed mid-enumeration");
+        }
+
+        var act = () => aggregate.RequeueDomainEvents(ThrowingSequence());
+
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("Iterator failed mid-enumeration");
+
+        aggregate.PendingDomainEventsCount.Should().Be(1);
+        aggregate.DomainEvents.Should().BeSameAs(originalSnapshot);
+        aggregate.DomainEvents[0].Should().Be(originalEvent);
     }
 }
 

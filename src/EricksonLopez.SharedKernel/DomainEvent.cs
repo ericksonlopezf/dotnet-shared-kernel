@@ -48,7 +48,10 @@ public abstract record DomainEvent : IDomainEvent
     /// </summary>
     /// <param name="id">The unique identifier of the domain event.</param>
     /// <param name="occurredAt">The date and time in UTC when the domain event occurred.</param>
-    /// <exception cref="ArgumentException"><paramref name="id"/> is empty, or <paramref name="occurredAt"/> is equal to <see langword="default"/></exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="id"/> is empty, <paramref name="occurredAt"/> is equal to <see langword="default"/>,
+    /// or <paramref name="occurredAt"/> does not have a UTC offset (<see cref="TimeSpan.Zero"/>).
+    /// </exception>
     protected DomainEvent(
         EventId id,
         DateTimeOffset occurredAt)
@@ -67,7 +70,7 @@ public abstract record DomainEvent : IDomainEvent
                 nameof(occurredAt));
         }
 
-        // REM-008: Enforce UTC timestamps to prevent timezone ambiguity in event sourcing.
+        // Enforce UTC timestamps to prevent timezone ambiguity in event sourcing.
         if (occurredAt.Offset != TimeSpan.Zero)
         {
             throw new ArgumentException(
@@ -85,7 +88,10 @@ public abstract record DomainEvent : IDomainEvent
     /// </summary>
     /// <param name="eventId">The raw unique identifier of the domain event.</param>
     /// <param name="occurredOn">The date and time in UTC when the domain event occurred.</param>
-    /// <exception cref="ArgumentException"><paramref name="eventId"/> is equal to <see cref="Guid.Empty"/>, or <paramref name="occurredOn"/> is equal to <see langword="default"/></exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="eventId"/> is equal to <see cref="Guid.Empty"/>, <paramref name="occurredOn"/> is equal to <see langword="default"/>,
+    /// or <paramref name="occurredOn"/> does not have a UTC offset (<see cref="TimeSpan.Zero"/>).
+    /// </exception>
     protected DomainEvent(
         Guid eventId,
         DateTimeOffset occurredOn)
@@ -101,6 +107,15 @@ public abstract record DomainEvent : IDomainEvent
         {
             throw new ArgumentException(
                 "Domain event timestamp cannot be default.",
+                nameof(occurredOn));
+        }
+
+        // Enforce UTC timestamps to prevent timezone ambiguity in event sourcing.
+        if (occurredOn.Offset != TimeSpan.Zero)
+        {
+            throw new ArgumentException(
+                "Domain event timestamp must be UTC (Offset must be zero). " +
+                $"Received offset: {occurredOn.Offset}.",
                 nameof(occurredOn));
         }
 

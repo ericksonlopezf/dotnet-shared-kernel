@@ -41,5 +41,5 @@ Reasons:
 Consumers who used pagination types via the Shared Kernel must add a direct dependency to the new package:
 
 ```xml
-<PackageReference Include="EricksonLopez.Pagination" Version="x.y.z" />
+<PackageReference Include="EricksonLopez.Pagination" />
 ```

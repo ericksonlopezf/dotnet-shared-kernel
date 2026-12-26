@@ -10,13 +10,12 @@ using EricksonLopez.Events.Identifiers;
 using EricksonLopez.SharedKernel;
 using Xunit;
 
-#pragma warning disable CS0618 // Tested for backward compatibility
 #pragma warning disable CS8602 // Deliberately testing null passing to equality methods
 
 namespace EricksonLopez.SharedKernel.UnitTests;
 
 /// <summary>
-/// Comprehensive verification tests verifying all remediations from the forensic Mega-Audit.
+/// Comprehensive verification tests verifying all remediations for core domain and persistence invariants.
 /// </summary>
 public sealed class RemediationVerificationTests
 {
@@ -255,7 +254,7 @@ public sealed class RemediationVerificationTests
     #region FND-SK-004: Zero [Obsolete] Policy in Persistence Attributes
 
     [Fact]
-    public void PersistenceAttributes_HaveZeroObsoleteAttributes()
+    public void PersistenceAttributes_OnReflectionInspection_HaveZeroObsoleteAttributes()
     {
         typeof(EricksonLopez.SharedKernel.Persistence.AuditAttribute)
             .GetCustomAttribute<ObsoleteAttribute>().Should().BeNull();
@@ -336,7 +335,7 @@ public sealed class RemediationVerificationTests
     #region FND-SK-009: DomainEvent Identity Equality
 
     [Fact]
-    public void DomainEventIdentityEqualityComparer_ComparesStrictlyById()
+    public void DomainEventIdentityEqualityComparer_WhenComparingEvents_ComparesStrictlyById()
     {
         var id = EventId.New();
         var evt1 = new ExplicitEvent(id, DateTimeOffset.UtcNow, "Payload A");

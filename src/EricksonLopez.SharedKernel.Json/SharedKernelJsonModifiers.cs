@@ -11,8 +11,8 @@ namespace EricksonLopez.SharedKernel.Json;
 public static class SharedKernelJsonModifiers
 {
     /// <summary>
-    /// TypeInfo modifier that strips redundant backward-compatibility legacy alias properties
-    /// (<c>EventId</c> and <c>OccurredOn</c>) from <see cref="DomainEvent"/> JSON payloads, reducing wire weight by up to 35%.
+    /// Removes redundant backward-compatibility alias properties (<c>EventId</c> and <c>OccurredOn</c>)
+    /// from <see cref="DomainEvent"/> JSON type metadata.
     /// </summary>
     /// <param name="typeInfo">The JSON type info descriptor to modify.</param>
     /// <exception cref="ArgumentNullException"><paramref name="typeInfo"/> is <see langword="null"/>.</exception>

@@ -1,6 +1,6 @@
-# Getting Started — EricksonLopez.SharedKernel
+# Getting Started — EricksonLopez.SharedKernel (`v5.0.0`)
 
-Welcome to **EricksonLopez.SharedKernel** — the foundational DDD Shared Kernel for .NET enterprise architectures.
+**EricksonLopez.SharedKernel** provides the foundational DDD Shared Kernel abstractions for .NET 10 architectures.
 
 This guide walks you through building an end-to-end domain model with Entities, Aggregate Roots, Strongly-Typed IDs, Value Objects, and Domain Events.
 
@@ -8,13 +8,13 @@ This guide walks you through building an end-to-end domain model with Entities, 
 
 ## What You Will Learn
 
-1. The architectural role of Tier 0 foundation libraries
-2. How to eliminate Primitive Obsession using `IStrongId<TSelf, TValue>`
-3. How to model structural domain concepts with `ValueObject`
+1. The architectural role of Tier-0 foundation libraries
+2. How to eliminate Primitive Obsession using `IEntityId<TSelf>` (in `SharedKernel`) or `IStrongId<TSelf, TValue>` (in `DomainPrimitives.Abstractions`)
+3. How to model structural domain concepts with C# `record` / `readonly record struct` value objects
 4. How to encapsulate state and identity with `Entity<TId>`
 5. How to enforce transactional boundaries with `AggregateRoot<TId>`
 6. How to raise time-ordered domain events with `DomainEvent`
-7. How to implement non-generic polymorphic event collection in Infrastructure using `IHasDomainEvents`
+7. How to implement non-generic polymorphic event draining in Infrastructure using `IHasDomainEvents`
 
 ---
 
@@ -26,9 +26,7 @@ dotnet add package EricksonLopez.SharedKernel
 
 | Target Framework | Native AOT | Trimming | Dependencies |
 |---|---|---|---|
-| `net8.0` | ✅ Fully Supported | ✅ `IsTrimmable=true` | Tier-0 Foundation Contracts only |
-| `net9.0` | ✅ Fully Supported | ✅ `IsTrimmable=true` | Tier-0 Foundation Contracts only |
-| `net10.0` | ✅ Fully Supported | ✅ `IsTrimmable=true` | Tier-0 Foundation Contracts only |
+| `net10.0` | ✅ Fully Supported | ✅ `IsTrimmable=true` | `EricksonLopez.Events.Contracts` (`3.0.0`, zero third-party deps) |
 
 ---
 
@@ -37,36 +35,75 @@ dotnet add package EricksonLopez.SharedKernel
 ```
 Your Domain Layer
 │
-├── AggregateRoot<TId>   ← Transactional Consistency Boundary & Event Recorder
-│     ├── Entity<TId>    ← Identity-based Domain Objects (Type + ID Equality)
+├── AggregateRoot<TId>   ← Transactional Consistency Boundary & Lazy Event Buffer
+│     ├── Entity<TId>    ← Identity-based Domain Objects (Runtime Type + ID Equality)
 │     ├── Value Objects  ← Structural Domain Concepts (C# records with structural equality)
-│     └── DomainEvent    ← Sequential UUIDv7 Domain Event Facts (UTC OccurredOn)
+│     └── DomainEvent    ← Sequential UUIDv7 Domain Event Facts (UTC OccurredAt)
 │
-└── IStrongId<TSelf, TValue> ← Strongly-Typed Entity Identifiers (CRTP)
+└── IEntityId<TSelf> / IStrongId<TSelf, TValue> ← Strongly-Typed Entity Identifiers
 ```
 
 **Golden Rules:**
 - Only `AggregateRoot<TId>` can call `RaiseDomainEvent` — child entities delegate event emission to their root.
-- Identifiers are immutable (set exclusively via constructor) and cannot be `null` or `default(TId)`.
-- Value Objects are immutable records with structural equality.
-- Domain Events carry time-ordered UUIDv7 `Id` (type `EventId`, on .NET 9+) and UTC `OccurredAt` timestamps. Backward-compat aliases `EventId` and `OccurredOn` are available.
+- Identifiers should be supplied via `base(id)` and cannot be `default(TId)` (or whitespace / `'\0'` for `Entity<string>`).
+- Value Objects are immutable C# `record` or `readonly record struct` types with structural equality ([ADR-003](adr/adr-003-value-object-boxing.md), [ADR-017](adr/adr-017-extraction-of-valueobject.md)).
+- Domain Events carry time-ordered UUIDv7 `Id` (`EventId`) and strict UTC `OccurredAt` timestamps (`Offset == TimeSpan.Zero`, `BC-018`). Backward-compatibility aliases `EventId` and `OccurredOn` are available.
 
 ---
 
 ## Step 3 — Strongly-Typed IDs & Value Objects
 
-### Strongly-Typed ID
+### Strongly-Typed ID (`IEntityId<TSelf>` in `EricksonLopez.SharedKernel`)
 
 ```csharp
+using System;
+using System.Diagnostics.CodeAnalysis;
 using EricksonLopez.SharedKernel;
 
-// Eliminates primitive obsession
-public readonly record struct OrderId(Guid Value) : IStrongId<OrderId, Guid>;
-public readonly record struct CustomerId(Guid Value) : IStrongId<CustomerId, Guid>;
+public readonly record struct OrderId(Guid Value) : IEntityId<OrderId>
+{
+    public static OrderId Create(Guid value) => new(value);
+    public static OrderId New() => new(Guid.CreateVersion7());
+
+    public static OrderId Parse(string s, IFormatProvider? provider)
+        => new(Guid.Parse(s, provider));
+
+    public static bool TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider, out OrderId result)
+    {
+        if (Guid.TryParse(s, provider, out var guid))
+        {
+            result = new(guid);
+            return true;
+        }
+        result = default;
+        return false;
+    }
+}
+
+public readonly record struct CustomerId(Guid Value) : IEntityId<CustomerId>
+{
+    public static CustomerId Create(Guid value) => new(value);
+    public static CustomerId New() => new(Guid.CreateVersion7());
+
+    public static CustomerId Parse(string s, IFormatProvider? provider)
+        => new(Guid.Parse(s, provider));
+
+    public static bool TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider, out CustomerId result)
+    {
+        if (Guid.TryParse(s, provider, out var guid))
+        {
+            result = new(guid);
+            return true;
+        }
+        result = default;
+        return false;
+    }
+}
 ```
 
+*(When integrating with `EricksonLopez.SharedKernel.EntityFrameworkCore`, `EricksonLopez.SharedKernel.Dapper` (`DapperStrongIdRegistry`), or `EricksonLopez.SharedKernel.Json`, implement `IStrongId<TSelf, TValue>` from `EricksonLopez.DomainPrimitives.Abstractions 4.0.0`.)*
+
 ### Value Objects
-Value Objects represent concepts defined by their attributes rather than an identity. Per ADR-003 and ADR-017, use standard C# `record` or `readonly record struct` types for zero-allocation structural equality:
 
 ```csharp
 public sealed record Address(string Street, string City, string PostalCode);
@@ -81,6 +118,9 @@ public readonly record struct Money(decimal Amount, string Currency);
 ### Child Entity
 
 ```csharp
+using System;
+using EricksonLopez.SharedKernel;
+
 public sealed class OrderLine : Entity<Guid>
 {
     public string ProductName { get; }
@@ -90,7 +130,6 @@ public sealed class OrderLine : Entity<Guid>
     public OrderLine(Guid id, string productName, Money unitPrice, int quantity) : base(id)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(productName);
-        ArgumentNullException.ThrowIfNull(unitPrice);
         if (quantity <= 0)
             throw new ArgumentOutOfRangeException(nameof(quantity));
 
@@ -103,15 +142,15 @@ public sealed class OrderLine : Entity<Guid>
 }
 ```
 
-### Domain Event
+### Domain Event & Aggregate Root
 
 ```csharp
+using System;
+using System.Collections.Generic;
+using EricksonLopez.SharedKernel;
+
 public sealed record OrderPlacedEvent(OrderId OrderId, CustomerId CustomerId, decimal Total) : DomainEvent;
-```
 
-### Aggregate Root
-
-```csharp
 public sealed class Order : AggregateRoot<OrderId>
 {
     private readonly List<OrderLine> _lines = [];
@@ -119,7 +158,7 @@ public sealed class Order : AggregateRoot<OrderId>
     public CustomerId CustomerId { get; }
     public IReadOnlyCollection<OrderLine> Lines => _lines.AsReadOnly();
 
-    public Order(OrderId id, CustomerId customerId) : base(id)
+    private Order(OrderId id, CustomerId customerId) : base(id)
     {
         CustomerId = customerId;
     }
@@ -133,7 +172,7 @@ public sealed class Order : AggregateRoot<OrderId>
 
     public void AddLine(string productName, Money unitPrice, int quantity)
     {
-        var line = new OrderLine(Guid.NewGuid(), productName, unitPrice, quantity);
+        var line = new OrderLine(Guid.CreateVersion7(), productName, unitPrice, quantity);
         _lines.Add(line);
     }
 }
@@ -146,21 +185,33 @@ public sealed class Order : AggregateRoot<OrderId>
 The library provides non-generic `IHasDomainEvents` and `IAggregateRoot` contracts to decouple infrastructure from concrete generic entity types:
 
 ```csharp
-public async Task CommitAndDispatchAsync(IHasDomainEvents aggregate, IOutboxStore outbox)
-{
-    // DrainDomainEvents() atomically snapshots all pending events and resets the buffer.
-    // There is no separate ClearDomainEvents() or public DomainEvents property.
-    var events = aggregate.DrainDomainEvents();
+using System.Threading;
+using System.Threading.Tasks;
+using EricksonLopez.SharedKernel;
 
-    foreach (var domainEvent in events)
+public static class EventDispatchHelper
+{
+    public static async Task DrainAndDispatchAsync(
+        IHasDomainEvents aggregate,
+        IDomainEventDispatcher dispatcher,
+        CancellationToken ct)
     {
-        await outbox.AppendAsync(new OutboxMessage
+        // DrainDomainEvents() atomically detaches and snapshots pending events.
+        // Inspect non-destructively via aggregate.DomainEvents, discard via ClearDomainEvents(),
+        // or restore on rollback via RequeueDomainEvents(events).
+        var events = aggregate.DrainDomainEvents();
+        if (events.Count == 0)
+            return;
+
+        try
         {
-            Id = domainEvent.Id.Value,      // EventId (Guid)
-            OccurredAt = domainEvent.OccurredAt,
-            EventType = domainEvent.GetType().AssemblyQualifiedName!,
-            Payload = JsonSerializer.Serialize(domainEvent)
-        });
+            await dispatcher.DispatchAsync(events, ct);
+        }
+        catch
+        {
+            aggregate.RequeueDomainEvents(events);
+            throw;
+        }
     }
 }
 ```
@@ -172,9 +223,10 @@ public async Task CommitAndDispatchAsync(IHasDomainEvents aggregate, IOutboxStor
 | Resource | Description |
 |---|---|
 | [Cookbook](cookbook.md) | Practical DDD recipes for real-world scenarios |
-| [API Reference](api-reference.md) | Complete technical documentation |
+| [Public API Surface](public-api.md) | Exhaustive 8-package contract reference (`v5.0.0`) |
+| [API Reference](api-reference.md) | Core `EricksonLopez.SharedKernel` technical reference |
 | [Best Practices](best-practices.md) | Recommended patterns and architectural guidelines |
 | [Anti-Patterns](anti-patterns.md) | Common DDD mistakes and architectural anti-patterns |
 | [Architecture Guide](architecture.md) | Detailed topology, diagrams, and component lifecycles |
-| [Performance Guide](performance-guide.md) | Allocation benchmarks and optimization profiles |
-| [Showcase](../samples/EricksonLopez.SharedKernel.Sample/Program.cs) | Runnable reference implementation |
+| [Performance Guide](performance.md) | Allocation benchmarks and optimization profiles |
+| [Showcase](../samples/EricksonLopez.SharedKernel.Showcase/Program.cs) | Runnable Native AOT showcase implementation |

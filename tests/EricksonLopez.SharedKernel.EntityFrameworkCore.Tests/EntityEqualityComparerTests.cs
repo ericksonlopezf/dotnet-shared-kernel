@@ -21,7 +21,7 @@ public sealed class EntityEqualityComparerTests
     }
 
     [Fact]
-    public void Create_ReturnsNewComparerInstance()
+    public void Create_WhenInvoked_ReturnsNewComparerInstance()
     {
         var comparer = EntityEqualityComparer.Create<Guid>();
         comparer.Should().NotBeNull();

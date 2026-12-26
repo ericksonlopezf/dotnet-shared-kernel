@@ -51,9 +51,8 @@ public readonly record struct LongOrderId(long Value) : IStrongId<LongOrderId, l
     public static string PrimitiveName => nameof(LongOrderId);
     public bool IsDefault => Value == 0;
     public static LongOrderId Empty => new(0);
+    public static LongOrderId Create() => throw new NotSupportedException();
     public static LongOrderId Create(long value) => new(value);
-
-    static LongOrderId IStrongId<LongOrderId, long>.Create() => throw new NotSupportedException();
 
     public static bool TryFrom(long value, out LongOrderId result)
     {
@@ -275,15 +274,9 @@ public readonly record struct NumericRangeId(int Value) : IStrongId<NumericRange
     }
 }
 
-public abstract class AbstractStrongId : IStrongId<AbstractStrongId, string>
+public abstract class AbstractStrongId
 {
-    public static string PrimitiveName => nameof(AbstractStrongId);
-    public bool IsDefault => false;
-    public static AbstractStrongId Empty => throw new NotImplementedException();
-    public static AbstractStrongId Create() => throw new NotImplementedException();
     public string Value => string.Empty;
-    public static AbstractStrongId Create(string value) => throw new NotImplementedException();
-    public static bool TryCreate(string value, out AbstractStrongId result, out PrimitiveError validationError) => throw new NotImplementedException();
     public virtual bool Equals(AbstractStrongId? other) => other is not null && ReferenceEquals(this, other);
     public override bool Equals(object? obj) => obj is AbstractStrongId other && Equals(other);
     public override int GetHashCode() => 0;

@@ -43,4 +43,4 @@ public interface IUnitOfWork
 ## Consequences
 
 - **Positive:** No database lifecycle or transaction model constraints imposed by SharedKernel.
-- **Positive:** Works seamlessly with any persistence technology (EF Core, Dapper, Marten, MongoDB, in-memory tests).
+- **Positive:** Works directly with any persistence technology (EF Core, Dapper, Marten, MongoDB, in-memory tests).

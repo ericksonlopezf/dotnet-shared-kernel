@@ -2,7 +2,7 @@
   "stryker-config": {
     "project": "EricksonLopez.SharedKernel.OpenTelemetry.csproj",
     "test-projects": [
-      "tests/EricksonLopez.SharedKernel.OpenTelemetry.Tests/EricksonLopez.SharedKernel.OpenTelemetry.Tests.csproj"
+      "EricksonLopez.SharedKernel.OpenTelemetry.Tests.csproj"
     ],
     "mutate": [
       "**/*.cs",

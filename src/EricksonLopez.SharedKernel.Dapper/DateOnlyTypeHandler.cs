@@ -7,11 +7,18 @@ using Dapper;
 namespace EricksonLopez.SharedKernel.Dapper;
 
 /// <summary>
-/// Dapper type handler for mapping <see cref="DateOnly"/> to and from database parameters and values.
+/// Provides a Dapper <see cref="SqlMapper.TypeHandler{T}"/> for mapping <see cref="DateOnly"/> values to and from database parameters.
 /// </summary>
 public sealed class DateOnlyTypeHandler : SqlMapper.TypeHandler<DateOnly>
 {
-    /// <inheritdoc/>
+    /// <summary>
+    /// Converts a database value into a <see cref="DateOnly"/> instance.
+    /// </summary>
+    /// <param name="value">The raw database value (<see cref="DateOnly"/>, <see cref="DateTime"/>, invariant string, or convertible value).</param>
+    /// <returns>The parsed <see cref="DateOnly"/> value.</returns>
+    /// <exception cref="DataException"><paramref name="value"/> is <see langword="null"/> or <see cref="DBNull"/>.</exception>
+    /// <exception cref="FormatException"><paramref name="value"/> cannot be parsed as a valid date.</exception>
+    /// <exception cref="InvalidCastException"><paramref name="value"/> cannot be converted to <see cref="DateTime"/>.</exception>
     public override DateOnly Parse(object value) =>
         value switch
         {
@@ -22,7 +29,12 @@ public sealed class DateOnlyTypeHandler : SqlMapper.TypeHandler<DateOnly>
             _ => DateOnly.FromDateTime(Convert.ToDateTime(value, CultureInfo.InvariantCulture))
         };
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Assigns a <see cref="DateOnly"/> value to a database parameter with <see cref="DbType.Date"/>.
+    /// </summary>
+    /// <param name="parameter">The database parameter to configure.</param>
+    /// <param name="value">The <see cref="DateOnly"/> value to assign.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="parameter"/> is <see langword="null"/>.</exception>
     public override void SetValue(IDbDataParameter parameter, DateOnly value)
     {
         ArgumentNullException.ThrowIfNull(parameter);

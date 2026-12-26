@@ -6,12 +6,10 @@
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <!--
-      IL2026/IL3050: Trim/AOT warnings in test harness EF Core in-memory provider.
-      CS8618: Uninitialized non-nullable properties in EF entity fakes.
       xUnit1051: Unused xUnit parameters.
       CA1034/CA1816/CA2012: Test helper conventions.
     -->
-    <NoWarn>$(NoWarn);IL2026;IL3050;CS8618;xUnit1051;CA1034;CA1816;CA2012</NoWarn>
+    <NoWarn>$(NoWarn);xUnit1051;CA1034;CA1816;CA2012</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -23,11 +21,17 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
-    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="AwesomeAssertions" />
     <PackageReference Include="NSubstitute" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
-    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="coverlet.collector">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="coverlet.msbuild">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>

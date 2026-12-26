@@ -11,11 +11,16 @@ namespace EricksonLopez.SharedKernel;
 /// Represents an abstract base class for aggregate roots that define transactional consistency boundaries in Domain-Driven Design.
 /// </summary>
 /// <remarks>
+/// <para>
 /// Aggregate roots encapsulate domain invariants and maintain an internal list of recorded domain events
 /// that are dispatched atomically via <see cref="DrainDomainEvents"/>.
+/// </para>
 /// <para>
-/// <b>Note on Thread-Safety:</b> This class is explicitly <b>not thread-safe</b>. Domain aggregates define a transactional consistency boundary
-/// and are designed to be mutated by a single logical request/thread at a time. Concurrent calls to <see cref="RaiseDomainEvent"/> will corrupt internal state.
+/// Concurrency and thread-safety: Aggregate roots represent a single-threaded transactional consistency boundary
+/// and are designed to be processed by a single logical thread at a time within a unit of work. Mutating operations
+/// (<see cref="RaiseDomainEvent"/>, <see cref="ClearDomainEvents"/>, <see cref="RequeueDomainEvents"/>) are explicitly
+/// not thread-safe. <see cref="DrainDomainEvents"/> provides atomic buffer detachment via <see cref="Interlocked.Exchange{T}(ref T, T)"/>
+/// solely to guarantee single-consumer detachment if downstream interceptors or dispatchers attempt concurrent draining.
 /// </para>
 /// </remarks>
 /// <typeparam name="TId">The strongly-typed identifier type of the aggregate root.</typeparam>
@@ -27,6 +32,13 @@ public abstract class AggregateRoot<TId> : Entity<TId>, IAggregateRoot
     private ReadOnlyDomainEventList? _cachedSnapshot;
 
     /// <summary>
+    /// Initializes a new instance of the <see cref="AggregateRoot{TId}"/> class for frameworks, ORMs, and object initializers.
+    /// </summary>
+    protected AggregateRoot()
+    {
+    }
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="AggregateRoot{TId}"/> class with the specified identifier.
     /// </summary>
     /// <param name="id">The unique identifier of the aggregate root.</param>
@@ -36,10 +48,14 @@ public abstract class AggregateRoot<TId> : Entity<TId>, IAggregateRoot
     }
 
     /// <summary>
-    /// Records a domain event raised by this aggregate root in a thread-safe manner.
+    /// Records a domain event raised by this aggregate root.
     /// </summary>
+    /// <remarks>
+    /// This method is not thread-safe. Aggregate roots represent single-threaded transactional consistency boundaries
+    /// and must not be mutated concurrently.
+    /// </remarks>
     /// <param name="domainEvent">The domain event to record.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="domainEvent"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="domainEvent"/> is <see langword="null"/>.</exception>
     protected void RaiseDomainEvent(IDomainEvent domainEvent)
     {
         ArgumentNullException.ThrowIfNull(domainEvent);
@@ -50,8 +66,10 @@ public abstract class AggregateRoot<TId> : Entity<TId>, IAggregateRoot
 
     /// <summary>
     /// Gets a read-only view of pending domain events recorded by this aggregate root without clearing them.
-    /// Returns an immutable snapshot list to prevent concurrent modification exceptions during enumeration.
     /// </summary>
+    /// <value>
+    /// An immutable snapshot list of pending domain events in emission order, preventing concurrent modification exceptions during enumeration.
+    /// </value>
     public IReadOnlyList<IDomainEvent> DomainEvents
     {
         get
@@ -110,9 +128,15 @@ public abstract class AggregateRoot<TId> : Entity<TId>, IAggregateRoot
     /// <summary>
     /// Re-queues previously drained domain events back into this aggregate root, typically used during transactional rollback.
     /// </summary>
+    /// <remarks>
+    /// Restored events are prepended ahead of any events raised after the prior drain to preserve overall emission order.
+    /// </remarks>
     /// <param name="events">The domain events to restore.</param>
     /// <exception cref="ArgumentNullException"><paramref name="events"/> is <see langword="null"/>.</exception>
-    /// <exception cref="ArgumentException"><paramref name="events"/> contains one or more <see langword="null"/> elements.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="events"/> contains a <see langword="null"/> element, duplicate event identifiers,
+    /// or an event identifier that already exists in the aggregate.
+    /// </exception>
     public void RequeueDomainEvents(IEnumerable<IDomainEvent> events)
     {
         ArgumentNullException.ThrowIfNull(events);
@@ -125,7 +149,7 @@ public abstract class AggregateRoot<TId> : Entity<TId>, IAggregateRoot
 
         var incomingSet = new HashSet<EricksonLopez.Events.Identifiers.EventId>();
 
-        // REM-001: Build existing event ID set ONCE (O(m)) before the incoming loop to avoid
+        // Build existing event ID set ONCE (O(m)) before the incoming loop to avoid
         // an O(n*m) inner scan. Total complexity is now O(n + m) instead of O(n*m).
         // Stryker disable once Equality: Allocation optimization avoiding empty hashset instantiation when domain events are empty
         var existingIds = _domainEvents is { Count: > 0 }
