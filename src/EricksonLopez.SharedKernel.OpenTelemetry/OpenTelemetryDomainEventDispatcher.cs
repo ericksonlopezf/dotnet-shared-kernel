@@ -29,7 +29,7 @@ public sealed class OpenTelemetryDomainEventDispatcher : IDomainEventDispatcher
     /// Initializes a new instance of the <see cref="OpenTelemetryDomainEventDispatcher"/> class wrapping the specified dispatcher.
     /// </summary>
     /// <param name="inner">The underlying domain event dispatcher to wrap.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     public OpenTelemetryDomainEventDispatcher(IDomainEventDispatcher inner)
         : this(inner, null, null)
     {
@@ -41,7 +41,7 @@ public sealed class OpenTelemetryDomainEventDispatcher : IDomainEventDispatcher
     /// <param name="inner">The underlying domain event dispatcher to wrap.</param>
     /// <param name="activitySource">Optional custom activity source; falls back to <see cref="SharedKernelInstrumentation.ActivitySource"/> if <see langword="null"/>.</param>
     /// <param name="meter">Optional custom meter; falls back to <see cref="SharedKernelInstrumentation.Meter"/> if <see langword="null"/>.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="inner"/> is <see langword="null"/>.</exception>
     public OpenTelemetryDomainEventDispatcher(
         IDomainEventDispatcher inner,
         ActivitySource? activitySource = null,
@@ -68,7 +68,18 @@ public sealed class OpenTelemetryDomainEventDispatcher : IDomainEventDispatcher
         }
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Asynchronously dispatches domain events through the inner dispatcher while recording OpenTelemetry spans and metrics.
+    /// </summary>
+    /// <remarks>
+    /// Empty event collections return immediately without starting activities or recording dispatch metrics.
+    /// Failures thrown by the inner dispatcher are recorded as error status and exception events on the batch and per-event activities before rethrowing.
+    /// </remarks>
+    /// <param name="domainEvents">The read-only collection of domain events to dispatch.</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests during the asynchronous dispatch operation.</param>
+    /// <returns>A <see cref="ValueTask"/> representing the asynchronous (or synchronously completed) instrumented dispatch operation.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="domainEvents"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="domainEvents"/> contains a <see langword="null"/> element.</exception>
     public async ValueTask DispatchAsync(IReadOnlyList<IDomainEvent> domainEvents, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(domainEvents);
@@ -84,6 +95,7 @@ public sealed class OpenTelemetryDomainEventDispatcher : IDomainEventDispatcher
         if (domainEvents.Count == 0)
             return;
 
+        var priorActivity = Activity.Current;
         using var batchActivity = _activitySource.StartActivity(
             "DomainEvents.DispatchBatch",
             ActivityKind.Internal);
@@ -96,7 +108,10 @@ public sealed class OpenTelemetryDomainEventDispatcher : IDomainEventDispatcher
             eventActivities = new List<Activity?>(domainEvents.Count);
             foreach (var domainEvent in domainEvents)
             {
-                Activity.Current = batchActivity;
+                if (batchActivity is not null)
+                {
+                    Activity.Current = batchActivity;
+                }
                 var eventType = GetEventTypeName(domainEvent);
                 // Stryker disable once NullCoalescing : Activity.Current is explicitly set to batchActivity above, making fallback to default context functionally equivalent in .NET BCL
                 var activity = _activitySource.StartActivity(
@@ -115,19 +130,23 @@ public sealed class OpenTelemetryDomainEventDispatcher : IDomainEventDispatcher
             }
         }
 
-        var stopwatch = Stopwatch.StartNew();
+        var recordDuration = _dispatchDurationHistogram.Enabled;
+        var startTimestamp = recordDuration ? Stopwatch.GetTimestamp() : 0;
         try
         {
-            Activity.Current = batchActivity;
+            Activity.Current = batchActivity ?? priorActivity;
             // Stryker disable once Boolean: ConfigureAwait(false) is standard library practice to avoid capturing synchronization context
             await _inner.DispatchAsync(domainEvents, cancellationToken).ConfigureAwait(false);
 
-            foreach (var domainEvent in domainEvents)
+            if (_dispatchedEventsCounter.Enabled)
             {
-                var eventType = GetEventTypeName(domainEvent);
-                _dispatchedEventsCounter.Add(
-                    1,
-                    new KeyValuePair<string, object?>("event_type", eventType));
+                foreach (var domainEvent in domainEvents)
+                {
+                    var eventType = GetEventTypeName(domainEvent);
+                    _dispatchedEventsCounter.Add(
+                        1,
+                        new KeyValuePair<string, object?>("event_type", eventType));
+                }
             }
 
             if (eventActivities is not null)
@@ -165,15 +184,28 @@ public sealed class OpenTelemetryDomainEventDispatcher : IDomainEventDispatcher
                 }
             }
 
-            // Stryker disable once Statement: stopwatch.Stop() freezes local timer before reading Elapsed; local stopwatch is not reused
-            stopwatch.Stop();
-            _dispatchDurationHistogram.Record(
-                stopwatch.Elapsed.TotalMilliseconds,
-                new KeyValuePair<string, object?>("batch_size", domainEvents.Count));
+            Activity.Current = priorActivity;
+
+            if (recordDuration)
+            {
+                var elapsedMs = Stopwatch.GetElapsedTime(startTimestamp).TotalMilliseconds;
+                _dispatchDurationHistogram.Record(
+                    elapsedMs,
+                    new KeyValuePair<string, object?>("batch_size", domainEvents.Count));
+            }
         }
     }
 
-    /// <inheritdoc/>
+    /// <summary>
+    /// Synchronously dispatches domain events through the inner dispatcher while recording OpenTelemetry spans and metrics.
+    /// </summary>
+    /// <remarks>
+    /// Empty event collections return immediately without starting activities or recording dispatch metrics.
+    /// Failures thrown by the inner dispatcher are recorded as error status and exception events on the batch and per-event activities before rethrowing.
+    /// </remarks>
+    /// <param name="domainEvents">The read-only collection of domain events to dispatch.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="domainEvents"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="domainEvents"/> contains a <see langword="null"/> element.</exception>
     public void Dispatch(IReadOnlyList<IDomainEvent> domainEvents)
     {
         ArgumentNullException.ThrowIfNull(domainEvents);
@@ -189,6 +221,7 @@ public sealed class OpenTelemetryDomainEventDispatcher : IDomainEventDispatcher
         if (domainEvents.Count == 0)
             return;
 
+        var priorActivity = Activity.Current;
         using var batchActivity = _activitySource.StartActivity(
             "DomainEvents.DispatchBatch",
             ActivityKind.Internal);
@@ -201,7 +234,10 @@ public sealed class OpenTelemetryDomainEventDispatcher : IDomainEventDispatcher
             eventActivities = new List<Activity?>(domainEvents.Count);
             foreach (var domainEvent in domainEvents)
             {
-                Activity.Current = batchActivity;
+                if (batchActivity is not null)
+                {
+                    Activity.Current = batchActivity;
+                }
                 var eventType = GetEventTypeName(domainEvent);
                 // Stryker disable once NullCoalescing : Activity.Current is explicitly set to batchActivity above, making fallback to default context functionally equivalent in .NET BCL
                 var activity = _activitySource.StartActivity(
@@ -220,18 +256,22 @@ public sealed class OpenTelemetryDomainEventDispatcher : IDomainEventDispatcher
             }
         }
 
-        var stopwatch = Stopwatch.StartNew();
+        var recordDuration = _dispatchDurationHistogram.Enabled;
+        var startTimestamp = recordDuration ? Stopwatch.GetTimestamp() : 0;
         try
         {
-            Activity.Current = batchActivity;
+            Activity.Current = batchActivity ?? priorActivity;
             _inner.Dispatch(domainEvents);
 
-            foreach (var domainEvent in domainEvents)
+            if (_dispatchedEventsCounter.Enabled)
             {
-                var eventType = GetEventTypeName(domainEvent);
-                _dispatchedEventsCounter.Add(
-                    1,
-                    new KeyValuePair<string, object?>("event_type", eventType));
+                foreach (var domainEvent in domainEvents)
+                {
+                    var eventType = GetEventTypeName(domainEvent);
+                    _dispatchedEventsCounter.Add(
+                        1,
+                        new KeyValuePair<string, object?>("event_type", eventType));
+                }
             }
 
             if (eventActivities is not null)
@@ -269,11 +309,15 @@ public sealed class OpenTelemetryDomainEventDispatcher : IDomainEventDispatcher
                 }
             }
 
-            // Stryker disable once Statement: stopwatch.Stop() freezes local timer before reading Elapsed; local stopwatch is not reused
-            stopwatch.Stop();
-            _dispatchDurationHistogram.Record(
-                stopwatch.Elapsed.TotalMilliseconds,
-                new KeyValuePair<string, object?>("batch_size", domainEvents.Count));
+            Activity.Current = priorActivity;
+
+            if (recordDuration)
+            {
+                var elapsedMs = Stopwatch.GetElapsedTime(startTimestamp).TotalMilliseconds;
+                _dispatchDurationHistogram.Record(
+                    elapsedMs,
+                    new KeyValuePair<string, object?>("batch_size", domainEvents.Count));
+            }
         }
     }
 }

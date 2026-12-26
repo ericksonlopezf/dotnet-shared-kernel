@@ -292,5 +292,29 @@ public class DomainEventsInterceptorCollectAndDrainTests
         subsequentDrain.Should().BeEmpty();
     }
 
+    [Fact]
+    public async Task CollectEventsAndCollectAndDrainEvents_WhenEventsExist_ReturnImmutableReadOnlyLists()
+    {
+        var options = CreateInMemoryOptions();
+        await using var context = new TestSharedKernelDbContext(options);
+
+        var emptyCustomer = new CustomerAggregate(CustomerId.New(), "Empty User");
+        emptyCustomer.ClearDomainEvents();
+        var activeCustomer = new CustomerAggregate(CustomerId.New(), "Active User");
+        context.Customers.AddRange(emptyCustomer, activeCustomer);
+
+        var collected = DomainEventsInterceptor.CollectEvents(context);
+        collected.Should().ContainSingle();
+        (collected as List<IDomainEvent>).Should().BeNull();
+        var actMutateCollected = () => ((IList<IDomainEvent>)collected).Add(new CustomerRegisteredEvent(CustomerId.New(), "Injected"));
+        actMutateCollected.Should().Throw<NotSupportedException>();
+
+        var drained = DomainEventsInterceptor.CollectAndDrainEvents(context);
+        drained.Should().ContainSingle();
+        (drained as List<IDomainEvent>).Should().BeNull();
+        var actMutateDrained = () => ((IList<IDomainEvent>)drained).Add(new CustomerRegisteredEvent(CustomerId.New(), "Injected"));
+        actMutateDrained.Should().Throw<NotSupportedException>();
+    }
+
     #endregion
 }

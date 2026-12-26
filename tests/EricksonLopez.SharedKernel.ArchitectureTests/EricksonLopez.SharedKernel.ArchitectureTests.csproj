@@ -9,17 +9,29 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="coverlet.collector">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
-    <PackageReference Include="xunit.runner.visualstudio" />
-    <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="AwesomeAssertions" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="EricksonLopez.DomainPrimitives.Abstractions" />
     <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel\EricksonLopez.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel.Persistence\EricksonLopez.SharedKernel.Persistence.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel.Dapper\EricksonLopez.SharedKernel.Dapper.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel.EntityFrameworkCore\EricksonLopez.SharedKernel.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel.Json\EricksonLopez.SharedKernel.Json.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel.OpenTelemetry\EricksonLopez.SharedKernel.OpenTelemetry.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel.Testing\EricksonLopez.SharedKernel.Testing.csproj" />
+    <ProjectReference Include="..\EricksonLopez.SharedKernel.ConsumerDomains\EricksonLopez.SharedKernel.ConsumerDomains.csproj" />
   </ItemGroup>
 
   

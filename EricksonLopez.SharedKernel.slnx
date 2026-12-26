@@ -11,7 +11,7 @@
     <Project Path="src/EricksonLopez.SharedKernel.Testing/EricksonLopez.SharedKernel.Testing.csproj" />
   </Folder>
   <Folder Name="/samples/">
-    <Project Path="samples/EricksonLopez.SharedKernel.Sample/EricksonLopez.SharedKernel.Sample.csproj" />
+    <Project Path="samples/EricksonLopez.SharedKernel.Showcase/EricksonLopez.SharedKernel.Showcase.csproj" />
   </Folder>
   <Folder Name="/benchmarks/">
     <Project Path="benchmarks/EricksonLopez.SharedKernel.Benchmarks/EricksonLopez.SharedKernel.Benchmarks.csproj" />
@@ -28,6 +28,7 @@
     <Project Path="tests/EricksonLopez.SharedKernel.AotSmokeTest/EricksonLopez.SharedKernel.AotSmokeTest.csproj" />
     <Project Path="tests/EricksonLopez.SharedKernel.SourceGenerators.Tests/EricksonLopez.SharedKernel.SourceGenerators.Tests.csproj" />
     <Project Path="tests/EricksonLopez.SharedKernel.OpenTelemetry.Tests/EricksonLopez.SharedKernel.OpenTelemetry.Tests.csproj" />
+    <Project Path="tests/EricksonLopez.SharedKernel.ConsumerDomains/EricksonLopez.SharedKernel.ConsumerDomains.csproj" />
   </Folder>
 </Solution>
 

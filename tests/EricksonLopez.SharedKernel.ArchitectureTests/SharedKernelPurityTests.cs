@@ -6,7 +6,6 @@ using System.Linq;
 using System.Reflection;
 using System.Xml.Linq;
 using AwesomeAssertions;
-using NetArchTest.Rules;
 using Xunit;
 
 namespace EricksonLopez.SharedKernel.ArchitectureTests;
@@ -21,7 +20,7 @@ public sealed class SharedKernelPurityTests
     private const string SharedKernelNamespace = "EricksonLopez.SharedKernel";
 
     [Fact]
-    public void SharedKernel_MustHaveZeroTransitiveThirdPartyDependencies()
+    public void SharedKernelAssembly_OnDependencyInspection_HasZeroThirdPartyDependencies()
     {
         // SharedKernel must only reference the .NET BCL (System.*, Microsoft.Extensions.Primitives, netstandard, mscorlib)
         var referencedAssemblies = KernelAssembly.GetReferencedAssemblies();
@@ -43,13 +42,12 @@ public sealed class SharedKernelPurityTests
     public void SharedKernel_MustContainOnlyAbstractTypesOrBuildingBlocks_NoConcreteEntities()
     {
         // A SharedKernel must never contain instantiable business domain entities
-        var result = Types.InAssembly(KernelAssembly)
-            .That().Inherit(typeof(Entity<>))
-            .Should().BeAbstract()
-            .GetResult();
+        var concreteEntityTypes = ArchitectureReflectionVerifier.FindNonAbstractSubclassesOfOpenGeneric(
+            KernelAssembly,
+            typeof(Entity<>));
 
-        result.IsSuccessful.Should().BeTrue(
-            because: $"the SharedKernel must contain only abstract building blocks and no concrete domain entities: {string.Join(", ", result.FailingTypeNames ?? Array.Empty<string>())}");
+        concreteEntityTypes.Should().BeEmpty(
+            because: $"the SharedKernel must contain only abstract building blocks and no concrete domain entities: {string.Join(", ", concreteEntityTypes)}");
     }
 
     [Fact]

@@ -8,27 +8,27 @@ namespace EricksonLopez.SharedKernel.Persistence;
 public enum AuditFieldType
 {
     /// <summary>
-    /// Timestamp when the record was created.
+    /// Specifies that the property stores the timestamp when the record was created.
     /// </summary>
     CreatedAt,
 
     /// <summary>
-    /// Identifier of the user or system that created the record.
+    /// Specifies that the property stores the identifier of the user or system that created the record.
     /// </summary>
     CreatedBy,
 
     /// <summary>
-    /// Timestamp when the record was last modified.
+    /// Specifies that the property stores the timestamp when the record was last modified.
     /// </summary>
     UpdatedAt,
 
     /// <summary>
-    /// Identifier of the user or system that last modified the record.
+    /// Specifies that the property stores the identifier of the user or system that last modified the record.
     /// </summary>
     UpdatedBy,
 
     /// <summary>
-    /// Concurrency row version or revision token.
+    /// Specifies that the property stores a concurrency row version or revision token.
     /// </summary>
     Version
 }

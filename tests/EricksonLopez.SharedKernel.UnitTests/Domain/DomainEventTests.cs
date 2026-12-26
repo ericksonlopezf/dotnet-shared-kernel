@@ -12,8 +12,6 @@ using FsCheck;
 using FsCheck.Xunit;
 using Xunit;
 
-#pragma warning disable CS0618 // Tested for backward compatibility
-
 namespace EricksonLopez.SharedKernel.UnitTests.Domain;
 
 public class DomainEventTests
@@ -54,7 +52,7 @@ public class DomainEventTests
     #region Default Constructor
 
     [Fact]
-    public void DefaultConstructor_GeneratesValidIdAndUtcTimestamp()
+    public void Constructor_WithNoArguments_GeneratesValidIdAndUtcTimestamp()
     {
         var before = DateTimeOffset.UtcNow;
         var @event = new UserCreatedEvent(TestValues.Strings.UserName);
@@ -70,9 +68,7 @@ public class DomainEventTests
 
         @event.OccurredOn.Should().Be(@event.OccurredAt);
 
-#if NET9_0_OR_GREATER
-        @event.EventId.Version.Should().Be(7, because: "DomainEvent EventId must be a sequential UUIDv7 identifier in .NET 9+.");
-#endif
+        @event.EventId.Version.Should().Be(7, because: "DomainEvent EventId must be a sequential UUIDv7 identifier in .NET 10.");
     }
 
     #endregion
@@ -138,7 +134,7 @@ public class DomainEventTests
     #region Guid Rehydration Constructor & Validations
 
     [Fact]
-    public void GuidConstructor_SetsExplicitEventIdAndOccurredOn()
+    public void Constructor_WithExplicitGuidAndTimestamp_SetsEventIdAndOccurredAt()
     {
         var customId = Guid.NewGuid();
         var customDate = new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
@@ -185,6 +181,19 @@ public class DomainEventTests
         @event.OccurredAt.Should().Be(boundaryTime);
     }
 
+    [Fact]
+    public void GuidConstructor_WithNonUtcTimestamp_ThrowsArgumentException()
+    {
+        var nonUtc = new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.FromHours(3));
+        var act = () => new RehydratedUserEvent(Guid.NewGuid(), nonUtc, TestValues.Strings.UserName);
+
+        var ex = act.Should().Throw<ArgumentException>()
+            .WithParameterName("occurredOn")
+            .Which;
+
+        ex.Message.Should().Contain("Domain event timestamp must be UTC (Offset must be zero).");
+        ex.Message.Should().Contain($"Received offset: {nonUtc.Offset}.");
+    }
 
     #endregion
 
@@ -232,7 +241,7 @@ public class DomainEventTests
     }
 
     [Fact]
-    public void ToString_IncludesRecordTypeNameAndProperties()
+    public void ToString_WhenCalled_IncludesRecordTypeNameAndProperties()
     {
         var @event = new UserCreatedEvent(TestValues.Strings.UserName);
         var stringRep = @event.ToString();
@@ -345,6 +354,31 @@ public class DomainEventTests
         var actNullDomain = () => comparer.GetHashCode((DomainEvent)null!);
         actNullDomain.Should().Throw<ArgumentNullException>().WithParameterName("obj");
 #pragma warning restore CS8600, CS8604, CS8625
+    }
+
+    [Fact]
+    public void WithExpression_WhenCloned_PreservesEventIdentityAndTimestamp()
+    {
+        var original = new UserCreatedEvent("Alice");
+        var cloned = original with { UserName = "Bob" };
+
+        cloned.Id.Should().Be(original.Id);
+        cloned.EventId.Should().Be(original.EventId);
+        cloned.OccurredAt.Should().Be(original.OccurredAt);
+        cloned.OccurredOn.Should().Be(original.OccurredOn);
+        cloned.UserName.Should().Be("Bob");
+        original.UserName.Should().Be("Alice");
+    }
+
+    [Fact]
+    public void DomainEvent_WithAdversarialUnicodePayload_PreservesExactData()
+    {
+        const string payload = "Üñîçødé-🚀-\u202Ertl\u202C-line1\nline2";
+        var evt = new UserCreatedEvent(payload);
+
+        evt.UserName.Should().Be(payload);
+        evt.Id.IsEmpty.Should().BeFalse();
+        evt.OccurredAt.Offset.Should().Be(TimeSpan.Zero);
     }
 
     #endregion

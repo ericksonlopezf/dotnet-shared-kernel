@@ -1,7 +1,7 @@
 # ADR-012: DomainError Omission
 
 ## Status
-Superseded by [ADR-028](ADR-028-result-first-architecture-over-domain-exceptions.md)
+Superseded by [ADR-028](adr-028-result-first-architecture-over-domain-exceptions.md)
 
 ## Date
 2026-09-04

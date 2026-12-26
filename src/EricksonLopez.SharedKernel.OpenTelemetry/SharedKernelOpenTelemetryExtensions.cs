@@ -16,7 +16,7 @@ public static class SharedKernelOpenTelemetryExtensions
     /// </summary>
     /// <param name="builder">The tracer provider builder to configure.</param>
     /// <returns>The configured tracer provider builder instance for method chaining.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="builder"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="builder"/> is <see langword="null"/>.</exception>
     public static TracerProviderBuilder AddSharedKernelInstrumentation(this TracerProviderBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
@@ -28,7 +28,7 @@ public static class SharedKernelOpenTelemetryExtensions
     /// </summary>
     /// <param name="builder">The meter provider builder to configure.</param>
     /// <returns>The configured meter provider builder instance for method chaining.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="builder"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="builder"/> is <see langword="null"/>.</exception>
     public static MeterProviderBuilder AddSharedKernelInstrumentation(this MeterProviderBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);

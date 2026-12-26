@@ -17,7 +17,10 @@ public static class DapperBclTypeHandlerRegistry
     /// Registers all standard BCL type handlers (<see cref="DateOnly"/>, <see cref="DateTimeOffset"/>, <see cref="TimeOnly"/>) with Dapper.
     /// </summary>
     /// <remarks>
-    /// This method is fully AOT-safe and uses zero runtime reflection or dynamic code generation.
+    /// The underlying BCL type handlers (<see cref="DateOnlyTypeHandler"/>, <see cref="DateTimeOffsetTypeHandler"/>,
+    /// and <see cref="TimeOnlyTypeHandler"/>) are zero-reflection and AOT-safe; however, <c>Dapper 2.1.86</c>'s
+    /// <c>SqlMapper.AddTypeHandler</c> instantiates <c>TypeHandlerCache&lt;&gt;</c> via <c>MakeGenericType</c> at runtime
+    /// unless paired with <c>Dapper.AOT</c> or guarded with <c>RuntimeFeature.IsDynamicCodeSupported</c>.
     /// </remarks>
     public static void RegisterAll()
     {

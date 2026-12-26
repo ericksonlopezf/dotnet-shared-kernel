@@ -77,7 +77,7 @@ public class SharedKernelModelConfigurationExtensionsTests
     }
 
     [Fact]
-    public void IgnoreDomainEvents_IgnoresDrainDomainEventsOnlyOnDomainEventEntities()
+    public void IgnoreDomainEvents_OnModelBuilder_IgnoresDomainEventsOnlyOnEventEntities()
     {
         var modelBuilder = new ModelBuilder();
         modelBuilder.Entity<CustomerAggregate>();
@@ -374,7 +374,7 @@ public class SharedKernelModelConfigurationExtensionsTests
     }
 
     [Fact]
-    public void ConfigureStrongIdsFromAssembly_DoesNotRegisterAbstractStrongIdTypes()
+    public void ConfigureStrongIdsFromAssembly_WithAbstractTypes_IgnoresAbstractStrongIds()
     {
         var options = new DbContextOptionsBuilder<TestAbstractIdDbContext>()
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
@@ -416,7 +416,7 @@ public class SharedKernelModelConfigurationExtensionsTests
     }
 
     [Fact]
-    public void ConfigureStrongIdsFromAssembly_DoesNotRegisterInterfaceStrongIdTypes()
+    public void ConfigureStrongIdsFromAssembly_WithInterfaceTypes_IgnoresInterfaceStrongIds()
     {
         var options = new DbContextOptionsBuilder<TestInterfaceIdDbContext>()
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())

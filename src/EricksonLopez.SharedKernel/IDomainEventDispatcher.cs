@@ -16,8 +16,11 @@ public interface IDomainEventDispatcher
     /// Dispatches a collection of domain events in emission order asynchronously.
     /// </summary>
     /// <param name="domainEvents">The read-only collection of domain events to dispatch.</param>
+    /// <exception cref="NotSupportedException">The implementing type does not support synchronous dispatch.</exception>
     /// <param name="cancellationToken">A token that can be used to cancel the asynchronous operation.</param>
-    /// <returns>A task representing the asynchronous operation.</returns>
+    /// <returns>
+    /// A <see cref="ValueTask"/> representing the asynchronous (or synchronously completed) dispatch operation.
+    /// </returns>
     ValueTask DispatchAsync(IReadOnlyList<IDomainEvent> domainEvents, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -27,6 +30,7 @@ public interface IDomainEventDispatcher
     /// Default implementation throws <see cref="NotSupportedException"/> to prevent sync-over-async threadpool starvation and deadlocks. Implementations requiring synchronous dispatch must provide a dedicated synchronous execution path.
     /// </remarks>
     /// <param name="domainEvents">The read-only collection of domain events to dispatch.</param>
+    /// <exception cref="NotSupportedException">The implementing type does not support synchronous dispatch.</exception>
     void Dispatch(IReadOnlyList<IDomainEvent> domainEvents)
     {
         throw new NotSupportedException(

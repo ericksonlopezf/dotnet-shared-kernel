@@ -10,7 +10,7 @@ using Dapper;
 namespace EricksonLopez.SharedKernel.Dapper;
 
 /// <summary>
-/// A Dapper type handler for strongly-typed identifier types discovered by reflection conventions.
+/// Provides a Dapper type handler for strongly-typed identifier types discovered by reflection conventions.
 /// </summary>
 /// <typeparam name="T">The strongly-typed identifier struct or class.</typeparam>
 internal sealed class ConventionStrongIdTypeHandler<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.PublicProperties)] T> : SqlMapper.TypeHandler<T>

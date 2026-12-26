@@ -26,9 +26,9 @@ A clear and concise description of what actually happened.
 
 ## Environment
 
-- **Package version**: [e.g. 1.1.0]
-- **Target Framework**: [e.g. net8.0, net9.0, net10.0]
-- **.NET SDK version**: [e.g. 10.0.302 — run `dotnet --version`]
+- **Package version**: [e.g. 4.0.0 or 5.0.0]
+- **Target Framework**: [e.g. net10.0 or netstandard2.0]
+- **.NET SDK version**: [e.g. 10.0.100 — run `dotnet --version`]
 - **OS**: [e.g. Windows 11, macOS 15, Ubuntu 24.04]
 - **NativeAOT / Trimming enabled**: [Yes / No]
 - **IDE**: [e.g. Visual Studio 2022, Rider 2025.x, VS Code]

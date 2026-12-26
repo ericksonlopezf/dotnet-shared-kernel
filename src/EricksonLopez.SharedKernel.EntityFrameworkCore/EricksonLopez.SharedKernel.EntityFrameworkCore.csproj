@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>EricksonLopez.SharedKernel.EntityFrameworkCore</AssemblyName>
     <RootNamespace>EricksonLopez.SharedKernel.EntityFrameworkCore</RootNamespace>
     <ImplicitUsings>disable</ImplicitUsings>
@@ -15,7 +15,7 @@
     <PackageId>EricksonLopez.SharedKernel.EntityFrameworkCore</PackageId>
     <Description>Entity Framework Core integration for EricksonLopez.SharedKernel. Provides NativeAOT-ready StrongId value converters, DomainEventsInterceptor for automatic event draining on SaveChanges, and ModelBuilder conventions.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageTags>$(CommonPackageTags);efcore;entity-framework-core;domain-events;interceptor;value-converter;strongly-typed-id;native-aot</PackageTags>
+    <PackageTags>$(CommonPackageTags);shared-kernel;efcore;domain-events;interceptor;value-converter;strongly-typed-id</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

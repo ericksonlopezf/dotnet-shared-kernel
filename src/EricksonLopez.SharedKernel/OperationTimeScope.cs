@@ -13,8 +13,15 @@ internal sealed class OperationTimeScope(
     AsyncLocal<ImmutableStack<OperationTimeContext.ScopeToken>?> stack,
     Guid scopeId) : IDisposable
 {
+    private int _disposed;
+
     public void Dispose()
     {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+        {
+            return;
+        }
+
         if (stack.Value is { IsEmpty: false } current)
         {
             if (current.Peek().Id == scopeId)

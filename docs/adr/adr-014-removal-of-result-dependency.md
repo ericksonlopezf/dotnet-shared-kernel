@@ -43,7 +43,7 @@ Reasons:
 
 Consumers who used `EricksonLopez.Result` via SharedKernel should add:
 ```xml
-<PackageReference Include="EricksonLopez.Result" Version="x.y.z" />
+<PackageReference Include="EricksonLopez.Result" />
 ```
 
 ---

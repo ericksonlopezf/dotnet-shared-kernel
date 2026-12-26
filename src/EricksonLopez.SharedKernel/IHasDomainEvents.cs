@@ -8,6 +8,10 @@ namespace EricksonLopez.SharedKernel;
 /// <summary>
 /// Defines the contract for domain objects capable of recording and releasing domain events.
 /// </summary>
+/// <remarks>
+/// Implementations represent single-threaded transactional unit-of-work boundaries. Event recording and clearing
+/// are not required to be thread-safe; <see cref="DrainDomainEvents"/> detaches buffered events for single-consumer dispatch.
+/// </remarks>
 public interface IHasDomainEvents
 {
     /// <summary>
@@ -33,16 +37,15 @@ public interface IHasDomainEvents
     /// </summary>
     /// <remarks>
     /// <para>
-    /// Default implementation is a no-op for backward compatibility. Concrete aggregates should restore the events.
-    /// </para>
-    /// <para>
-    /// <strong>⚠️ WARNING: The default implementation is a no-op.</strong>
-    /// Types that implement <see cref="IHasDomainEvents"/> directly without extending
-    /// <see cref="AggregateRoot{TId}"/> MUST override this method. Failing to do so will cause
-    /// domain events to be silently discarded during transactional rollback, leading to data loss.
+    /// Implementing types must explicitly handle restoring drained events. The default interface method throws
+    /// <see cref="NotSupportedException"/> to prevent silent event loss during transactional rollback.
     /// </para>
     /// </remarks>
     /// <param name="events">The domain events to restore.</param>
-    void RequeueDomainEvents(IEnumerable<IDomainEvent> events) { }
+    /// <exception cref="NotSupportedException">The implementing type does not implement event restoration.</exception>
+    void RequeueDomainEvents(IEnumerable<IDomainEvent> events) =>
+        throw new NotSupportedException(
+            $"RequeueDomainEvents is not supported by {GetType().FullName}. " +
+            "Implementing types must explicitly implement event restoration to prevent silent event loss on rollback.");
 }
 

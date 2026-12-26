@@ -3,17 +3,18 @@
 namespace EricksonLopez.SharedKernel.UnitTests.Domain;
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using AwesomeAssertions;
 using EricksonLopez.SharedKernel.Persistence;
 using Xunit;
 
-#pragma warning disable CS0618 // Tested for backward compatibility
-
 public sealed class PersistenceMetadataTests
 {
     [Fact]
-    public void TableAttribute_ShouldStoreNameAndSchema()
+    public void TableAttribute_WhenConstructed_StoresNameAndSchema()
     {
         // Act
         var attr = new TableAttribute("orders")
@@ -27,7 +28,7 @@ public sealed class PersistenceMetadataTests
     }
 
     [Fact]
-    public void ColumnAttribute_ShouldStoreProperties()
+    public void ColumnAttribute_WhenConstructed_StoresColumnProperties()
     {
         // Act
         var attr = new ColumnAttribute("order_id")
@@ -47,7 +48,7 @@ public sealed class PersistenceMetadataTests
     [InlineData(AuditFieldType.CreatedBy)]
     [InlineData(AuditFieldType.UpdatedAt)]
     [InlineData(AuditFieldType.UpdatedBy)]
-    public void AuditAttribute_ShouldStoreFieldType(AuditFieldType fieldType)
+    public void AuditAttribute_WhenConstructed_StoresFieldType(AuditFieldType fieldType)
     {
         // Act
         var attr = new AuditAttribute(fieldType);
@@ -57,7 +58,7 @@ public sealed class PersistenceMetadataTests
     }
 
     [Fact]
-    public void TenantScopedAttribute_ShouldInstantiate()
+    public void TenantScopedAttribute_WhenConstructed_Succeeds()
     {
         // Act
         var attr = new TenantScopedAttribute();
@@ -67,7 +68,7 @@ public sealed class PersistenceMetadataTests
     }
 
     [Fact]
-    public void PropertyMetadata_ShouldCorrectlyDelegateAccessors()
+    public void PropertyMetadata_WhenInvoked_DelegatesAccessors()
     {
         // Arrange
         var testObj = new TestEntity { Total = 100m };
@@ -94,7 +95,7 @@ public sealed class PersistenceMetadataTests
     }
 
     [Fact]
-    public void PropertyMetadata_ShouldProvideZeroBoxingAccessorsWhenConfigured()
+    public void PropertyMetadata_WithTypedAccessors_AvoidsBoxing()
     {
         // Arrange
         var testObj = new TestEntity { Id = Guid.NewGuid(), Total = 500m };
@@ -127,7 +128,7 @@ public sealed class PersistenceMetadataTests
     }
 
     [Fact]
-    public void EntityMetadata_ShouldIndexColumnsAndProvideFastLookup()
+    public void EntityMetadata_WithColumns_IndexesAndLooksUpColumns()
     {
         // Arrange
         var idProp = new PropertyMetadata(
@@ -160,7 +161,7 @@ public sealed class PersistenceMetadataTests
     }
 
     [Fact]
-    public void EntityMetadata_ShouldStoreSpecializedColumns()
+    public void EntityMetadata_WithSpecializedColumns_StoresAllMetadata()
     {
         var tenantProp = new PropertyMetadata(
             "TenantId", typeof(Guid), "tenant_id", "uuid", false, false, false, false, true, false,
@@ -281,6 +282,180 @@ public sealed class PersistenceMetadataTests
         var act = () => meta.GetColumn("MissingProp");
         act.Should().Throw<KeyNotFoundException>()
             .WithMessage("Column 'MissingProp' not found on entity 'TestEntity'.");
+    }
+
+    [Fact]
+    public void PropertyMetadata_AllPropertiesAndWithMutation_ExposeExactValues()
+    {
+        Func<object, object?> getter = o => ((TestEntity)o).Total;
+        Action<object, object?> setter = (o, v) => ((TestEntity)o).Total = (decimal)v!;
+        Func<TestEntity, decimal> typedGetter = e => e.Total;
+        Action<TestEntity, decimal> typedSetter = (e, v) => e.Total = v;
+
+        var prop = new PropertyMetadata(
+            ClrName: nameof(TestEntity.Total),
+            ClrType: typeof(decimal),
+            ColumnName: "total_amount",
+            DatabaseType: "numeric(18,2)",
+            IsKey: true,
+            IsNullable: true,
+            IsAuditColumn: true,
+            IsSoftDeleteColumn: true,
+            IsTenantColumn: true,
+            IsConcurrencyToken: true,
+            Getter: getter,
+            Setter: setter)
+        {
+            StronglyTypedGetter = typedGetter,
+            StronglyTypedSetter = typedSetter
+        };
+
+        prop.ClrName.Should().Be(nameof(TestEntity.Total));
+        prop.ClrType.Should().Be<decimal>();
+        prop.ColumnName.Should().Be("total_amount");
+        prop.DatabaseType.Should().Be("numeric(18,2)");
+        prop.IsKey.Should().BeTrue();
+        prop.IsNullable.Should().BeTrue();
+        prop.IsAuditColumn.Should().BeTrue();
+        prop.IsSoftDeleteColumn.Should().BeTrue();
+        prop.IsTenantColumn.Should().BeTrue();
+        prop.IsConcurrencyToken.Should().BeTrue();
+        prop.Getter.Should().BeSameAs(getter);
+        prop.Setter.Should().BeSameAs(setter);
+        prop.StronglyTypedGetter.Should().BeSameAs(typedGetter);
+        prop.StronglyTypedSetter.Should().BeSameAs(typedSetter);
+
+        var cloned = prop with { ColumnName = "total_v2", IsKey = false };
+        cloned.ColumnName.Should().Be("total_v2");
+        cloned.IsKey.Should().BeFalse();
+        cloned.DatabaseType.Should().Be("numeric(18,2)");
+        prop.IsKey.Should().BeTrue();
+    }
+
+    [Fact]
+    public void EntityMetadata_MutatingCallerListsAfterConstruction_DoesNotMutateColumnsOrDesyncIndex()
+    {
+        var idProp = new PropertyMetadata(
+            "Id", typeof(Guid), "id", "uuid", true, false, false, false, false, false,
+            o => ((TestEntity)o).Id, (o, v) => ((TestEntity)o).Id = (Guid)v!);
+
+        var totalProp = new PropertyMetadata(
+            "Total", typeof(decimal), "total", "numeric", false, false, false, false, false, false,
+            o => ((TestEntity)o).Total, (o, v) => ((TestEntity)o).Total = (decimal)v!);
+
+        var extraProp = new PropertyMetadata(
+            "Extra", typeof(string), "extra", "text", false, true, false, false, false, false,
+            _ => null, null);
+
+        var callerColumns = new List<PropertyMetadata> { idProp, totalProp };
+        var callerPks = new List<PropertyMetadata> { idProp };
+
+        var metadata = new EntityMetadata
+        {
+            ClrType = typeof(TestEntity),
+            TableName = "orders",
+            Columns = callerColumns,
+            PrimaryKeys = callerPks
+        };
+
+        // Mutate caller lists aggressively after EntityMetadata creation
+        callerColumns.Add(extraProp);
+        callerColumns[0] = extraProp;
+        callerPks.Clear();
+
+        metadata.Columns.Should().HaveCount(2);
+        metadata.Columns[0].Should().BeSameAs(idProp);
+        metadata.Columns[1].Should().BeSameAs(totalProp);
+        metadata.PrimaryKeys.Should().ContainSingle().Which.Should().BeSameAs(idProp);
+
+        metadata.TryGetColumn("Extra", out var missing).Should().BeFalse();
+        missing.Should().BeNull();
+        metadata.GetColumn("Id").Should().BeSameAs(idProp);
+        metadata.GetColumn("Total").Should().BeSameAs(totalProp);
+
+        // Exercise non-generic IEnumerable and with-clone SnapshotReadOnlyList fast-path
+        IEnumerable nonGeneric = metadata.Columns;
+        var enumerator = nonGeneric.GetEnumerator();
+        enumerator.MoveNext().Should().BeTrue();
+        enumerator.Current.Should().BeSameAs(idProp);
+
+        var cloned = metadata with { TableName = "orders_v2" };
+        cloned.Columns.Should().BeSameAs(metadata.Columns);
+        cloned.GetColumn("Total").Should().BeSameAs(totalProp);
+
+        // Passing an existing SnapshotReadOnlyList into init property reuses the immutable snapshot instance
+        var rebuiltFromSnapshot = new EntityMetadata
+        {
+            ClrType = typeof(TestEntity),
+            TableName = "orders_v3",
+            Columns = metadata.Columns,
+            PrimaryKeys = metadata.PrimaryKeys
+        };
+        rebuiltFromSnapshot.Columns.Should().BeSameAs(metadata.Columns);
+        rebuiltFromSnapshot.PrimaryKeys.Should().BeSameAs(metadata.PrimaryKeys);
+
+        // Null / empty source snapshots
+        var emptyMeta = new EntityMetadata { ClrType = typeof(TestEntity), Columns = null!, PrimaryKeys = Array.Empty<PropertyMetadata>() };
+        emptyMeta.Columns.Should().BeEmpty();
+        emptyMeta.PrimaryKeys.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task EntityMetadata_WithConcurrentBarrierInitialization_InitializesIndexThreadSafely()
+    {
+        var idProp = new PropertyMetadata(
+            "Id", typeof(Guid), "id", "uuid", true, false, false, false, false, false,
+            o => ((TestEntity)o).Id, (o, v) => ((TestEntity)o).Id = (Guid)v!);
+        var totalProp = new PropertyMetadata(
+            "Total", typeof(decimal), "total", "numeric", false, false, false, false, false, false,
+            o => ((TestEntity)o).Total, (o, v) => ((TestEntity)o).Total = (decimal)v!);
+
+        var metadata = new EntityMetadata
+        {
+            ClrType = typeof(TestEntity),
+            Columns = [idProp, totalProp],
+            PrimaryKeys = [idProp]
+        };
+
+        const int workerCount = 16;
+        using var ready = new CountdownEvent(workerCount);
+        using var go = new ManualResetEventSlim(false);
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        var tasks = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(System.Linq.Enumerable.Range(0, workerCount), _ => Task.Factory.StartNew(async () =>
+        {
+            ready.Signal();
+            go.Wait(cts.Token);
+            await Task.Yield();
+            metadata.GetColumn("Id").Should().BeSameAs(idProp);
+            metadata.TryGetColumn("Total", out var col).Should().BeTrue();
+            col.Should().BeSameAs(totalProp);
+            metadata.TryGetColumn("Unknown", out var none).Should().BeFalse();
+            none.Should().BeNull();
+        }, cts.Token, TaskCreationOptions.LongRunning, TaskScheduler.Default).Unwrap()));
+
+        ready.Wait(cts.Token);
+        go.Set();
+        await Task.WhenAll(tasks);
+    }
+
+    [Fact]
+    public void GetColumn_WhenClrNameIsNull_ThrowsArgumentNullException()
+    {
+        var metadata = new EntityMetadata { ClrType = typeof(TestEntity) };
+
+        Action act = () => metadata.GetColumn(null!);
+
+        act.Should().Throw<ArgumentNullException>().WithParameterName("clrName");
+    }
+
+    [Fact]
+    public void TryGetColumn_WhenClrNameIsNull_ThrowsArgumentNullException()
+    {
+        var metadata = new EntityMetadata { ClrType = typeof(TestEntity) };
+
+        Action act = () => metadata.TryGetColumn(null!, out _);
+
+        act.Should().Throw<ArgumentNullException>().WithParameterName("clrName");
     }
 
     private sealed class TestEntity

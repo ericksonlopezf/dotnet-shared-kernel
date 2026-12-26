@@ -5,7 +5,6 @@ using System.Reflection;
 using AwesomeAssertions;
 using EricksonLopez.DomainPrimitives;
 using EricksonLopez.SharedKernel;
-using NetArchTest.Rules;
 using Xunit;
 
 namespace EricksonLopez.SharedKernel.ArchitectureTests;
@@ -17,25 +16,20 @@ public class ArchitectureTests
     [Fact]
     public void SharedKernel_ShouldNot_HaveUnwantedDependencies()
     {
-        // NOTE: Use ShouldNot().HaveDependencyOnAny() — NOT individual .And().NotHaveDependencyOn()
-        // chains, which produce a double-negation that can evaluate incorrectly.
-        var result = Types.InAssembly(typeof(Entity<>).Assembly)
-            .ShouldNot()
-            .HaveDependencyOnAny(
-                "MediatR",
-                "Microsoft.EntityFrameworkCore",
-                "Dapper",
-                "EricksonLopez.Pagination",
-                "Microsoft.Extensions",
-                "Microsoft.AspNetCore",
-                "System.Reflection.Emit",
-                "Newtonsoft.Json",
-                "System.Text.Json",
-                "System.Collections.Concurrent"
-            )
-            .GetResult();
+        var violations = ArchitectureReflectionVerifier.FindForbiddenDependencies(
+            typeof(Entity<>).Assembly,
+            "MediatR",
+            "Microsoft.EntityFrameworkCore",
+            "Dapper",
+            "EricksonLopez.Pagination",
+            "Microsoft.Extensions",
+            "Microsoft.AspNetCore",
+            "System.Reflection.Emit",
+            "Newtonsoft.Json",
+            "System.Text.Json",
+            "System.Collections.Concurrent");
 
-        result.IsSuccessful.Should().BeTrue(
+        violations.Should().BeEmpty(
             because: "The SharedKernel must have zero dependencies on infrastructure, " +
                      "serialization, DI, ORMs, or concurrent collections.");
     }
@@ -45,12 +39,11 @@ public class ArchitectureTests
     {
         // Verifies that GetUnproxiedType() (removed in FINDING-002) has not been re-introduced.
         // Castle.Proxies is an ORM infrastructure concern that must not leak into the domain layer.
-        var result = Types.InAssembly(typeof(Entity<>).Assembly)
-            .ShouldNot()
-            .HaveDependencyOn("Castle")
-            .GetResult();
+        var violations = ArchitectureReflectionVerifier.FindForbiddenDependencies(
+            typeof(Entity<>).Assembly,
+            "Castle");
 
-        result.IsSuccessful.Should().BeTrue(
+        violations.Should().BeEmpty(
             because: "Castle DynamicProxy awareness is an infrastructure concern — " +
                      "it must never appear in the SharedKernel domain layer.");
     }
@@ -58,20 +51,17 @@ public class ArchitectureTests
     [Fact]
     public void SharedKernel_ShouldNot_DependOn_UnwantedEricksonLopezSiblingPackages()
     {
-        var result = Types.InAssembly(typeof(Entity<>).Assembly)
-            .ShouldNot()
-            .HaveDependencyOnAny(
-                "EricksonLopez.Result",
-                "EricksonLopez.DomainPrimitives",
-                "EricksonLopez.Specification",
-                "EricksonLopez.Outbox",
-                "EricksonLopez.Mediator",
-                "EricksonLopez.Mapper",
-                "EricksonLopez.SqlBuilder"
-            )
-            .GetResult();
+        var violations = ArchitectureReflectionVerifier.FindForbiddenDependencies(
+            typeof(Entity<>).Assembly,
+            "EricksonLopez.Result",
+            "EricksonLopez.DomainPrimitives",
+            "EricksonLopez.Specification",
+            "EricksonLopez.Outbox",
+            "EricksonLopez.Mediator",
+            "EricksonLopez.Mapper",
+            "EricksonLopez.SqlBuilder");
 
-        result.IsSuccessful.Should().BeTrue(
+        violations.Should().BeEmpty(
             because: "SharedKernel must not depend on application, mapping, outbox, or computation sibling packages.");
     }
 
@@ -146,9 +136,16 @@ public class ArchitectureTests
         var idProp = typeof(Entity<>).GetProperty("Id");
         idProp.Should().NotBeNull();
 
-        // Ensure no setter exists (it is pure getter-only: get;)
+        // Ensure no public/mutable setter exists (only init-only IsExternalInit or pure getter is allowed)
         var setMethod = idProp!.GetSetMethod(nonPublic: true);
-        setMethod.Should().BeNull(because: "Entity.Id must be pure getter-only and strictly immutable.");
+        if (setMethod is not null)
+        {
+            setMethod.IsPublic.Should().BeFalse(because: "Entity.Id init accessor must not be public.");
+            var isInitOnly = System.Linq.Enumerable.Contains(
+                setMethod.ReturnParameter.GetRequiredCustomModifiers(),
+                typeof(System.Runtime.CompilerServices.IsExternalInit));
+            isInitOnly.Should().BeTrue(because: "Entity.Id must be init-only and strictly immutable after construction.");
+        }
     }
 
     [Fact]

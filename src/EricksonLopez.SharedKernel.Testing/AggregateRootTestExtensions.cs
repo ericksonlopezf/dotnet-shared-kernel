@@ -17,7 +17,7 @@ public static class AggregateRootTestExtensions
     /// <typeparam name="TId">The aggregate identifier type.</typeparam>
     /// <param name="aggregate">The aggregate root instance from which to collect events.</param>
     /// <returns>A new <see cref="DomainEventCollector"/> populated with the drained events.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="aggregate"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="aggregate"/> is <see langword="null"/>.</exception>
     public static DomainEventCollector CollectEvents<TId>(this AggregateRoot<TId> aggregate)
         where TId : notnull, IEquatable<TId>
     {
@@ -34,7 +34,7 @@ public static class AggregateRootTestExtensions
     /// </summary>
     /// <param name="entityWithEvents">The entity or aggregate instance from which to collect events.</param>
     /// <returns>A new <see cref="DomainEventCollector"/> populated with the drained events.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="entityWithEvents"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="entityWithEvents"/> is <see langword="null"/>.</exception>
     public static DomainEventCollector CollectEvents(this IHasDomainEvents entityWithEvents)
     {
         // Stryker disable once Statement: collector.CollectFrom also validates and throws ArgumentNullException for null entity

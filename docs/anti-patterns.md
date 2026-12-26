@@ -18,7 +18,7 @@ public class User : Entity<Guid>
 ### ❌ Anti-Pattern 2: Heavy Inheritance Hierarchies
 ```csharp
 // BAD: Deep polymorphic hierarchy for entities
-public class AuditedSoftDeletableTenantEntity<TId> : Entity<TId> { ... }
+public class AuditedSoftDeletableTenantEntity<TId> : Entity<TId> { /* ... */ }
 
 // GOOD: Composition over inheritance with explicit value objects and interceptors
 ```

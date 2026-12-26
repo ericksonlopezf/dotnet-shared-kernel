@@ -13,6 +13,7 @@ public sealed class TestSharedKernelDbContext : DbContext
 
     public DbSet<CustomerAggregate> Customers => Set<CustomerAggregate>();
     public DbSet<PlainEntity> PlainEntities => Set<PlainEntity>();
+    public DbSet<ThrowingRequeueEntity> ThrowingEntities => Set<ThrowingRequeueEntity>();
 
     public TestSharedKernelDbContext(DbContextOptions<TestSharedKernelDbContext> options, DomainEventsInterceptor? interceptor = null)
         : base(options)
@@ -38,6 +39,7 @@ public sealed class TestSharedKernelDbContext : DbContext
         modelBuilder.IgnoreDomainEvents();
         modelBuilder.Entity<CustomerAggregate>().HasKey(c => c.Id);
         modelBuilder.Entity<PlainEntity>().HasKey(p => p.Id);
+        modelBuilder.Entity<ThrowingRequeueEntity>().HasKey(t => t.Id);
     }
 }
 

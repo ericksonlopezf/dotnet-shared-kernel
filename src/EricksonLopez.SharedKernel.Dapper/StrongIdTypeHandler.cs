@@ -13,7 +13,7 @@ namespace EricksonLopez.SharedKernel.Dapper;
 /// <typeparam name="TValue">The underlying database primitive value type.</typeparam>
 public sealed class StrongIdTypeHandler<TSelf, TValue>
     : SqlMapper.TypeHandler<TSelf>
-    where TSelf : notnull, IStrongId<TSelf, TValue>
+    where TSelf : struct, IStrongId<TSelf, TValue>
     where TValue : notnull, IEquatable<TValue>
 {
     private static readonly DbType? _inferredDbType = InferDbType();
@@ -44,13 +44,12 @@ public sealed class StrongIdTypeHandler<TSelf, TValue>
     /// <param name="parameter">The database parameter to configure.</param>
     /// <param name="value">
     /// The strongly-typed identifier whose underlying value is applied to the parameter.
-    /// When <see langword="null"/> or when the underlying value is <see langword="null"/>,
-    /// sets the parameter value to <see cref="DBNull.Value"/>.
+    /// When the underlying value is <see langword="null"/>, sets the parameter value to <see cref="DBNull.Value"/>.
     /// </param>
     /// <exception cref="ArgumentNullException"><paramref name="parameter"/> is <see langword="null"/>.</exception>
     public override void SetValue(
         IDbDataParameter parameter,
-        TSelf? value)
+        TSelf value)
     {
         ArgumentNullException.ThrowIfNull(parameter);
 
@@ -59,19 +58,16 @@ public sealed class StrongIdTypeHandler<TSelf, TValue>
             parameter.DbType = _inferredDbType.Value;
         }
 
-        if (!typeof(TSelf).IsValueType && value is null)
-        {
-            parameter.Value = DBNull.Value;
-            return;
-        }
-
-        var primitive = value!.Value;
+        var primitive = value.Value;
         parameter.Value = primitive is null ? DBNull.Value : primitive;
     }
 
     /// <summary>
     /// Converts a raw database value to a <typeparamref name="TSelf"/> strongly-typed identifier.
     /// </summary>
+    /// <remarks>
+    /// When <typeparamref name="TValue"/> is <see cref="Guid"/>, valid GUID strings and 16-byte arrays are also accepted and converted.
+    /// </remarks>
     /// <param name="value">The raw database value to convert.</param>
     /// <returns>A <typeparamref name="TSelf"/> instance constructed from the database value.</returns>
     /// <exception cref="System.Data.DataException">

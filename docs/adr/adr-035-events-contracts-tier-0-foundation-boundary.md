@@ -30,6 +30,6 @@ Formalize `EricksonLopez.Events.Contracts` as an immutable **Tier-0 Foundation C
    - No breaking changes are permitted without formal ecosystem-wide deprecation cycles.
 
 ## Consequences
-- **Positive**: Complete polymorphism across the ecosystem. Domain events created in the domain layer can seamlessly flow into `EricksonLopez.Events` (in-process), `EricksonLopez.Events.Outbox` (transactional persistence), or `EricksonLopez.Messaging.Events` (distributed brokers) without mapping or reflection.
+- **Positive**: Complete polymorphism across the ecosystem. Domain events created in the domain layer flow directly into `EricksonLopez.Events` (in-process), `EricksonLopez.Events.Outbox` (transactional persistence), or `EricksonLopez.Messaging.Events` (distributed brokers) without mapping or reflection.
 - **Positive**: Consumers can choose to reference only `SharedKernel` + `Events.Contracts` and write their own custom dispatching pipeline without installing any additional infrastructure NuGet packages.
 - **Maintenance**: `Events.Contracts` must remain strictly dependency-free to preserve its Tier-0 Foundation classification.

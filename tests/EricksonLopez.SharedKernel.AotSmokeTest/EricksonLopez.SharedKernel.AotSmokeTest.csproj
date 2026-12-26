@@ -1,8 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="Dapper" />
     <PackageReference Include="EricksonLopez.DomainPrimitives.Abstractions" />
     <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel\EricksonLopez.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel.Persistence\EricksonLopez.SharedKernel.Persistence.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel.Dapper\EricksonLopez.SharedKernel.Dapper.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel.Json\EricksonLopez.SharedKernel.Json.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel.OpenTelemetry\EricksonLopez.SharedKernel.OpenTelemetry.csproj" />
+    <ProjectReference Include="..\..\src\EricksonLopez.SharedKernel.Testing\EricksonLopez.SharedKernel.Testing.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -24,8 +30,10 @@
       Standalone Native AOT binary assertion harness.
       Directly compiled via ILC (Intermediate Language Compiler) to validate that all SharedKernel
       primitives execute in a native, zero-reflection, zero-JIT trimmed environment.
+      IL2104 and IL3053 are suppressed solely because the third-party Dapper 2.1.86 dependency is not marked
+      IsTrimmable / IsAotCompatible; all IL2026 and IL3050 warnings in SharedKernel assemblies remain enforced as errors.
     -->
-    <NoWarn>$(NoWarn);CS8602;CA1510</NoWarn>
+    <NoWarn>$(NoWarn);CA1510</NoWarn>
   </PropertyGroup>
 
 </Project>

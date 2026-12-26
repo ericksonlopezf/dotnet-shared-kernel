@@ -43,7 +43,8 @@ public sealed class StrongIdJsonConverterFactory
     /// Creates a <see cref="StrongIdJsonConverter{TSelf, TValue}"/> for the specified strongly-typed identifier type.
     /// </summary>
     /// <remarks>
-    /// Converter instances are cached per type; repeated calls for the same <paramref name="typeToConvert"/> return the same converter.
+    /// Converter instances are cached per type up to an internal bound of <c>1024</c> entries; once that limit
+    /// is reached, uncached types create a new converter instance per call.
     /// </remarks>
     /// <param name="typeToConvert">The strongly-typed identifier type for which to create a converter.</param>
     /// <param name="options">The serializer options passed to the created converter.</param>

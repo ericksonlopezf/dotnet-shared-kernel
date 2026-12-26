@@ -1,6 +1,6 @@
 # EricksonLopez.SharedKernel
 
-High-performance, zero-allocation, enterprise-grade Domain-Driven Design (DDD) and Clean Architecture foundational substrate for modern .NET.
+Zero-allocation Domain-Driven Design (DDD) and Clean Architecture foundational abstractions for .NET 10.
 
 [![CI](https://img.shields.io/github/actions/workflow/status/ericksonlopezf/dotnet-shared-kernel/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/ericksonlopezf/dotnet-shared-kernel/actions)
 [![Coverage](https://img.shields.io/codecov/c/github/ericksonlopezf/dotnet-shared-kernel?style=for-the-badge&logo=codecov&logoColor=white)](https://codecov.io/gh/ericksonlopezf/dotnet-shared-kernel)
@@ -9,12 +9,12 @@ High-performance, zero-allocation, enterprise-grade Domain-Driven Design (DDD) a
 [![NuGet](https://img.shields.io/nuget/v/EricksonLopez.SharedKernel?style=for-the-badge&logo=nuget&logoColor=white&color=512BD4)](https://www.nuget.org/packages/EricksonLopez.SharedKernel)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/EricksonLopez.SharedKernel?style=for-the-badge&logo=nuget&logoColor=white&color=004880)](https://www.nuget.org/packages/EricksonLopez.SharedKernel)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/LICENSE)
-[![.NET](https://img.shields.io/badge/.NET_8_%7C_9_%7C_10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com)
-[![NativeAOT](https://img.shields.io/badge/NativeAOT-Compatible-brightgreen?style=for-the-badge)](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot)
+[![.NET](https://img.shields.io/badge/.NET_10_LTS-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com)
+[![NativeAOT](https://img.shields.io/badge/NativeAOT-Partial_(Core_100%25)-yellowgreen?style=for-the-badge)](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot)
 
 ---
 
-**EricksonLopez.SharedKernel** is the sovereign foundational **Tier-0** substrate for modern .NET (`.NET 8`, `.NET 9`, `.NET 10`) enterprise applications. It provides high-performance, struct-based Domain-Driven Design (DDD) building blocks, aggregate root domain event collection, Clean Architecture port contracts, zero-allocation Dapper TypeHandler adapters, Entity Framework Core interceptors, and compile-time Roslyn source generators with zero runtime reflection.
+**EricksonLopez.SharedKernel** is the foundational **Tier-0** substrate for modern `.NET 10 LTS` (`net10.0`) enterprise applications. It provides high-performance Domain-Driven Design (DDD) building blocks, lazy aggregate root domain event collection, Clean Architecture port contracts, Native AOT-friendly Dapper TypeHandler adapters, Entity Framework Core interceptors, compile-time persistence metadata, and Roslyn incremental source generators.
 
 ---
 
@@ -24,7 +24,7 @@ High-performance, zero-allocation, enterprise-grade Domain-Driven Design (DDD) a
 - [Key Features](#-key-features)
 - [Ecosystem](#-ecosystem)
 - [Documentation](#-documentation)
-  - [Interactive Showcase (Levels 00 to 08)](#-step-by-step-interactive-showcase-levels-00-to-08)
+  - [Interactive Showcase (Levels 00 to 11)](#-step-by-step-interactive-showcase-levels-00-to-11)
   - [Technical Reference & Architecture Guides](#-technical-reference--architecture-guides)
 - [Installation](#-installation)
 - [Quick Start](#-quick-start)
@@ -86,13 +86,13 @@ Enterprise Domain-Driven Design (DDD) implementations frequently suffer from arc
 
 ### How `EricksonLopez.SharedKernel` Solves This
 
-- **Zero-Allocation Struct Identifiers:** Strongly-typed IDs implement `IStrongId<TSelf, TValue>` as `readonly record struct` instances, generating **0 B heap allocation**.
+- **Zero-Allocation Struct Identifiers:** Strongly-typed IDs implement `IStrongId<TSelf, TValue>` (from `EricksonLopez.DomainPrimitives.Abstractions 4.0.0`) or `IEntityId<TSelf>` (from `EricksonLopez.SharedKernel`) as `readonly record struct` instances, generating **0 B heap allocation**.
 - **Lazy Domain Event Backing:** Event buffers remain `null` until the first domain event is explicitly raised. Read-only entity hydration produces **0 B event overhead**.
-- **Atomic Event Draining:** `DrainDomainEvents()` snapshots and detaches all recorded events in a single atomic operation, preventing duplicate event emissions.
-- **Sovereign Port Contracts:** Pure domain port contracts (`IEntity<TId>`, `IAggregateRoot`, `IHasDomainEvents`, `IDomainEventDispatcher`) with zero third-party dependencies (strictly BCL and Tier-0 `EricksonLopez.Events.Contracts`), completely decoupled from persistence engines.
-- **Native AOT Dapper Type Handlers:** Zero-allocation parameter mapping and reading for strongly-typed identifiers and BCL date/time types via `EricksonLopez.SharedKernel.Dapper`.
-- **Compile-Time Persistence Metadata:** `EricksonLopez.SharedKernel.Persistence` and Roslyn incremental generators provide static table, column, audit, and tenant metadata without runtime reflection (ADR-037).
-- **100% Native AOT & Trimming Compliance:** Roslyn incremental source generators eliminate runtime reflection across all supported .NET runtimes.
+- **Atomic Event Draining & Rollback Restoration:** `DrainDomainEvents()` atomically detaches and snapshots recorded events in a single operation (`DomainEvents` provides a non-destructive snapshot, `ClearDomainEvents()` discards pending events, and `RequeueDomainEvents()` restores events on rollback).
+- **Sovereign Port Contracts:** Pure domain port contracts (`IEntity<TId>`, `IAggregateRoot`, `IHasDomainEvents`, `IDomainEventDispatcher`) with zero third-party dependencies (strictly BCL and Tier-0 `EricksonLopez.Events.Contracts 3.0.0`), completely decoupled from persistence engines.
+- **Native AOT Dapper Type Handlers:** Zero-allocation parameter mapping and reading for strongly-typed identifiers (`StrongIdTypeHandler<,>`, `EntityIdTypeHandler<TId>`) and BCL date/time types (`DapperBclTypeHandlerRegistry`) via `EricksonLopez.SharedKernel.Dapper`.
+- **Compile-Time Persistence Metadata:** `EricksonLopez.SharedKernel.Persistence` and `MetadataSourceGenerator` provide static table, column, audit, and tenant metadata without runtime reflection (ADR-037).
+- **Native AOT & Trimming Discipline:** Runtime packages target `IsAotCompatible=true` and `IsTrimmable=true`, while reflection-based convenience APIs (`RegisterFromAssembly*`, `RegisterByConvention`, `ConfigureStrongIdsFromAssembly*`, `StrongIdJsonConverter*`) are explicitly gated with `[RequiresDynamicCode]` and `[RequiresUnreferencedCode]`.
 
 ---
 
@@ -106,7 +106,7 @@ Enterprise Domain-Driven Design (DDD) implementations frequently suffer from arc
 - 🏛️ **Compile-Time Persistence Metadata**: Explicit `[Table]`, `[Column]`, `[TenantScoped]`, and `[Audit]` schema descriptors for AOT persistence (ADR-037).
 - 📊 **First-Class OpenTelemetry**: Distributed Activity tracing and BCL `System.Diagnostics.Metrics` instrumentation.
 - 🧪 **Declarative Test Doubles & Assertions**: Fluent domain event assertion helpers (`DomainEventCollector`) for xUnit, NUnit, and MSTest.
-- 🌐 **100% Native AOT & Trimmable**: Full compliance with `<IsAotCompatible>true</IsAotCompatible>` and `<IsTrimmable>true</IsTrimmable>` across .NET 8, 9, and 10.
+- 🌐 **Native AOT & Trimmable**: Runtime packages compile with `<IsAotCompatible>true</IsAotCompatible>` and `<IsTrimmable>true</IsTrimmable>` on `.NET 10 LTS` (`net10.0`) (with reflection convenience APIs explicitly gated by `[RequiresDynamicCode]`/`[RequiresUnreferencedCode]`).
 
 ---
 
@@ -114,10 +114,10 @@ Enterprise Domain-Driven Design (DDD) implementations frequently suffer from arc
 
 | Package | Version | Description |
 |---|---|---|
-| [`EricksonLopez.SharedKernel`](https://www.nuget.org/packages/EricksonLopez.SharedKernel) | [![NuGet](https://img.shields.io/nuget/v/EricksonLopez.SharedKernel?style=flat-square)](https://www.nuget.org/packages/EricksonLopez.SharedKernel) | Core Tier-0 DDD primitives (`Entity<TId>`, `AggregateRoot<TId>`, `DomainEvent`, `OperationTimeContext`) |
+| [`EricksonLopez.SharedKernel`](https://www.nuget.org/packages/EricksonLopez.SharedKernel) | [![NuGet](https://img.shields.io/nuget/v/EricksonLopez.SharedKernel?style=flat-square)](https://www.nuget.org/packages/EricksonLopez.SharedKernel) | Core Tier-0 DDD primitives (`Entity<TId>`, `AggregateRoot<TId>`, `DomainEvent`, `IHasDomainEvents`, `IEntityId<TSelf>`, `OperationTimeContext`) |
 | [`EricksonLopez.SharedKernel.EntityFrameworkCore`](https://www.nuget.org/packages/EricksonLopez.SharedKernel.EntityFrameworkCore) | [![NuGet](https://img.shields.io/nuget/v/EricksonLopez.SharedKernel.EntityFrameworkCore?style=flat-square)](https://www.nuget.org/packages/EricksonLopez.SharedKernel.EntityFrameworkCore) | EF Core `DomainEventsInterceptor` and Native AOT `StrongIdValueConverter` model extensions |
 | [`EricksonLopez.SharedKernel.Dapper`](https://www.nuget.org/packages/EricksonLopez.SharedKernel.Dapper) | [![NuGet](https://img.shields.io/nuget/v/EricksonLopez.SharedKernel.Dapper?style=flat-square)](https://www.nuget.org/packages/EricksonLopez.SharedKernel.Dapper) | Native AOT Dapper TypeHandler adapters and BCL date/time handlers |
-| [`EricksonLopez.SharedKernel.Json`](https://www.nuget.org/packages/EricksonLopez.SharedKernel.Json) | [![NuGet](https://img.shields.io/nuget/v/EricksonLopez.SharedKernel.Json?style=flat-square)](https://www.nuget.org/packages/EricksonLopez.SharedKernel.Json) | System.Text.Json converters for strongly-typed identifiers |
+| [`EricksonLopez.SharedKernel.Json`](https://www.nuget.org/packages/EricksonLopez.SharedKernel.Json) | [![NuGet](https://img.shields.io/nuget/v/EricksonLopez.SharedKernel.Json?style=flat-square)](https://www.nuget.org/packages/EricksonLopez.SharedKernel.Json) | `System.Text.Json` contract modifiers (`SharedKernelJsonModifiers`) and `IStrongId<,>` converters |
 | [`EricksonLopez.SharedKernel.Persistence`](https://www.nuget.org/packages/EricksonLopez.SharedKernel.Persistence) | [![NuGet](https://img.shields.io/nuget/v/EricksonLopez.SharedKernel.Persistence?style=flat-square)](https://www.nuget.org/packages/EricksonLopez.SharedKernel.Persistence) | Compile-time persistence metadata descriptors (`[Table]`, `[Column]`, `[TenantScoped]`, `[Audit]`, `EntityMetadata`) for zero-reflection Native AOT data access |
 | [`EricksonLopez.SharedKernel.SourceGenerators`](https://www.nuget.org/packages/EricksonLopez.SharedKernel.SourceGenerators) | [![NuGet](https://img.shields.io/nuget/v/EricksonLopez.SharedKernel.SourceGenerators?style=flat-square)](https://www.nuget.org/packages/EricksonLopez.SharedKernel.SourceGenerators) | Roslyn incremental source generators for compile-time Native AOT Dapper registrations and domain entity persistence metadata |
 | [`EricksonLopez.SharedKernel.OpenTelemetry`](https://www.nuget.org/packages/EricksonLopez.SharedKernel.OpenTelemetry) | [![NuGet](https://img.shields.io/nuget/v/EricksonLopez.SharedKernel.OpenTelemetry?style=flat-square)](https://www.nuget.org/packages/EricksonLopez.SharedKernel.OpenTelemetry) | W3C distributed Activity context tracing and metrics for domain event dispatching |
@@ -127,43 +127,53 @@ Enterprise Domain-Driven Design (DDD) implementations frequently suffer from arc
 
 ## 📚 Documentation
 
-> 🌐 **Official Documentation Hub:** [https://github.com/ericksonlopezf/dotnet-shared-kernel/tree/main/docs](https://github.com/ericksonlopezf/dotnet-shared-kernel/tree/main/docs)
+> 🌐 **Official Portal & Hubs:** [Library Landing](https://ericksonlopez.dev/libraries/shared-kernel/) · [Conceptual Docs](https://ericksonlopez.dev/docs/shared-kernel/) · [API Reference](https://ericksonlopez.dev/api-reference/shared-kernel/) · [GitHub Docs](https://github.com/ericksonlopezf/dotnet-shared-kernel/tree/main/docs) · [Showcase API Inventory](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/api-inventory.md) · [Functional Map](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/functional-map.md)
 
-### 🎓 Step-by-Step Interactive Showcase (Levels 00 to 08)
+### 🎓 Step-by-Step Interactive Showcase (Levels 00 to 11)
+
+Run all 12 levels non-interactively via `dotnet run --project samples/EricksonLopez.SharedKernel.Showcase/EricksonLopez.SharedKernel.Showcase.csproj -c Release -- --all`.
 
 | Level | Topic | Description |
 |---|---|---|
-| [**Level 00**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-00-introduction.md) | **Architecture & Philosophy** | Foundational Tier-0 DDD substrate and Clean Architecture boundaries |
-| [**Level 01**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-01-entities-and-ids.md) | **Entities & Strongly-Typed IDs** | Eliminating Primitive Obsession with zero-allocation record struct IDs |
-| [**Level 02**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-02-aggregates-and-events.md) | **Aggregates & Domain Events** | Encapsulating invariants and lazy event collection in `AggregateRoot<TId>` |
-| [**Level 03**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-03-value-objects.md) | **Value Objects & Structural Equality** | Modeling immutable domain concepts with struct-based value types |
-| [**Level 04**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-04-repositories-and-uow.md) | **Repository & Unit of Work Ports** | Declaring pure persistence contracts decoupled from ORM frameworks |
-| [**Level 05**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-05-efcore-integration.md) | **EF Core Persistence** | Intercepting `SaveChangesAsync` for atomic domain event dispatching |
-| [**Level 06**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-06-dapper-persistence.md) | **Dapper Strongly-Typed ID Persistence** | Zero-allocation strongly-typed ID mapping and Dapper type handlers |
-| [**Level 07**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-07-sourcegen-and-aot.md) | **Source Generation & NativeAOT** | Compile-time code generation for strongly typed IDs without reflection |
-| [**Level 08**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-08-telemetry-and-testing.md) | **Telemetry & Fluent Testing** | OpenTelemetry activity tracing and declarative unit testing assertions |
+| [**Level 00**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-00-conceptual.md) | **Conceptual Overview & Principles** | Foundational Tier-0 DDD substrate, 8-package topology, and boundary guards |
+| [**Level 01**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-01-quick-start.md) | **Quick Start** | Minimal `CustomerId`, `Customer` aggregate root, and atomic `DrainDomainEvents()` |
+| [**Level 02**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-02-api-surface-explorer.md) | **Complete API Surface Explorer** | Overview of all public types and contracts across all 8 packages |
+| [**Level 03**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-03-real-world-scenarios.md) | **Real-World Domain Scenarios** | `Order`/`OrderLine` invariants, semantic equality, and explicit/rehydration `DomainEvent` ctors |
+| [**Level 04**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-04-entity-framework-core.md) | **Entity Framework Core Integration** | `DomainEventsInterceptor`, `ConfigureStrongId`, `IgnoreDomainEvents`, and `StrongIdValueConverter` |
+| [**Level 05**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-05-performance-engineering.md) | **Performance Engineering & Testing SDK** | Zero-allocation hydration (`0 B`), `DomainEventCollector`, and `CollectEvents()` |
+| [**Level 06**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-06-observability.md) | **Observability & OpenTelemetry** | `OpenTelemetryDomainEventDispatcher`, `ActivitySource` spans, and BCL metrics |
+| [**Level 07**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-07-serialization.md) | **Serialization & `System.Text.Json`** | Native AOT `JsonSerializerContext` and `StrongIdJsonConverterFactory` |
+| [**Level 08**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-08-dapper-data-access.md) | **Data Access & Dapper Type Handlers** | `DapperStrongIdRegistry` and zero-reflection `StrongIdTypeHandler<TSelf, TValue>` |
+| [**Level 09**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-09-roslyn-source-generators.md) | **Roslyn Incremental Source Generators** | `DapperRegistrationGenerator` and `MetadataSourceGenerator` (`GeneratedMetadataRegistry`) |
+| [**Level 10**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-10-enterprise-architecture.md) | **Enterprise Architecture & Bounded Contexts** | Cross-context references strictly by strongly-typed identity |
+| [**Level 11**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/level-11-comprehensive-api-coverage.md) | **Comprehensive API Coverage Gate** | Complete verification of all overloads, properties, handlers, and extension methods |
 
 ### 📖 Technical Reference & Architecture Guides
 
-- [**Architecture & Invariants**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/architecture.md) — Complete architectural blueprint, memory layouts, and domain boundaries.
-- [**Architectural Decision Records (ADRs)**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/adr/readme.md) — 37 formal ADRs documenting design rationale and rejected proposals.
+- [**Quick Start (5-Minute Guide)**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/quickstart.md) — Immediate setup, `IStrongId` / `AggregateRoot`, and atomic event draining.
+- [**Getting Started**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/getting-started.md) — Step-by-step introduction to Entities, Aggregates, Strong IDs, and Domain Events.
+- [**API Inventory (9-Column AST)**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/api-inventory.md) — Exhaustive AST contract inventory across all 8 `src/` packages.
+- [**Invariant Functional Map**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/showcase/functional-map.md) — Archetype I transitions, 5 formal invariant axes, and runtime sequence diagrams.
+- [**Architecture & Invariants**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/architecture.md) — Complete Mermaid 12 architectural blueprint, memory models, and domain boundaries.
+- [**Cookbook & Recipes**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/cookbook.md) — Production-ready recipes with problem, solution, complete code, best practices, and pitfalls.
+- [**API Reference (Microsoft Learn Format)**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/api-reference.md) — 12-section contract documentation for every public API surface.
+- [**Architectural Decision Records (ADRs)**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/adr/readme.md) — Formal ADRs documenting design rationale and rejected proposals.
 - [**Technical Audit**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/audit.md) — Comprehensive technical audit, system invariants, and verification.
 - [**Competitive Audit**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/competitive-audit.md) — In-depth market comparison vs Ardalis.SharedKernel and CSharpFunctionalExtensions.
-- [**Feature Catalog & Specs**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/features.md) — Exhaustive specification of all core types, aggregates, and extensions.
-- [**Features & Compatibility Matrix**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/features-matrix.md) — Target framework matrix, Native AOT status, and trimming diagnostics.
+- [**Features & Compatibility Matrix**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/features-matrix.md) — Complete `v5.0.0` package catalog, target frameworks, and Native AOT/trimming matrix.
 - [**Testing & Quality Audit**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/quality-audit.md) — Verification topology, fast-path testing, and mutation metrics.
 - [**Best Practices Guide**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/best-practices.md) — Recommended production patterns for microservices and domain logic.
 - [**Anti-Patterns Guide**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/anti-patterns.md) — Unsafe patterns, state bugs, and architectural anti-patterns to avoid.
-- [**Cookbook & Recipes**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/cookbook.md) — Ready-to-use recipes for EF Core, Dapper Type Handlers, OpenTelemetry, and testing.
+- [**Troubleshooting Guide**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/troubleshooting.md) — Common errors, root causes, and deterministic fixes.
 - [**Internationalization (i18n)**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/internationalization.md) — Culture-invariant numeric and string parsing specifications.
-- [**Migration Guide**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/migration-guide.md) — Step-by-step guide for migrating from legacy shared kernel libraries.
+- [**Migration Guide (`v5.0.0`)**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/migration-v5.md) — Step-by-step guide for upgrading from `4.0.0` and legacy shared kernel libraries.
 - [**Allocation Analysis**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/analysis/allocations.md) — Memory benchmarks, struct layout, and zero-allocation mechanics.
 - [**Mutation Score Report**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/mutation-score.md) — Stryker.NET 100% mutation score verification across all packages.
 - [**Package Reference**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/package-reference.md) — Full dependency graph and per-package metadata.
 - [**Public API Specification**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/public-api.md) — Exhaustive inventory of all public types, methods, and contract signatures.
-- [**Performance Tuning Guide**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/performance-guide.md) — Optimization strategies for high-throughput enterprise systems.
+- [**Performance Guide**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/performance.md) — Optimization strategies and BenchmarkDotNet results for high-throughput enterprise systems.
 - [**Frequently Asked Questions (FAQ)**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/faq.md) — Common questions regarding design decisions, migrations, and patterns.
-- [**CI/CD & Build Pipeline**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/cicd.md) — GitHub Actions workflows, automated releases, and supply chain security.
+- [**CI/CD & Build Pipeline**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/ci-cd.md) — GitHub Actions workflows, automated releases, and supply chain security.
 
 ---
 
@@ -186,11 +196,11 @@ dotnet add package EricksonLopez.SharedKernel.EntityFrameworkCore
 # Dapper Type Handlers & BCL date/time persistence
 dotnet add package EricksonLopez.SharedKernel.Dapper
 
-# Persistence metadata descriptors ([Table], [Column], [TenantScoped], [Audit])
-dotnet add package EricksonLopez.SharedKernel.Persistence
-
 # System.Text.Json strongly-typed ID converters
 dotnet add package EricksonLopez.SharedKernel.Json
+
+# Compile-time persistence metadata descriptors for Native AOT data access
+dotnet add package EricksonLopez.SharedKernel.Persistence
 
 # OpenTelemetry Activity tracing and BCL metrics instrumentation
 dotnet add package EricksonLopez.SharedKernel.OpenTelemetry
@@ -212,22 +222,43 @@ dotnet add package EricksonLopez.SharedKernel.Testing
 
 ### 1. Defining Strongly-Typed IDs
 
-Implement `IStrongId<TSelf, TValue>` using a `readonly record struct` for zero-allocation identity:
+Implement `IStrongId<TSelf, TValue>` (from `EricksonLopez.DomainPrimitives.Abstractions 4.0.0`, used by `.Dapper`, `.EntityFrameworkCore`, `.Json`, and `DapperRegistrationGenerator`) or `IEntityId<TSelf>` (from `EricksonLopez.SharedKernel` for `Guid`-only IDs) as a `readonly record struct`:
 
 ```csharp
 using System;
 using EricksonLopez.DomainPrimitives;
+using EricksonLopez.DomainPrimitives.Validation;
 
 public readonly record struct OrderId(Guid Value) : IStrongId<OrderId, Guid>
 {
+    public static string PrimitiveName => nameof(OrderId);
+    public bool IsDefault => Value == Guid.Empty;
+    public static OrderId Empty => new(Guid.Empty);
+    public static OrderId Create() => new(Guid.CreateVersion7());
     public static OrderId Create(Guid value) => new(value);
-    public static OrderId New() => new(Guid.NewGuid());
+
+    public static bool TryCreate(Guid value, out OrderId result, out PrimitiveError validationError)
+    {
+        result = new(value);
+        validationError = default;
+        return true;
+    }
 }
 
 public readonly record struct CustomerId(Guid Value) : IStrongId<CustomerId, Guid>
 {
+    public static string PrimitiveName => nameof(CustomerId);
+    public bool IsDefault => Value == Guid.Empty;
+    public static CustomerId Empty => new(Guid.Empty);
+    public static CustomerId Create() => new(Guid.CreateVersion7());
     public static CustomerId Create(Guid value) => new(value);
-    public static CustomerId New() => new(Guid.NewGuid());
+
+    public static bool TryCreate(Guid value, out CustomerId result, out PrimitiveError validationError)
+    {
+        result = new(value);
+        validationError = default;
+        return true;
+    }
 }
 ```
 
@@ -270,7 +301,7 @@ public sealed class Order : AggregateRoot<OrderId>
 Extract domain events polymorphically via `DrainDomainEvents()`. It atomically snapshots and detaches all recorded events in a single operation:
 
 ```csharp
-var order = Order.Place(OrderId.New(), CustomerId.New(), 250.00m);
+var order = Order.Place(OrderId.Create(), CustomerId.Create(), 250.00m);
 
 // Drains and clears pending events atomically:
 IReadOnlyList<IDomainEvent> events = order.DrainDomainEvents();
@@ -280,8 +311,8 @@ foreach (var domainEvent in events)
     Console.WriteLine($"Dispatched event {domainEvent.Id} occurred at {domainEvent.OccurredAt:O}");
 }
 
-// Subsequent call returns Array.Empty<IDomainEvent>() with 0 B allocation
-Assert.Empty(order.DrainDomainEvents());
+// Subsequent call returns empty read-only list with 0 B allocation
+Console.WriteLine($"Remaining events: {order.DrainDomainEvents().Count}"); // 0
 ```
 
 ### 4. Entity Framework Core Integration
@@ -308,7 +339,7 @@ public class ApplicationDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // Defensive model convention: ignores DrainDomainEvents method across all aggregates
+        // Defensive model convention: ignores DomainEvents and DrainDomainEvents on IHasDomainEvents entities
         modelBuilder.IgnoreDomainEvents();
 
         modelBuilder.Entity<Order>(builder =>
@@ -390,6 +421,8 @@ public enum OrderStatus { Pending = 0, Paid = 1, Cancelled = 2 }
 public sealed class Order : AggregateRoot<OrderId>
 {
     public OrderStatus Status { get; private set; } = OrderStatus.Pending;
+
+    public Order(OrderId id) : base(id) { }
 
     public void MarkAsPaid()
     {
@@ -501,8 +534,16 @@ Annotate entities with compile-time persistence attributes (`[Table]`, `[Column]
 
 ```csharp
 using System;
+using System.Linq;
 using EricksonLopez.SharedKernel;
 using EricksonLopez.SharedKernel.Persistence;
+using EricksonLopez.SharedKernel.Persistence.Generated;
+
+// Zero-reflection lookup via compile-time MetadataSourceGenerator:
+EntityMetadata metadata = GeneratedMetadataRegistry
+    .GetAllRawMetadata()
+    .Single(m => m.ClrType == typeof(OrderEntity));
+Console.WriteLine($"Table: {metadata.Schema}.{metadata.TableName}, Primary Key: {metadata.PrimaryKeys[0].ColumnName}");
 
 [Table("orders", Schema = "sales")]
 [TenantScoped]
@@ -523,10 +564,6 @@ public sealed class OrderEntity : Entity<OrderId>
 
     public OrderEntity(OrderId id) : base(id) { }
 }
-
-// Zero-reflection lookup:
-EntityMetadata metadata = EntityMetadata.For<OrderEntity>();
-Console.WriteLine($"Table: {metadata.FullTableName}, Primary Key: {metadata.PrimaryKeyColumnName}");
 ```
 
 ### Use Case 6: Distributed OpenTelemetry Activity Tracing & Metrics
@@ -560,7 +597,9 @@ using Microsoft.Extensions.DependencyInjection;
 using EricksonLopez.SharedKernel.EntityFrameworkCore;
 
 // 1. Dependency Injection setup:
-services.AddScoped<DomainEventsInterceptor>();
+services.AddSharedKernelDomainEventsInterceptor();
+// Or register a concrete IDomainEventDispatcher together with DomainEventsInterceptor:
+// services.AddSharedKernelDomainEventsInterceptor<MyDomainEventDispatcher>();
 
 services.AddDbContext<ApplicationDbContext>((sp, options) =>
 {
@@ -631,17 +670,25 @@ public class CustomerEntity : Entity<CustomerId>
 
 ### System.Text.Json Serialization
 
-Configure `System.Text.Json` to serialize strongly-typed IDs directly as their underlying primitive values:
+Strip redundant legacy `EventId` / `OccurredOn` aliases on `DomainEvent` payloads in AOT-safe source-generated contexts via `SharedKernelJsonModifiers`, or register `StrongIdJsonConverterFactory` in non-AOT environments:
 
 ```csharp
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using EricksonLopez.SharedKernel.Json;
 
+// 1. Native AOT-safe modifier (attach to JsonSerializerContext or DefaultJsonTypeInfoResolver):
+var aotResolver = new DefaultJsonTypeInfoResolver
+{
+    Modifiers = { SharedKernelJsonModifiers.IgnoreLegacyDomainEventAliases }
+};
+
+// 2. Dynamic converter factory for IStrongId<,> (non-AOT / reflection-enabled environments):
 var options = new JsonSerializerOptions();
 options.Converters.Add(new StrongIdJsonConverterFactory());
 
-var orderId = OrderId.New();
-string json = JsonSerializer.Serialize(orderId, options); // Outputs: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+var orderId = OrderId.Create();
+string json = JsonSerializer.Serialize(orderId, options);
 ```
 
 ### OpenTelemetry Tracing & Metrics
@@ -675,7 +722,7 @@ The `EricksonLopez.SharedKernel.SourceGenerators` package provides compile-time 
 | Generator | Trigger / Mechanism | Generated Output | Target Framework |
 |---|---|---|---|
 | `DapperRegistrationGenerator` | `[assembly: GenerateDapperStrongIdRegistrations]` | Static `RegisterAllGeneratedStrongIds()` invoking `DapperStrongIdRegistry.Register<TSelf, TValue>()` for all discovered `IStrongId` types | `netstandard2.0` |
-| `MetadataSourceGenerator` | Automatic discovery of `Entity` / `AggregateRoot` subclasses in assemblies referencing `Persistence` | Static `GeneratedMetadataRegistry` with compiled `PropertyMetadata` accessors and schema mappings | `netstandard2.0` |
+| `MetadataSourceGenerator` | Automatic discovery of `Entity` / `AggregateRoot` / `IEntity` / `IAggregateRoot` classes in assemblies referencing `.Persistence` | Static `GeneratedMetadataRegistry.GetAllRawMetadata()` with `[Table]`/`[Column]`/`[Audit]`/`[TenantScoped]` schema & accessor delegates | `netstandard2.0` |
 
 ---
 
@@ -696,8 +743,8 @@ public class OrderTests
     public void Place_ValidOrder_EmitsOrderPlacedEvent()
     {
         // Arrange
-        var orderId = OrderId.New();
-        var customerId = CustomerId.New();
+        var orderId = OrderId.Create();
+        var customerId = CustomerId.Create();
 
         // Act
         var order = Order.Place(orderId, customerId, 150.00m);
@@ -713,8 +760,8 @@ public class OrderTests
     [Fact]
     public void CollectFrom_MultipleAggregates_AggregatesAllEvents()
     {
-        var order1 = Order.Place(OrderId.New(), CustomerId.New(), 100m);
-        var order2 = Order.Place(OrderId.New(), CustomerId.New(), 200m);
+        var order1 = Order.Place(OrderId.Create(), CustomerId.Create(), 100m);
+        var order2 = Order.Place(OrderId.Create(), CustomerId.Create(), 200m);
 
         var collector = new DomainEventCollector()
             .CollectFrom(order1)
@@ -732,44 +779,36 @@ When verifying asynchronous interceptors and dispatchers, `DomainEventsIntercept
 
 ### Mutation Testing & Quality Gates
 
-The codebase enforces strict DevSecOps quality gates, including **100% mutation testing coverage** verified by Stryker.NET:
-
-| Package | Mutants Total | Mutants Killed | Mutation Score | Quality Gate Status |
-|---|:---:|:---:|:---:|:---:|
-| `EricksonLopez.SharedKernel` | 194 | 194 | **100.0%** | ✅ PASSED |
-| `EricksonLopez.SharedKernel.EntityFrameworkCore` | 76 | 76 | **100.0%** | ✅ PASSED |
-| `EricksonLopez.SharedKernel.Dapper` | 82 | 82 | **100.0%** | ✅ PASSED |
-| `EricksonLopez.SharedKernel.Persistence` | 42 | 42 | **100.0%** | ✅ PASSED |
-| `EricksonLopez.SharedKernel.Json` | 45 | 45 | **100.0%** | ✅ PASSED |
-| `EricksonLopez.SharedKernel.Testing` | 38 | 38 | **100.0%** | ✅ PASSED |
-| **Total Aggregate Score** | **477** | **477** | **100.0%** | ✅ **PASSED** |
+The solution enforces a strict Stryker.NET mutation testing policy (`high: 100`, `low: 98`, `break: 95`) across all 8 `src/` packages (`stryker*-config.json`), validated before release by `scripts/verify-mutation-gate.js`. See [Mutation Score Report](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/mutation-score.md) for the complete 8-package profile matrix.
 
 ---
 
 ## ⚡ Performance Benchmarks
 
-> **Environment:** .NET 10.0.10, X64 RyuJIT AVX-512, BenchmarkDotNet v0.15.8
+> **Environment:** `.NET 10.0` (`.NET 10.0.10` / `.NET 10.0.14`), `AMD Ryzen 7 9800X3D 4.70GHz`, `X64 RyuJIT x86-64-v4`, `BenchmarkDotNet v0.15.8` (`ShortRun`). See [`docs/performance.md`](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/performance.md) for complete tables.
 
 ### Primary Operations Benchmark
 
 | Method | Mean | Error | StdDev | Gen0 | Allocated |
 |---|---:|---:|---:|:---:|---:|
-| `AggregateDrainDomainEvents_NoEvents` | **0.000 ns** | 0.000 ns | 0.000 ns | - | **0 B** |
-| `EntityEquality_SameId` | **0.021 ns** | 0.002 ns | 0.002 ns | - | **0 B** |
-| `EntityEquality_DifferentId` | **0.022 ns** | 0.002 ns | 0.002 ns | - | **0 B** |
-| `AggregateDrainDomainEvents_WithEvents` | **0.038 ns** | 0.003 ns | 0.003 ns | - | **0 B** |
-| `EntityGetHashCode` | **1.849 ns** | 0.020 ns | 0.019 ns | - | **0 B** |
-| `AggregateRaiseDomainEvent_Subsequent` | **5.204 ns** | 0.041 ns | 0.038 ns | - | **0 B** |
-| `AggregateRaiseDomainEvent_FirstTime` | **~64.0 ns** | 0.500 ns | 0.450 ns | 0.0102 | **64 B** |
+| `EntityEquality_SameId` | **0.4191 ns** | 0.3230 ns | 0.0177 ns | - | **0 B** |
+| `EntityEquality_DifferentId` | **0.4404 ns** | 0.3043 ns | 0.0167 ns | - | **0 B** |
+| `EntityGetHashCode` | **4.2015 ns** | 1.7085 ns | 0.0936 ns | - | **0 B** |
+| `AggregateDrainDomainEvents_NoEvents` | **4.3552 ns** | 0.7671 ns | 0.0420 ns | - | **0 B** |
+| `AggregateRaiseDomainEvent_FirstTime` *(incl. `new BenchmarkAggregate`)* | **12.1541 ns** | 2.8647 ns | 0.1570 ns | 0.0027 | **136 B** |
+| `AggregateRaiseDomainEvent_Subsequent` *(incl. `new BenchmarkAggregate`)* | **18.0480 ns** | 5.7717 ns | 0.3164 ns | 0.0027 | **136 B** |
+| `AggregateDrainDomainEvents_WithEvents` *(incl. `new BenchmarkAggregate`)* | **25.8235 ns** | 3.4662 ns | 0.1900 ns | 0.0038 | **192 B** |
 
 ### Competitive Parity Benchmark (vs Ardalis.SharedKernel)
 
-| Benchmark Scenario | `EricksonLopez.SharedKernel` | `Ardalis.SharedKernel` | Allocation Advantage |
-|---|---|---|:---:|
-| **Entity Hydration (Zero Events Raised)** | **0 B** (`null` event buffer) | 32 B (`new List<DomainEvent>()` in ctor) | **100% Reduction** |
-| **Drain Domain Events (Empty Buffer)** | **0.000 ns** / **0 B** (Returns `Array.Empty`) | ~4.5 ns / 32 B (`AsReadOnly()` wrapper) | **Zero Overhead** |
-| **Entity Identity Equality Comparison** | **0.021 ns** / **0 B** | 0.085 ns / 0 B | **4x Faster** |
-| **Dapper StrongId Type Handler** | **4.2 ns** / **0 B** | Unsupported | **Native AOT Type Handling** |
+Measured against a simulated eager-list baseline (`ArdalisSimulatedAggregateRoot` allocating `new List<ArdalisSimulatedDomainEvent>()` in its constructor):
+
+| Method | Mean | Gen0 | Allocated | Allocation Advantage |
+|---|---:|---:|---:|:---:|
+| `Ardalis_AggregateHydration_ZeroEvents` *(baseline)* | 5.329 ns | 0.0014 | 72 B | 1.00x |
+| `EricksonLopez_AggregateHydration_ZeroEvents` | **2.055 ns** | 0.0008 | **40 B** *(0 B event buffer)* | **0.56x** (`0 B` event list) |
+| `Ardalis_DrainEvents_WithEvents` | 37.541 ns | 0.0039 | 200 B | 2.78x |
+| `EricksonLopez_DrainEvents_WithEvents` | **11.376 ns** | 0.0022 | **112 B** | **1.56x** |
 
 ---
 
@@ -777,29 +816,29 @@ The codebase enforces strict DevSecOps quality gates, including **100% mutation 
 
 ### Target Frameworks & Native AOT Support
 
-| Package | .NET 8.0 LTS | .NET 9.0 | .NET 10.0 | Native AOT | Trimmable | Notes |
-|---|:---:|:---:|:---:|:---:|:---:|---|
-| `EricksonLopez.SharedKernel` | ✅ | ✅ | ✅ | ✅ | ✅ | Pure BCL Tier-0 primitives |
-| `EricksonLopez.SharedKernel.EntityFrameworkCore` | ✅ | ✅ | ✅ | ✅ | ✅ | AOT-safe when using explicit converters |
-| `EricksonLopez.SharedKernel.Dapper` | ✅ | ✅ | ✅ | ✅ | ✅ | AOT-safe when using `Register<,>()` or SourceGen |
-| `EricksonLopez.SharedKernel.Persistence` | ✅ | ✅ | ✅ | ✅ | ✅ | Zero-reflection `EntityMetadata` & attributes |
-| `EricksonLopez.SharedKernel.Json` | ✅ | ✅ | ✅ | ⚠️ | ⚠️ | Requires dynamic code for factory converters |
-| `EricksonLopez.SharedKernel.SourceGenerators` | ✅ | ✅ | ✅ | ✅ | ✅ | Roslyn incremental source generator (`netstandard2.0`) |
-| `EricksonLopez.SharedKernel.OpenTelemetry` | ✅ | ✅ | ✅ | ✅ | ✅ | BCL `ActivitySource` & `Meter` |
-| `EricksonLopez.SharedKernel.Testing` | ✅ | ✅ | ✅ | ✅ | ✅ | Test doubles & assertion extensions |
+| Package | Target Framework | Native AOT | Trimmable | Notes |
+|---|:---:|:---:|:---:|---|
+| `EricksonLopez.SharedKernel` | `net10.0` | ✅ | ✅ | BCL + Tier-0 `EricksonLopez.Events.Contracts 3.0.0` |
+| `EricksonLopez.SharedKernel.EntityFrameworkCore` | `net10.0` | ⚠️ | ⚠️ | AOT-safe with `ConfigureStrongId<,>()`; `ConfigureStrongIdsFromAssembly*` require dynamic code |
+| `EricksonLopez.SharedKernel.Dapper` | `net10.0` | ⚠️ | ⚠️ | AOT-safe with `Register<,>()`, `EntityIdTypeHandler<TId>`, `DapperBclTypeHandlerRegistry.RegisterAll()`, or SourceGen |
+| `EricksonLopez.SharedKernel.Persistence` | `net10.0` | ✅ | ✅ | Zero-reflection `EntityMetadata` & attributes |
+| `EricksonLopez.SharedKernel.Json` | `net10.0` | ⚠️ | ⚠️ | `IsAotCompatible=true` via `SharedKernelJsonModifiers`; `StrongIdJsonConverter*` carry `[RequiresDynamicCode]`/`[RequiresUnreferencedCode]` |
+| `EricksonLopez.SharedKernel.SourceGenerators` | `netstandard2.0` | ✅ | ✅ | Roslyn incremental source generator (`netstandard2.0`) |
+| `EricksonLopez.SharedKernel.OpenTelemetry` | `net10.0` | ✅ | ✅ | BCL `ActivitySource` & `Meter` |
+| `EricksonLopez.SharedKernel.Testing` | `net10.0` | ✅ | ✅ | Test doubles & assertion extensions |
 
 ### Reflection-Free AOT API Alternatives
 
 | Package | Reflection-Requiring API (Non-AOT) | AOT-Safe Alternative |
 |---|---|---|
-| **Dapper** | `DapperStrongIdRegistry.RegisterFromAssembly(...)` | `DapperStrongIdRegistry.Register<TSelf, TValue>()` or `[assembly: GenerateDapperStrongIdRegistrations]` |
+| **Dapper** | `DapperStrongIdRegistry.RegisterFromAssembly(...)` / `RegisterByConvention(...)` | `DapperStrongIdRegistry.Register<TSelf, TValue>()`, `EntityIdTypeHandler<TId>`, or `[assembly: GenerateDapperStrongIdRegistrations]` |
 | **EF Core** | `ModelConfigurationBuilder.ConfigureStrongIdsFromAssembly(...)` | `ModelConfigurationBuilder.ConfigureStrongId<TId, TValue>()` |
-| **Persistence** | Runtime reflection property scanning | Compile-time `MetadataSourceGenerator` + `EntityMetadata.For<T>()` |
-| **JSON** | `StrongIdJsonConverterFactory` | Static `StrongIdJsonConverter<TSelf, TValue>` instantiation |
+| **Persistence** | Runtime reflection property scanning | Compile-time `MetadataSourceGenerator` + `GeneratedMetadataRegistry.GetAllRawMetadata()` |
+| **JSON** | `StrongIdJsonConverterFactory`, `StrongIdJsonConverter<TSelf, TValue>` (`[RequiresDynamicCode]` / `[RequiresUnreferencedCode]`) | `SharedKernelJsonModifiers.IgnoreLegacyDomainEventAliases` with `System.Text.Json` `JsonSerializerContext` source generation |
 
 ---
 
-> 🛡️ **Target Framework & Lifecycle Policy**: First-class multi-targeting across `.NET 10` (Modern LTS), `.NET 9` (STS), and `.NET 8` (Enterprise LTS) — along with `.NET Standard 2.0` for Roslyn analyzers and source generators — is actively maintained. Full backward compatibility is guaranteed until Microsoft officially reaches End-of-Life (EOL) for .NET 8 and .NET 9 in November 2026, at which milestone the ecosystem will transition to .NET 10 and .NET 11.
+> **Target Framework & Lifecycle Policy**: Pure `.NET 10` (`net10.0` Modern LTS) runtime floor with zero legacy polyfills and Native AOT & trimming support (`Full` AOT across Core, `.Persistence`, `.OpenTelemetry`, `.Testing`; `Partial` AOT `EX-AOT-PARTIAL` exemptions for `.Dapper`, `.EntityFrameworkCore`, and `.Json` due to reflection-based convenience/converter helpers marked `[RequiresDynamicCode]`/`[RequiresUnreferencedCode]` alongside reflection-free `SharedKernelJsonModifiers`) — alongside `.NET Standard 2.0` (`netstandard2.0`) exclusively for Roslyn incremental source generators.
 
 ## 🏛️ Architecture & Design Principles
 
@@ -831,7 +870,7 @@ flowchart TD
     end
 
     subgraph Tier0 ["Tier-0 Foundation Substrate"]
-        SK["EricksonLopez.SharedKernel<br/>(Entity, AggregateRoot, DomainEvent, OperationTimeContext)"]
+        SK["EricksonLopez.SharedKernel (Entity, AggregateRoot, DomainEvent, OperationTimeContext)"]
     end
 
     API --> Application
@@ -849,31 +888,21 @@ flowchart TD
 Aggregate roots maintain a lazy internal buffer to eliminate GC allocations during read-only entity hydration:
 
 ```mermaid
-stateDiagram-v8
-    [*] --> Instantiated: Hydrated from Database / Constructor
-    note right of Instantiated: _domainEvents is NULL (0 B Heap Allocation)
-
-    Instantiated --> EventRecorded: RaiseDomainEvent(DomainEvent)
-    note right of EventRecorded: Backing List instantiated on first event (~64 B)
-
-    EventRecorded --> EventRecorded: RaiseDomainEvent(DomainEvent)
-    note right of EventRecorded: Subsequent events appended with 0 B amortized allocation
-
-    EventRecorded --> Drained: DrainDomainEvents()
-    note right of Drained: Atomically snapshots array and detaches buffer
-
-    Instantiated --> Drained: DrainDomainEvents()
-    note right of Drained: Returns Array.Empty with 0 B allocation
-
+stateDiagram-v2
+    [*] --> Instantiated: "Hydrated from Database or Constructor"
+    Instantiated --> EventRecorded: "RaiseDomainEvent(DomainEvent)"
+    EventRecorded --> EventRecorded: "RaiseDomainEvent(DomainEvent)"
+    EventRecorded --> Drained: "DrainDomainEvents()"
+    Instantiated --> Drained: "DrainDomainEvents() returns Empty"
     Drained --> [*]
 ```
 
 ### Core Invariants & Sovereign Boundaries
 
-1. **Zero External Dependencies:** Core `EricksonLopez.SharedKernel` references only pure .NET BCL types and Tier-0 `EricksonLopez.Events.Contracts`.
-2. **Immutable Entity Identity:** Entity `Id` is getter-only and validated against default values upon construction.
-3. **Atomic Event Draining:** Domain events cannot be cleared or read separately; `DrainDomainEvents()` is the sole atomic draining mechanism.
-4. **Native AOT Guarantee:** All code paths enforce `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`, `<EnableTrimAnalyzer>true</EnableTrimAnalyzer>`, and `<EnableAotAnalyzer>true</EnableAotAnalyzer>`.
+1. **Zero Third-Party Dependencies:** Core `EricksonLopez.SharedKernel` references only .NET BCL types and Tier-0 `EricksonLopez.Events.Contracts` (`3.0.0`).
+2. **Immutable Entity Identity:** `Entity<TId>.Id` is `public TId Id { get; protected init; }` in `v5.0.0` and should be initialized via `base(id)` (`v6.0.0` will enforce constructor-only immutability per ADR-013).
+3. **Atomic Event Draining:** `DrainDomainEvents()` atomically detaches and snapshots pending events; `DomainEvents` provides a non-destructive snapshot, `ClearDomainEvents()` discards pending events, and `RequeueDomainEvents()` restores events on rollback.
+4. **Native AOT Discipline:** Production builds enforce `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`, `<EnableTrimAnalyzer>true</EnableTrimAnalyzer>`, and `<EnableAotAnalyzer>true</EnableAotAnalyzer>`.
 
 ---
 
@@ -888,7 +917,7 @@ stateDiagram-v8
 | **EF Core Interception** | Invoking synchronous `SaveChanges()` with async dispatchers | Using `SaveChangesAsync()` with `DomainEventsInterceptor.SavingChangesAsync` |
 | **Dapper Registration** | Calling `RegisterFromAssembly` in Native AOT deployments | Using explicit `Register<,>()` or `[assembly: GenerateDapperStrongIdRegistrations]` |
 | **Dapper Mapping** | Using raw primitive SQL parameters and manual mapping | Registering Dapper type handlers via `EricksonLopez.SharedKernel.Dapper` |
-| **Persistence Metadata** | Scanning reflection attributes at runtime | Querying `EntityMetadata.For<T>()` generated at compile time |
+| **Persistence Metadata** | Scanning reflection attributes at runtime | Querying `GeneratedMetadataRegistry.GetAllRawMetadata()` generated at compile time |
 | **Domain Logic Purity** | Referencing `DbContext`, HTTP abstractions, or ORMs in entities | Keeping entities 100% pure and dependent only on Tier-0 abstractions |
 
 ---
@@ -898,44 +927,46 @@ stateDiagram-v8
 > [!CAUTION]
 > Review the common failure modes and diagnostic resolutions below to avoid runtime exceptions or compilation errors.
 
-### 1. `System.ArgumentException: Entity identity cannot be null or default.`
+### 1. `System.ArgumentException: Entity identity cannot be default.`
 
-- **Symptom:** Exception thrown when instantiating `Entity<TId>` or `AggregateRoot<TId>`.
-- **Root Cause:** `Entity<TId>` enforces non-default identities upon construction. Passing `Guid.Empty`, `0`, `null`, or an uninitialized struct triggers this guard.
-- **Resolution:** Ensure a valid, non-default identifier is provided before instantiation (e.g. `OrderId.New()`).
+- **Symptom:** Exception thrown when instantiating `Entity<TId>(id)` or `AggregateRoot<TId>(id)`.
+- **Root Cause:** `Entity<TId>(TId id)` enforces non-default identities upon construction (and rejects whitespace or `'\0'` for `Entity<string>`). Passing `Guid.Empty`, `0`, `null`, or an uninitialized struct triggers this guard.
+- **Resolution:** Ensure a valid, non-default identifier is provided before instantiation (e.g. `OrderId.Create()`).
 
-### 2. `CS0200: Property or indexer 'Entity<TId>.Id' cannot be assigned to — it is read only`
+### 2. `CS0200` / `CS8852`: Cannot assign `Entity<TId>.Id` externally
 
-- **Symptom:** Compiler error when attempting to assign `entity.Id = newId;`.
-- **Root Cause:** `Id` is an immutable, getter-only property initialized exclusively via the constructor call to `base(id)`.
+- **Symptom:** Compiler error when attempting to assign `entity.Id = newId;` after construction.
+- **Root Cause:** `Id` uses `{ get; protected init; }`, preventing external mutation after construction.
 - **Resolution:** Pass the identifier via constructor to `base(id)`.
 
-### 3. Synchronous `SaveChanges()` Deadlock Risk (ADR-031)
+### 3. Synchronous `SaveChanges()` and `NotSupportedException` (ADR-031)
 
-- **Symptom:** Application hangs when executing `DbContext.SaveChanges()`.
-- **Root Cause:** When a domain event dispatcher is registered, synchronous `SavingChanges` calls `.GetAwaiter().GetResult()`. In environments with a `SynchronizationContext` (e.g. legacy ASP.NET, WinForms), this risks deadlocks.
-- **Resolution:** Always use `await dbContext.SaveChangesAsync(cancellationToken)` in async pipelines.
+- **Symptom:** `NotSupportedException` thrown when calling synchronous `DbContext.SaveChanges()` with a custom `IDomainEventDispatcher`.
+- **Root Cause:** `DomainEventsInterceptor.SavingChanges` / `SavedChanges` invokes `IDomainEventDispatcher.Dispatch(events)` synchronously rather than blocking on `DispatchAsync`. The default interface method on `IDomainEventDispatcher.Dispatch` throws `NotSupportedException` (`BC-017`) to prevent sync-over-async deadlocks.
+- **Resolution:** Always prefer `await dbContext.SaveChangesAsync(cancellationToken)`, or explicitly implement `void Dispatch(IReadOnlyList<IDomainEvent>)` on synchronous dispatchers.
 
 ### 4. Native AOT Warnings `IL2026` / `IL3050` During Publish
 
 - **Symptom:** Trimming and dynamic code warnings emitted during `dotnet publish -c Release -r linux-x64`.
-- **Root Cause:** Calling reflection-based scanning methods (`RegisterFromAssembly` or `ConfigureStrongIdsFromAssembly`).
-- **Resolution:** Switch to compile-time source generation (`[assembly: GenerateDapperStrongIdRegistrations]`) or explicit registration (`DapperStrongIdRegistry.Register<OrderId, Guid>()`).
+- **Root Cause:** Calling reflection-based scanning methods (`RegisterFromAssembly`, `RegisterByConvention`, `ConfigureStrongIdsFromAssembly`, or `StrongIdJsonConverter*`).
+- **Resolution:** Switch to compile-time source generation (`[assembly: GenerateDapperStrongIdRegistrations]`) or explicit registration (`DapperStrongIdRegistry.Register<OrderId, Guid>()`, `ConfigureStrongId<OrderId, Guid>()`).
 
 ### 5. EF Core Mapping Domain Events as Columns
 
-- **Symptom:** EF Core migration generates columns for event properties.
-- **Root Cause:** Custom aggregate subclasses adding public `DomainEvents` properties without ignoring them.
-- **Resolution:** Add `modelBuilder.IgnoreDomainEvents()` in `OnModelCreating` or explicitly ignore custom properties with `modelBuilder.Entity<Order>().Ignore(o => o.DomainEvents)`.
+- **Symptom:** EF Core migration attempts to map `DomainEvents` or custom event properties.
+- **Root Cause:** Model conventions need `modelBuilder.IgnoreDomainEvents()` in `OnModelCreating`.
+- **Resolution:** Call `modelBuilder.IgnoreDomainEvents()` in `OnModelCreating`, which ignores both `DomainEvents` and `DrainDomainEvents` across all `IHasDomainEvents` entities.
 
 ---
 
 ## 🌐 Part of the EricksonLopez Ecosystem
 
-The `EricksonLopez.*` suite is a modular, high-performance ecosystem for modern .NET enterprise architectures:
+Explore the modular [EricksonLopez .NET Ecosystem](https://ericksonlopez.dev) for modern .NET enterprise architectures:
 
 - ⚡ [**EricksonLopez.Result**](https://github.com/ericksonlopezf/dotnet-result) — High-Performance Struct-Based Result Pattern, Telemetry & Railway-Oriented Programming.
 - 🧱 [**EricksonLopez.DomainPrimitives**](https://github.com/ericksonlopezf/dotnet-domain-primitives) — Zero-Allocation Domain Primitives, SmartEnums & Value Object Rules.
+- 🏛️ **EricksonLopez.SharedKernel** — Foundational Tier-0 DDD entities, aggregate roots, lazy domain events & Clean Architecture contracts.
+- 💎 [**EricksonLopez.ValueObjects**](https://github.com/ericksonlopezf/dotnet-value-objects) — Immutable financial and domain Value Objects with multi-country fiscal satellites.
 - 🔍 [**EricksonLopez.Specification**](https://github.com/ericksonlopezf/dotnet-specification) — Composable, AOT-First Specification Pattern and Query Evaluators.
 - 📬 [**EricksonLopez.Events**](https://github.com/ericksonlopezf/dotnet-events) — Enterprise Integration Event Contracts, CloudEvents & Distributed Messaging Envelopes.
 - 🔄 [**EricksonLopez.Mediator**](https://github.com/ericksonlopezf/dotnet-mediator) — Zero-Allocation In-Process Mediator and Pipeline Behaviors.
@@ -949,7 +980,7 @@ Contributions are welcome! Please follow these steps to build and test locally:
 
 ### 1. Prerequisites
 
-- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (or .NET 8 / 9 SDK)
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - Git
 
 ### 2. Build the Solution
@@ -957,13 +988,13 @@ Contributions are welcome! Please follow these steps to build and test locally:
 ```bash
 git clone https://github.com/ericksonlopezf/dotnet-shared-kernel.git
 cd dotnet-shared-kernel
-dotnet build -c Release
+dotnet build EricksonLopez.SharedKernel.slnx --configuration Release
 ```
 
 ### 3. Run Automated Tests
 
 ```bash
-dotnet test -c Release --no-build
+dotnet test EricksonLopez.SharedKernel.slnx --configuration Release --no-build
 ```
 
 ### 4. Run Mutation Testing
@@ -976,6 +1007,7 @@ For full contribution guidelines, please read [CONTRIBUTING.md](https://github.c
 
 ### 💬 Support & Community
 
+- **Support Guide**: [SUPPORT.md](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/SUPPORT.md)
 - **Questions & Discussions**: [GitHub Discussions](https://github.com/ericksonlopezf/dotnet-shared-kernel/discussions)
 - **Bug Reports & Issues**: [GitHub Issues](https://github.com/ericksonlopezf/dotnet-shared-kernel/issues)
 - **Security Inquiries**: [Security Policy](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/SECURITY.md) or direct email to [ericksonlopezf@gmail.com](mailto:ericksonlopezf@gmail.com)

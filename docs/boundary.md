@@ -1,4 +1,4 @@
-# Bounded Context & Layer Boundaries
+# Bounded Context & Layer Boundaries (`v5.0.0`)
 
 ---
 
@@ -9,23 +9,25 @@ classDiagram
     class DomainLayer {
         +Entity~TId~
         +AggregateRoot~TId~
-        +IDomainEvent
-        +IEntityId~T~
+        +DomainEvent
+        +IEntityId~TSelf~
+        +IHasDomainEvents
     }
     class ApplicationLayer {
-        +IRepository~TEntity~
-        +IUnitOfWork
+        +IDomainEventDispatcher
+        +DomainCommandsAndHandlers
     }
     class InfrastructureLayer {
         +DomainEventsInterceptor
-        +DapperUnnestExtensions
-        +JsonConverters
+        +StrongIdValueConverter
+        +DapperStrongIdRegistry
+        +StrongIdJsonConverterFactory
     }
 
     DomainLayer <|-- ApplicationLayer
     ApplicationLayer <|-- InfrastructureLayer
 ```
 
-- **Domain Layer**: Completely isolated from database connection strings, ORM contexts, and serializer options.
-- **Application Layer**: Declares persistence port interfaces (`IRepository`, `IUnitOfWork`).
-- **Infrastructure Layer**: Implements adapters using EF Core or Dapper.
+- **Domain Layer**: Isolated from database connections, ORM contexts, and JSON serializer options (`EricksonLopez.SharedKernel` depends only on .NET BCL + Tier-0 `EricksonLopez.Events.Contracts 3.0.0`).
+- **Application Layer**: Uses `IDomainEventDispatcher` and application-specific repository/unit-of-work ports (not provided by `SharedKernel`, per `ADR-018` / `ADR-019`).
+- **Infrastructure Layer**: Implements adapters using `.EntityFrameworkCore`, `.Dapper`, `.Json`, and `.OpenTelemetry`.

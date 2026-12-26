@@ -1,13 +1,14 @@
-# Allocation & Memory Profile Analysis
+# Allocation & Memory Profile Analysis (`v5.0.0`)
 
-This document details the memory footprint, benchmark disassembly, and NativeAOT execution guarantees of `EricksonLopez.SharedKernel`.
+This document details the memory footprint and allocation invariants of `EricksonLopez.SharedKernel`.
 
 ---
 
 ## 1. Zero-Allocation Domain Invariants
 
-| Operation | Standard DDD Framework | `EricksonLopez.SharedKernel` | Improvement |
+| Operation | Traditional DDD Framework | `EricksonLopez.SharedKernel` | Improvement |
 |---|---|---|---|
-| Entity ID Allocation | 24 B (`class` or boxed Guid) | **0 B** (`readonly record struct`) | **100% Zero Allocation** |
-| Domain Event Collection | Heap `List<IDomainEvent>` on ctor | **0 B** (Lazy initialized backing list) | **100% Zero Alloc on Read-only entities** |
-| Dapper UNNEST Parameter Binding | Array allocations | **0 B** (Span/Stack-allocated array buffers) | **100% Zero Allocation** |
+| **Entity ID Representation** | Heap `class` wrapper or boxed `Guid` | **0 B** (`readonly record struct` implementing `IEntityId<TSelf>` or `IStrongId<,>`) | **Zero Heap Allocation** |
+| **Domain Event Collection (Read Path)** | Eager `List<IDomainEvent>` in ctor | **0 B** (Lazy `_domainEvents` remains `null` until `RaiseDomainEvent`) | **Zero Alloc on Read-Only Hydration** |
+| **Empty `DrainDomainEvents()`** | New wrapper or copy | **0 B** (`ReadOnlyDomainEventList.Empty`) | **Zero Heap Allocation** |
+| **Dapper Strong-ID Mapping** | Reflection `Activator` per query | **0 B** (`StrongIdTypeHandler<,>` / `EntityIdTypeHandler<TId>` registered at startup) | **Zero Steady-State Reflection** |

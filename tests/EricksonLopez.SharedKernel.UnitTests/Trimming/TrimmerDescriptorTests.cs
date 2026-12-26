@@ -75,7 +75,7 @@ public class TrimmerDescriptorTests
     }
 
     [Fact]
-    public void TrimmerDescriptor_MustCoverAllPublicExportedTypes()
+    public void TrimmerDescriptor_OnAssemblyInspection_CoversAllPublicExportedTypes()
     {
         using var stream = TargetAssembly.GetManifestResourceStream("ILLink.Descriptors.xml");
         stream.Should().NotBeNull();

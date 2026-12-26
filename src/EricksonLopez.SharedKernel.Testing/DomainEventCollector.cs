@@ -9,12 +9,15 @@ namespace EricksonLopez.SharedKernel.Testing;
 /// <summary>
 /// Represents an in-memory test spy for capturing, querying, and asserting on domain events emitted by aggregate roots.
 /// </summary>
+/// <remarks>
+/// This test helper is not thread-safe and is intended for single-threaded unit-of-work assertions in tests.
+/// </remarks>
 public sealed class DomainEventCollector
 {
     private readonly List<IDomainEvent> _collectedEvents = [];
 
     /// <summary>
-    /// Gets all domain events recorded by this collector in emission order as an immutable snapshot.
+    /// Gets a point-in-time snapshot of all domain events recorded by this collector in emission order.
     /// </summary>
     public IReadOnlyList<IDomainEvent> CollectedEvents => _collectedEvents.ToArray();
 
@@ -23,7 +26,7 @@ public sealed class DomainEventCollector
     /// </summary>
     /// <param name="entityWithEvents">The entity or aggregate from which to collect events.</param>
     /// <returns>The current <see cref="DomainEventCollector"/> instance for method chaining.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="entityWithEvents"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="entityWithEvents"/> is <see langword="null"/>.</exception>
     public DomainEventCollector CollectFrom(IHasDomainEvents entityWithEvents)
     {
         ArgumentNullException.ThrowIfNull(entityWithEvents);
@@ -39,7 +42,7 @@ public sealed class DomainEventCollector
     /// <typeparam name="TId">The aggregate identifier type.</typeparam>
     /// <param name="aggregate">The aggregate root from which to collect events.</param>
     /// <returns>The current <see cref="DomainEventCollector"/> instance for method chaining.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="aggregate"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="aggregate"/> is <see langword="null"/>.</exception>
     public DomainEventCollector CollectFrom<TId>(AggregateRoot<TId> aggregate)
         where TId : notnull, IEquatable<TId>
     {
@@ -67,7 +70,7 @@ public sealed class DomainEventCollector
     /// <typeparam name="TEvent">The expected domain event type.</typeparam>
     /// <param name="predicate">An optional predicate to filter matching domain events.</param>
     /// <returns>The first matching domain event instance.</returns>
-    /// <exception cref="InvalidOperationException">No matching domain event was recorded</exception>
+    /// <exception cref="InvalidOperationException">No matching domain event was recorded.</exception>
     public TEvent ExpectEvent<TEvent>(Func<TEvent, bool>? predicate = null)
         where TEvent : IDomainEvent
     {

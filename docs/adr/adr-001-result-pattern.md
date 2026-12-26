@@ -1,12 +1,6 @@
-## Status
-Accepted
+# ADR-001: Result Pattern — Explicit Failure over Exceptions
 
-## Date
-2026-07-15
-
-﻿# ADR-001: Result Pattern — Explicit Failure over Exceptions
-
-**Status:** Superseded by [ADR-014](ADR-014-removal-of-result-dependency.md)
+**Status:** Superseded by [ADR-014](adr-014-removal-of-result-dependency.md)
 **Date:** 2026-07-15
 **Author:** Erickson Lopez
 

@@ -1,7 +1,7 @@
 # ADR-005: Result Pattern Allocations Optimization
 
 ## Status
-Superseded by [ADR-014](ADR-014-removal-of-result-dependency.md)
+Superseded by [ADR-014](adr-014-removal-of-result-dependency.md)
 
 ## Date
 2026-09-04

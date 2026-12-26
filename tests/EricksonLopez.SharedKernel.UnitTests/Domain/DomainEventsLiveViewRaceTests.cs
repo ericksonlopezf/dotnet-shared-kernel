@@ -23,7 +23,7 @@ public sealed class SampleRaceAggregate : AggregateRoot<Guid>
 public class DomainEventsLiveViewRaceTests
 {
     [Fact]
-    public void EnumerationDuringRaiseDomainEvent_DoesNotThrowCollectionModifiedException()
+    public void DomainEvents_EnumeratedDuringRaiseDomainEvent_DoesNotThrow()
     {
         var aggregate = new SampleRaceAggregate(Guid.NewGuid());
         for (var i = 0; i < 50; i++)

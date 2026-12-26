@@ -42,7 +42,7 @@ public class SharedKernelEntityFrameworkServiceCollectionExtensionsTests
     }
 
     [Fact]
-    public void AddSharedKernelDomainEventsInterceptor_RegistersBothDispatcherAndInterceptor()
+    public void AddSharedKernelDomainEventsInterceptor_WithGenericDispatcher_RegistersBothDispatcherAndInterceptor()
     {
         var services = new ServiceCollection();
         var returnedServices = services.AddSharedKernelDomainEventsInterceptor<TestDispatcher>();

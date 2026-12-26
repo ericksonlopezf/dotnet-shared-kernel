@@ -4,4 +4,4 @@
 
 ## 1. Domain Primitive Invariance
 
-All entity identifiers, temporal attributes, and numeric values in `EricksonLopez.SharedKernel` enforce `CultureInfo.InvariantCulture` during string conversions (`ToString`, `TryParse`) to ensure cross-platform consistency.
+Dapper BCL type handlers (`DateOnlyTypeHandler`, `DateTimeOffsetTypeHandler`, `TimeOnlyTypeHandler`) and persistence metadata lookups (`EntityMetadata` using `StringComparer.Ordinal`) enforce `CultureInfo.InvariantCulture` and ordinal semantics to prevent locale-dependent parsing and lookup bugs across platforms.

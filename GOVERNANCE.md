@@ -5,7 +5,7 @@ This document outlines the governance model for the `EricksonLopez.SharedKernel`
 ## Benevolent Dictator For Life (BDFL)
 
 Currently, this project follows the BDFL governance model. 
-Erickson Lopez (@ericksonlopezf) acts as the BDFL and has the final say on architectural decisions, roadmap priorities, and merging pull requests.
+Erickson Lopez (@ericksonlopezf) acts as the BDFL and has the final say on architectural decisions, project priorities, and merging pull requests.
 
 As the project and community grow, this model may evolve into a Core Team consensus model.
 
@@ -45,5 +45,5 @@ Individuals who have push access to the repository and can merge PRs. Currently,
 
 1. **Proposal:** Major architectural changes should be proposed as an issue.
 2. **Discussion:** The community discusses the proposal.
-3. **Decision:** The BDFL makes a final decision. If approved, an ADR (Architecture Decision Record) is created in `docs/decisions/`.
+3. **Decision:** The BDFL makes a final decision. If approved, an ADR (Architecture Decision Record) is created in `docs/adr/`.
 4. **Implementation:** Code is written and submitted via a PR.

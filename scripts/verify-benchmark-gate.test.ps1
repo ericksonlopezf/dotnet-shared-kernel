@@ -1,5 +1,7 @@
-﻿# Copyright © Erickson Lopez. MIT License.
+# Copyright (c) Erickson Lopez. MIT License.
 # Unit tests for verify-benchmark-gate.ps1
+
+$ErrorActionPreference = "Stop"
 
 $scriptPath = Join-Path $PSScriptRoot "verify-benchmark-gate.ps1"
 $testTempDir = Join-Path $PSScriptRoot "temp-bench-test"
@@ -41,9 +43,9 @@ Write-Host "Running tests for verify-benchmark-gate.ps1...`n" -ForegroundColor C
     New-Item -ItemType Directory -Path $emptyDir -Force | Out-Null
     $res = Run-Gate $emptyDir $baselineFile
     if ($res.ExitCode -eq 0 -and $res.Stdout -match "No BenchmarkDotNet JSON reports") {
-        Write-Host "✅ Test 1 Passed: Missing reports directory exits 0 with warning." -ForegroundColor Green
+        Write-Host "[PASS] Test 1 Passed: Missing reports directory exits 0 with warning." -ForegroundColor Green
     } else {
-        Write-Error "❌ Test 1 Failed: Expected exit 0 with warning, got exit $($res.ExitCode)"
+        Write-Error "[FAIL] Test 1 Failed: Expected exit 0 with warning, got exit $($res.ExitCode)"
     }
 }
 
@@ -56,7 +58,7 @@ Write-Host "Running tests for verify-benchmark-gate.ps1...`n" -ForegroundColor C
             "Success_NonGeneric"   = @{ MeanNs = 1.0;  AllocatedBytes = 0 }
         }
     } | ConvertTo-Json -Depth 5
-    Set-Content -Path $baselineFile -Value $baselineData -Encoding utf8
+    [System.IO.File]::WriteAllText($baselineFile, $baselineData, [System.Text.UTF8Encoding]::new($false))
 
     $reportData = @{
         Title = "CleanReport"
@@ -78,13 +80,13 @@ Write-Host "Running tests for verify-benchmark-gate.ps1...`n" -ForegroundColor C
             }
         )
     } | ConvertTo-Json -Depth 5
-    Set-Content -Path (Join-Path $reportsDir "BenchmarkRun-clean-report.json") -Value $reportData -Encoding utf8
+    [System.IO.File]::WriteAllText((Join-Path $reportsDir "BenchmarkRun-clean-report.json"), $reportData, [System.Text.UTF8Encoding]::new($false))
 
     $res = Run-Gate $reportsDir $baselineFile
     if ($res.ExitCode -eq 0 -and $res.Stdout -match "BENCHMARK GATE PASSED") {
-        Write-Host "✅ Test 2 Passed: Clean 0B and valid latency passes gate." -ForegroundColor Green
+        Write-Host "[PASS] Test 2 Passed: Clean 0B and valid latency passes gate." -ForegroundColor Green
     } else {
-        Write-Error "❌ Test 2 Failed: Expected pass, got exit $($res.ExitCode). Stdout: $($res.Stdout)"
+        Write-Error "[FAIL] Test 2 Failed: Expected pass, got exit $($res.ExitCode). Stdout: $($res.Stdout)"
     }
 }
 
@@ -100,13 +102,13 @@ Write-Host "Running tests for verify-benchmark-gate.ps1...`n" -ForegroundColor C
             }
         )
     } | ConvertTo-Json -Depth 5
-    Set-Content -Path (Join-Path $reportsDir "BenchmarkRun-clean-report.json") -Value $badAllocReport -Encoding utf8
+    [System.IO.File]::WriteAllText((Join-Path $reportsDir "BenchmarkRun-clean-report.json"), $badAllocReport, [System.Text.UTF8Encoding]::new($false))
 
     $res = Run-Gate $reportsDir $baselineFile
     if ($res.ExitCode -eq 1 -and $res.Stdout -match "Zero-allocation invariant VIOLATED") {
-        Write-Host "✅ Test 3 Passed: Hot-path allocation (> 0 B) triggers gate failure." -ForegroundColor Green
+        Write-Host "[PASS] Test 3 Passed: Hot-path allocation (> 0 B) triggers gate failure." -ForegroundColor Green
     } else {
-        Write-Error "❌ Test 3 Failed: Expected failure on allocation > 0, got exit $($res.ExitCode)"
+        Write-Error "[FAIL] Test 3 Failed: Expected failure on allocation > 0, got exit $($res.ExitCode)"
     }
 }
 
@@ -122,13 +124,13 @@ Write-Host "Running tests for verify-benchmark-gate.ps1...`n" -ForegroundColor C
             }
         )
     } | ConvertTo-Json -Depth 5
-    Set-Content -Path (Join-Path $reportsDir "BenchmarkRun-clean-report.json") -Value $badLatencyReport -Encoding utf8
+    [System.IO.File]::WriteAllText((Join-Path $reportsDir "BenchmarkRun-clean-report.json"), $badLatencyReport, [System.Text.UTF8Encoding]::new($false))
 
     $res = Run-Gate $reportsDir $baselineFile -threshold 5.0
     if ($res.ExitCode -eq 1 -and $res.Stdout -match "Latency regressed") {
-        Write-Host "✅ Test 4 Passed: Latency regression (+15% > +5%) triggers gate failure." -ForegroundColor Green
+        Write-Host "[PASS] Test 4 Passed: Latency regression (+15% > +5%) triggers gate failure." -ForegroundColor Green
     } else {
-        Write-Error "❌ Test 4 Failed: Expected failure on latency regression, got exit $($res.ExitCode)"
+        Write-Error "[FAIL] Test 4 Failed: Expected failure on latency regression, got exit $($res.ExitCode)"
     }
 }
 
@@ -139,7 +141,7 @@ Write-Host "Running tests for verify-benchmark-gate.ps1...`n" -ForegroundColor C
             "CustomCrypto_Hash" = @{ MeanNs = 100.0; AllocatedBytes = 0; ZeroAlloc = $true }
         }
     } | ConvertTo-Json -Depth 5
-    Set-Content -Path $baselineFile -Value $domainBaseline -Encoding utf8
+    [System.IO.File]::WriteAllText($baselineFile, $domainBaseline, [System.Text.UTF8Encoding]::new($false))
 
     $domainReport = @{
         Title = "DomainReport"
@@ -151,13 +153,13 @@ Write-Host "Running tests for verify-benchmark-gate.ps1...`n" -ForegroundColor C
             }
         )
     } | ConvertTo-Json -Depth 5
-    Set-Content -Path (Join-Path $reportsDir "BenchmarkRun-clean-report.json") -Value $domainReport -Encoding utf8
+    [System.IO.File]::WriteAllText((Join-Path $reportsDir "BenchmarkRun-clean-report.json"), $domainReport, [System.Text.UTF8Encoding]::new($false))
 
     $res = Run-Gate $reportsDir $baselineFile
     if ($res.ExitCode -eq 1 -and $res.Stdout -match "Zero-allocation invariant VIOLATED: Method 'CustomCrypto_Hash'") {
-        Write-Host "✅ Test 5 Passed: Baseline-declared zero-alloc method triggers failure when allocating > 0 B." -ForegroundColor Green
+        Write-Host "[PASS] Test 5 Passed: Baseline-declared zero-alloc method triggers failure when allocating > 0 B." -ForegroundColor Green
     } else {
-        Write-Error "❌ Test 5 Failed: Expected failure for CustomCrypto_Hash, got exit $($res.ExitCode)"
+        Write-Error "[FAIL] Test 5 Failed: Expected failure for CustomCrypto_Hash, got exit $($res.ExitCode)"
     }
 }
 

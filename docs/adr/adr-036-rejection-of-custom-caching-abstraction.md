@@ -9,7 +9,7 @@ Accepted — August 2026
 ## Context
 During the ecosystem-wide capability ownership audit, the potential introduction of a custom caching abstraction package (`EricksonLopez.Caching.Abstractions` / `EricksonLopez.Caching`) was evaluated.
 
-Modern .NET (.NET 8, 9, 10) provides mature, high-performance, and standardized caching primitives directly within the Base Class Library (BCL) and Microsoft Extensions:
+Modern `.NET 10 LTS` provides mature, high-performance, and standardized caching primitives directly within the Base Class Library (BCL) and Microsoft Extensions:
 - `Microsoft.Extensions.Caching.Memory.IMemoryCache` (in-process cache).
 - `Microsoft.Extensions.Caching.Distributed.IDistributedCache` (distributed cache).
 - `Microsoft.Extensions.Caching.Hybrid.HybridCache` (introduced in .NET 9 for unified two-tier L1/L2 caching with stampede protection, tag-based eviction, and Native AOT serialization).

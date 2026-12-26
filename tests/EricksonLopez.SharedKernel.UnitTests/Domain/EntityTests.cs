@@ -5,6 +5,8 @@ using AwesomeAssertions;
 using EricksonLopez.DomainPrimitives;
 using EricksonLopez.SharedKernel;
 using EricksonLopez.SharedKernel.UnitTests.Common;
+using FsCheck;
+using FsCheck.Xunit;
 using Xunit;
 
 namespace EricksonLopez.SharedKernel.UnitTests.Domain;
@@ -370,24 +372,24 @@ public class EntityTests
             .WithMessage("*Entity identity cannot contain null characters.*");
     }
 
-    private class ProxyTestEntity : TestEntity
+    private class SubclassTestEntity : TestEntity
     {
-        public ProxyTestEntity(Guid id) : base(id) { }
-        protected override Type GetEqualityType() => typeof(TestEntity);
+        public SubclassTestEntity(Guid id) : base(id) { }
     }
 
     [Fact]
-    public void Equals_WithProxyTypeOverridingEqualityType_ReturnsTrue()
+    public void Equals_WithSubclassOrProxyType_ReturnsFalse_EnforcingAdr015DirectTypeEquality()
     {
         var id = Guid.NewGuid();
         var entity = new TestEntity(id);
-        var proxy = new ProxyTestEntity(id);
+        var subclass = new SubclassTestEntity(id);
 
-        entity.Equals(proxy).Should().BeTrue();
-        proxy.Equals(entity).Should().BeTrue();
-        (entity == proxy).Should().BeTrue();
-        (proxy == entity).Should().BeTrue();
-        entity.GetHashCode().Should().Be(proxy.GetHashCode());
+        entity.Equals(subclass).Should().BeFalse(
+            because: "ADR-015 prohibits dynamic proxy type disguise hooks; equality strictly checks GetType()");
+        subclass.Equals(entity).Should().BeFalse();
+        (entity == subclass).Should().BeFalse();
+        (subclass == entity).Should().BeFalse();
+        entity.GetHashCode().Should().NotBe(subclass.GetHashCode());
     }
 
     [Fact]
@@ -398,5 +400,143 @@ public class EntityTests
 
         (left == right).Should().BeFalse();
         (right == left).Should().BeFalse();
+    }
+
+    private readonly record struct EntityIdWrapper(Guid Value) : IEntityId<EntityIdWrapper>
+    {
+        public bool IsEmpty => Value == Guid.Empty;
+        public static EntityIdWrapper Empty => new(Guid.Empty);
+        public static EntityIdWrapper New() => new(Guid.CreateVersion7());
+        public static EntityIdWrapper Create(Guid value) => new(value);
+        public static EntityIdWrapper Parse(string s, IFormatProvider? provider) => new(Guid.Parse(s));
+        public static bool TryParse(string? s, IFormatProvider? provider, out EntityIdWrapper result)
+        {
+            if (Guid.TryParse(s, out var guid))
+            {
+                result = new EntityIdWrapper(guid);
+                return true;
+            }
+
+            result = default;
+            return false;
+        }
+    }
+
+    private sealed class TransientEntityIdEntity : Entity<EntityIdWrapper>
+    {
+        public TransientEntityIdEntity()
+        {
+        }
+
+        public TransientEntityIdEntity(EntityIdWrapper id) : base(id)
+        {
+        }
+    }
+
+    private sealed class TransientGuidEntity : Entity<Guid>
+    {
+        public TransientGuidEntity()
+        {
+        }
+    }
+
+    [Fact]
+    public void Equals_WhenBothEntitiesHaveEmptyIEntityId_ReturnsFalseForDistinctInstancesAndTrueForSameReference()
+    {
+        var first = new TransientEntityIdEntity();
+        var second = new TransientEntityIdEntity();
+        var persisted = new TransientEntityIdEntity(EntityIdWrapper.New());
+
+        first.Id.IsEmpty.Should().BeTrue();
+        second.Id.IsEmpty.Should().BeTrue();
+
+        first.Equals(first).Should().BeTrue();
+        (first == first).Should().BeTrue();
+
+        first.Equals(second).Should().BeFalse();
+        (first == second).Should().BeFalse();
+        (first != second).Should().BeTrue();
+
+        first.Equals(persisted).Should().BeFalse();
+        persisted.Equals(first).Should().BeFalse();
+    }
+
+    [Fact]
+    public void Equals_WhenBothEntitiesHaveDefaultGuid_ReturnsFalseForDistinctInstances()
+    {
+        var first = new TransientGuidEntity();
+        var second = new TransientGuidEntity();
+
+        first.Equals(second).Should().BeFalse();
+        (first == second).Should().BeFalse();
+        first.Equals(first).Should().BeTrue();
+    }
+
+    private readonly record struct MinimalEntityId(Guid Value) : IEntityId;
+
+    [Fact]
+    public void IEntityId_DefaultInterfaceMembers_ReflectUnderlyingGuidState()
+    {
+        IEntityId minimalEmpty = new MinimalEntityId(Guid.Empty);
+        minimalEmpty.IsEmpty.Should().BeTrue();
+        minimalEmpty.IsDefault.Should().BeTrue();
+
+        IEntityId minimalPopulated = new MinimalEntityId(Guid.NewGuid());
+        minimalPopulated.IsEmpty.Should().BeFalse();
+        minimalPopulated.IsDefault.Should().BeFalse();
+
+        IEntityId emptyId = EntityIdWrapper.Empty;
+        emptyId.Value.Should().Be(Guid.Empty);
+        emptyId.IsEmpty.Should().BeTrue();
+        emptyId.IsDefault.Should().BeTrue();
+
+        var guid = Guid.NewGuid();
+        IEntityId populatedId = EntityIdWrapper.Create(guid);
+        populatedId.Value.Should().Be(guid);
+        populatedId.IsEmpty.Should().BeFalse();
+        populatedId.IsDefault.Should().BeFalse();
+    }
+
+    private sealed class TransientStringEntity : Entity<string>
+    {
+        public TransientStringEntity() { }
+        public TransientStringEntity(string id) : base(id) { }
+        public static TransientStringEntity CreateWithWhitespaceInit() => new() { Id = "   " };
+    }
+
+    [Fact]
+    public void Equals_WithTransientWhitespaceOrUnicodeStringId_EnforcesIdentityInvariants()
+    {
+        var whitespace = TransientStringEntity.CreateWithWhitespaceInit();
+        var valid = new TransientStringEntity("id-1");
+        whitespace.Equals(valid).Should().BeFalse();
+        valid.Equals(whitespace).Should().BeFalse();
+
+        var transientNull = new TransientStringEntity();
+        transientNull.Equals(valid).Should().BeFalse();
+
+        const string unicodeId = "usr-🚀-\u202Ertl\u202C-é";
+        var u1 = new StringEntity(unicodeId);
+        var u2 = new StringEntity(unicodeId);
+        u1.Equals(u2).Should().BeTrue();
+        u1.GetHashCode().Should().Be(u2.GetHashCode());
+    }
+
+    [Property]
+    public Property Equals_ForGuidEntities_SatisfiesSymmetryAndHashCodeInvariant(Guid rawId)
+    {
+        if (rawId == Guid.Empty)
+            return false.When(false);
+
+        var e1 = new TestEntity(rawId);
+        var e2 = new TestEntity(rawId);
+
+        bool holds = e1.Equals(e2) &&
+                     e2.Equals(e1) &&
+                     (e1 == e2) &&
+                     !(e1 != e2) &&
+                     e1.GetHashCode() == e2.GetHashCode();
+
+        return holds.ToProperty();
     }
 }

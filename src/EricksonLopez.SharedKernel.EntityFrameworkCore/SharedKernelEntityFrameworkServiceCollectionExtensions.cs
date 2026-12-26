@@ -18,7 +18,7 @@ public static class SharedKernelEntityFrameworkServiceCollectionExtensions
     /// </summary>
     /// <param name="services">The service collection to which the interceptor will be added.</param>
     /// <returns>The service collection instance for method chaining.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="services"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="services"/> is <see langword="null"/>.</exception>
     public static IServiceCollection AddSharedKernelDomainEventsInterceptor(this IServiceCollection services)
     {
         // Stryker disable once Statement: services.AddScoped also throws ArgumentNullException with param "services"
@@ -34,7 +34,7 @@ public static class SharedKernelEntityFrameworkServiceCollectionExtensions
     /// <typeparam name="TDispatcher">The type of the domain event dispatcher implementation.</typeparam>
     /// <param name="services">The service collection to which the dispatcher and interceptor will be added.</param>
     /// <returns>The service collection instance for method chaining.</returns>
-    /// <exception cref="ArgumentNullException"><paramref name="services"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="services"/> is <see langword="null"/>.</exception>
     public static IServiceCollection AddSharedKernelDomainEventsInterceptor<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TDispatcher>(this IServiceCollection services)
         where TDispatcher : class, IDomainEventDispatcher
     {

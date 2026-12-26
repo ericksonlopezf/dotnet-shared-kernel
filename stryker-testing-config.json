@@ -2,7 +2,7 @@
   "stryker-config": {
     "project": "EricksonLopez.SharedKernel.Testing.csproj",
     "test-projects": [
-      "tests/EricksonLopez.SharedKernel.Testing.Tests/EricksonLopez.SharedKernel.Testing.Tests.csproj"
+      "EricksonLopez.SharedKernel.Testing.Tests.csproj"
     ],
     "mutate": [
       "**/*.cs",

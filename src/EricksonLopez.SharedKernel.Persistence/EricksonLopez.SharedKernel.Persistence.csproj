@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>EricksonLopez.SharedKernel.Persistence</AssemblyName>
     <RootNamespace>EricksonLopez.SharedKernel.Persistence</RootNamespace>
     <ImplicitUsings>disable</ImplicitUsings>
@@ -9,6 +9,7 @@
     <IsAotCompatible>true</IsAotCompatible>
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
     <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     
     <!-- NuGet Package Metadata -->
@@ -16,7 +17,7 @@
     <PackageId>EricksonLopez.SharedKernel.Persistence</PackageId>
     <Description>Compile-time persistence metadata attributes and entity descriptors for EricksonLopez.SharedKernel.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageTags>$(CommonPackageTags);persistence;metadata;entity-metadata;schema-mapping;auditing;multi-tenancy;native-aot</PackageTags>
+    <PackageTags>$(CommonPackageTags);persistence;metadata;entity-metadata;schema-mapping;auditing;multitenancy;native-aot</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

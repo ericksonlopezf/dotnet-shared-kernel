@@ -39,7 +39,7 @@ Reasons:
 Consumers who used the `ValueObject` base class must add a direct dependency to the new package:
 
 ```xml
-<PackageReference Include="EricksonLopez.DomainPrimitives" Version="x.y.z" />
+<PackageReference Include="EricksonLopez.DomainPrimitives" />
 ```
 
 Alternatively, consumers can migrate their `ValueObject` classes to standard C# `record` types, which provide native value-equality without any base class dependency.

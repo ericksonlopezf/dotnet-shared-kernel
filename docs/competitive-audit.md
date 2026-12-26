@@ -1,14 +1,14 @@
-# Competitive Audit & Feature Comparison
+# Competitive Audit & Feature Comparison (`v5.0.0`)
 
 ---
 
 ## 1. Feature Matrix vs Ecosystem Alternatives
 
-| Feature | `EricksonLopez.SharedKernel` | Ardalis.SharedKernel | CSharpFunctionalExtensions |
+| Feature | `EricksonLopez.SharedKernel` (`v5.0.0`) | Ardalis.SharedKernel | CSharpFunctionalExtensions |
 |---|:---:|:---:|:---:|
-| **Zero Reflection Persistence** | ✅ **Yes (Dapper UNNEST & EF Core)** | ❌ No | ❌ No |
-| **NativeAOT & Trimming Compliant** | ✅ **100% NativeAOT** | ⚠️ Partial | ❌ No |
-| **Roslyn Source Generators** | ✅ **Incremental Generators** | ❌ No | ❌ No |
-| **Lazy Domain Event Backing** | ✅ **0 B on Read Paths** | ❌ List on ctor | ❌ List on ctor |
-| **Stryker Mutation Tested ($\ge 95\%$)** | ✅ **100% Verified** | ❌ Untested | ❌ Untested |
-| **Code Coverage ($\ge 99\%$)** | ✅ **99.4%** | ⚠️ ~80% | ⚠️ ~85% |
+| **Zero-Reflection Compile-Time Metadata** | ✅ **Yes (`MetadataSourceGenerator` + `.Persistence`)** | ❌ No | ❌ No |
+| **Native AOT & Trimming Discipline** | ✅ **`IsAotCompatible=true` / `IsTrimmable=true` (reflection APIs gated)** | ⚠️ Partial | ❌ No |
+| **Roslyn Source Generators** | ✅ **Incremental Generators (`DapperRegistrationGenerator`, `MetadataSourceGenerator`)** | ❌ No | ❌ No |
+| **Lazy Domain Event Backing** | ✅ **0 B on Read Paths** | ❌ List on ctor | ❌ N/A |
+| **Stryker Mutation Policy** | ✅ **8 profiles (`high: 100`, `low: 98`, `break: 95`)** | ❌ Untested | ❌ Untested |
+| **Code Coverage Policy** | ✅ **Coverlet + Codecov gate** | ⚠️ Standard | ⚠️ Standard |

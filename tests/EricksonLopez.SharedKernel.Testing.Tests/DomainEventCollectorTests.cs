@@ -105,7 +105,7 @@ public sealed class DomainEventCollectorTests
     }
 
     [Fact]
-    public void CollectFrom_SupportsMethodChainingAndAccumulation()
+    public void CollectFrom_WhenChainedAcrossAggregates_AccumulatesEvents()
     {
         var order1 = new OrderAggregate(Guid.NewGuid());
         order1.Create(100m);
@@ -193,7 +193,7 @@ public sealed class DomainEventCollectorTests
     }
 
     [Fact]
-    public void Reset_ClearsAllCollectedEvents()
+    public void Reset_WhenEventsCollected_ClearsAllCollectedEvents()
     {
         var order = new OrderAggregate(Guid.NewGuid());
         order.Create(300m);
@@ -213,7 +213,7 @@ public sealed class DomainEventCollectorTests
     #region Property-Based Testing (FsCheck)
 
     [Property]
-    public Property CollectFrom_PreservesEventCountAndOrder(PositiveInt count)
+    public Property CollectFrom_ForAnyEventCount_PreservesCountAndOrder(PositiveInt count)
     {
         var n = Math.Min(count.Get, 50); // Bound generation for test speed
         var order = new OrderAggregate(Guid.NewGuid());
@@ -283,7 +283,7 @@ public sealed class DomainEventCollectorTests
     }
 
     [Fact]
-    public void CollectFrom_SupportsAnyIHasDomainEvents()
+    public void CollectFrom_WithCustomIHasDomainEvents_CollectsAllEvents()
     {
         var custom = new CustomHasDomainEvents();
         custom.Add(new OrderCreatedEvent(Guid.NewGuid(), 500m));

@@ -21,12 +21,15 @@ public static class DapperStrongIdRegistry
     /// Registers a Dapper type handler for the specified strongly-typed identifier.
     /// </summary>
     /// <remarks>
-    /// This method is fully compatible with Native AOT and trimming.
+    /// <see cref="StrongIdTypeHandler{TSelf, TValue}"/> itself is zero-reflection and Native AOT compatible; however,
+    /// <c>Dapper 2.1.86</c>'s <c>SqlMapper.AddTypeHandler</c> instantiates <c>TypeHandlerCache&lt;&gt;</c> via
+    /// <c>MakeGenericType</c> at runtime, so calling this helper under <c>PublishAot=true</c> requires <c>Dapper.AOT</c>
+    /// or guarding with <c>RuntimeFeature.IsDynamicCodeSupported</c>.
     /// </remarks>
     /// <typeparam name="TSelf">The strongly-typed identifier type.</typeparam>
     /// <typeparam name="TValue">The underlying primitive value type.</typeparam>
     public static void Register<TSelf, TValue>()
-        where TSelf : notnull, IStrongId<TSelf, TValue>
+        where TSelf : struct, IStrongId<TSelf, TValue>
         where TValue : notnull, IEquatable<TValue>
     {
         SqlMapper.AddTypeHandler<TSelf>(
@@ -37,17 +40,17 @@ public static class DapperStrongIdRegistry
     /// Scans an assembly and registers Dapper type handlers for all concrete types implementing <see cref="IStrongId{TSelf,TValue}"/>.
     /// </summary>
     /// <param name="assembly">The assembly to scan for strongly-typed identifier types.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="assembly"/> is <see langword="null"/></exception>
+    /// <exception cref="ArgumentNullException"><paramref name="assembly"/> is <see langword="null"/>.</exception>
     /// <remarks>
     /// <para>
-    /// <b>Native AOT / Trimming Incompatible.</b> This method uses reflection-based
+    /// Native AOT and trimming incompatible: this method uses reflection-based
     /// assembly scanning (<see cref="System.Reflection.Assembly.GetTypes"/>) and
     /// constructs generic <see cref="StrongIdTypeHandler{TSelf,TValue}"/> instances
     /// via <c>Activator.CreateInstance</c> at runtime. Both operations
     /// are incompatible with Native AOT (<c>IL3050</c>) and Trimming (<c>IL2026</c>).
     /// </para>
     /// <para>
-    /// <b>AOT-safe alternative:</b> Register each strongly-typed identifier explicitly
+    /// AOT-safe alternative: register each strongly-typed identifier explicitly
     /// using <see cref="Register{TSelf,TValue}()"/> during application startup:
     /// </para>
     /// <code>
@@ -111,8 +114,8 @@ public static class DapperStrongIdRegistry
     /// <summary>
     /// Scans multiple assemblies and registers Dapper type handlers for all concrete types implementing <see cref="IStrongId{TSelf,TValue}"/>.
     /// </summary>
-    /// <param name="assemblies">An array of assemblies to scan for strongly-typed identifier types.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="assemblies"/> is <see langword="null"/></exception>
+    /// <param name="assemblies">An array of assemblies to scan for strongly-typed identifier types; <see langword="null"/> elements are ignored.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="assemblies"/> is <see langword="null"/>.</exception>
     /// <remarks>
     /// This method uses reflection and dynamic code generation and is incompatible with Native AOT and Trimming.
     /// </remarks>
@@ -139,7 +142,7 @@ public static class DapperStrongIdRegistry
     /// <exception cref="ArgumentNullException"><paramref name="assembly"/> is <see langword="null"/>.</exception>
     /// <remarks>
     /// <para>
-    /// <b>Native AOT / Trimming Incompatible:</b> This method relies on reflection and runtime dynamic invocation.
+    /// Native AOT and trimming incompatible: this method relies on reflection and runtime dynamic invocation.
     /// For Native AOT environments, use explicit registration via <see cref="Register{TSelf,TValue}"/> or source generation.
     /// </para>
     /// </remarks>

@@ -9,7 +9,6 @@ using EricksonLopez.SharedKernel.Dapper;
 using EricksonLopez.SharedKernel.Dapper.Tests.Fakes;
 using Xunit;
 
-#pragma warning disable CS0618
 namespace EricksonLopez.SharedKernel.Dapper.Tests;
 
 /// <summary>
@@ -36,7 +35,7 @@ public class ConventionStrongIdDapperTests
         DapperStrongIdRegistry.RegisterByConvention(assembly, type => type == typeof(FakeConventionUserId));
 
         var expectedGuid = Guid.NewGuid();
-        SqlMapper.LookupDbType(typeof(FakeConventionUserId), "col", false, out var handler);
+        var handler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(FakeConventionUserId));
 
         handler.Should().NotBeNull();
         handler.Should().BeOfType<ConventionStrongIdTypeHandler<FakeConventionUserId>>();
@@ -58,7 +57,7 @@ public class ConventionStrongIdDapperTests
         // Register with default naming convention (*Id struct with Value property)
         DapperStrongIdRegistry.RegisterByConvention(assembly);
 
-        SqlMapper.LookupDbType(typeof(FakeConventionUserId), "col", false, out var handler);
+        var handler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(FakeConventionUserId));
         handler.Should().NotBeNull();
     }
 
@@ -121,7 +120,7 @@ public class ConventionStrongIdDapperTests
     }
 
     [Fact]
-    public void SetValue_InfersCorrectDbTypes()
+    public void SetValue_ForSupportedPrimitives_InfersCorrectDbTypes()
     {
         void VerifyDbType<T>(T instance, System.Data.DbType? expectedDbType)
         {
@@ -179,7 +178,7 @@ public class ConventionStrongIdDapperTests
     }
 
     [Fact]
-    public void Parse_WithConvertibleAndIncompatibleTypes()
+    public void Parse_WithConvertibleAndIncompatibleTypes_HandlesOrThrowsDataException()
     {
         var handler = CreateHandler<TestIntId>();
 
@@ -223,15 +222,9 @@ public class ConventionStrongIdDapperTests
         public static bool TryCreate(Guid value, out LocalConventionId result, out PrimitiveError validationError) { result = new(value); validationError = default; return true; }
     }
 
-    public abstract class AbstractConventionId : IStrongId<AbstractConventionId, Guid>
+    public abstract class AbstractConventionId
     {
-        public static string PrimitiveName => nameof(AbstractConventionId);
-        public bool IsDefault => false;
-        public static AbstractConventionId Empty => throw new NotImplementedException();
-        public static AbstractConventionId Create() => throw new NotImplementedException();
         public Guid Value => Guid.Empty;
-        public static AbstractConventionId Create(Guid value) => throw new NotImplementedException();
-        public static bool TryCreate(Guid value, out AbstractConventionId result, out PrimitiveError validationError) => throw new NotImplementedException();
     }
 
     public interface IInterfaceConventionId : IStrongId<LocalConventionId, Guid> { }
@@ -247,43 +240,44 @@ public class ConventionStrongIdDapperTests
     }
 
     [Fact]
-    public void RegisterFromAssembly_CorrectlyFiltersAbstractInterfacesAndNamingConventions()
+    public void RegisterByConvention_WithMixedAssemblyTypes_FiltersAbstractAndInterfaces()
     {
+        SqlMapper.ResetTypeHandlers();
         var assembly = typeof(ConventionStrongIdDapperTests).Assembly;
 
         // Abstract and interface types implementing IStrongId must be filtered out
         DapperStrongIdRegistry.RegisterByConvention(assembly, t => t == typeof(AbstractConventionId) || t == typeof(IInterfaceConventionId));
-        SqlMapper.LookupDbType(typeof(AbstractConventionId), "col", false, out var absHandler);
+        var absHandler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(AbstractConventionId));
         absHandler.Should().BeNull();
-        SqlMapper.LookupDbType(typeof(IInterfaceConventionId), "col", false, out var ifaceHandler);
+        var ifaceHandler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(IInterfaceConventionId));
         ifaceHandler.Should().BeNull();
 
         // LocalConventionId implements IStrongId<LocalConventionId, Guid> -> Strategy 1 registers StrongIdTypeHandler
         DapperStrongIdRegistry.RegisterByConvention(assembly, t => t == typeof(LocalConventionId));
-        SqlMapper.LookupDbType(typeof(LocalConventionId), "col", false, out var localHandler);
+        var localHandler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(LocalConventionId));
         localHandler.Should().NotBeNull();
         localHandler.Should().BeOfType<StrongIdTypeHandler<LocalConventionId, Guid>>();
 
         // Filter must exclude non-matching types
-        SqlMapper.LookupDbType(typeof(ConventionFilteredOutId), "col", false, out var filteredOut);
+        var filteredOut = DapperTestHandlerLookup.GetRegisteredHandler(typeof(ConventionFilteredOutId));
         filteredOut.Should().BeNull();
 
         // When filter is null, struct without "Id" suffix must NOT be registered
         DapperStrongIdRegistry.RegisterByConvention(assembly);
-        SqlMapper.LookupDbType(typeof(NonMatchingStructKey), "col", false, out var noIdHandler);
+        var noIdHandler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(NonMatchingStructKey));
         noIdHandler.Should().BeNull();
 
         // Struct ending with "Id" but without Value property must NOT be registered
-        SqlMapper.LookupDbType(typeof(StructEndingWithIdNoValue), "col", false, out var noValHandler);
+        var noValHandler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(StructEndingWithIdNoValue));
         noValHandler.Should().BeNull();
 
         // Struct ending with "Id" but without matching constructor must NOT be registered
-        SqlMapper.LookupDbType(typeof(StructEndingWithIdNoCtor), "col", false, out var noCtorHandler);
+        var noCtorHandler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(StructEndingWithIdNoCtor));
         noCtorHandler.Should().BeNull();
 
         // Register with filter selecting NonMatchingStructKey
         DapperStrongIdRegistry.RegisterByConvention(assembly, t => t == typeof(NonMatchingStructKey));
-        SqlMapper.LookupDbType(typeof(NonMatchingStructKey), "col", false, out var customHandler);
+        var customHandler = DapperTestHandlerLookup.GetRegisteredHandler(typeof(NonMatchingStructKey));
         customHandler.Should().NotBeNull();
     }
 }

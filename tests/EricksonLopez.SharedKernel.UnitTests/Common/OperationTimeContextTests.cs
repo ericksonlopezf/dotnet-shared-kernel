@@ -1,6 +1,11 @@
 // Copyright © Erickson Lopez. MIT License.
 using System;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using AwesomeAssertions;
+using FsCheck;
+using FsCheck.Xunit;
 using Xunit;
 
 namespace EricksonLopez.SharedKernel.UnitTests.Common;
@@ -125,7 +130,7 @@ public sealed class OperationTimeContextTests
     }
 
     [Fact]
-    public void Reset_ClearsAmbientStack()
+    public void Reset_WhenScopesActive_ClearsAmbientStack()
     {
         var timestamp = new DateTimeOffset(2026, 8, 31, 12, 0, 0, TimeSpan.Zero);
         using (OperationTimeContext.BeginScope(timestamp))
@@ -185,5 +190,111 @@ public sealed class OperationTimeContextTests
         // Dispose bottom scope (scope1) -> stack should be empty
         scope1.Dispose();
         OperationTimeContext.Current.Should().BeNull();
+    }
+
+    [Fact]
+    public void Dispose_AfterResetAndPushUnrelatedScope_DoesNotCorruptUnrelatedStack()
+    {
+        OperationTimeContext.Reset();
+        var staleOuter = OperationTimeContext.BeginScope(new DateTimeOffset(2026, 8, 31, 9, 0, 0, TimeSpan.Zero));
+        OperationTimeContext.Reset();
+
+        var freshTime = new DateTimeOffset(2026, 9, 1, 14, 0, 0, TimeSpan.Zero);
+        using (OperationTimeContext.BeginScope(freshTime))
+        {
+            var stackBefore = GetRawAmbientStack();
+            staleOuter.Dispose(); // found == false branch: staleOuter ID is absent from fresh stack
+            var stackAfter = GetRawAmbientStack();
+
+            stackAfter.Should().BeSameAs(stackBefore);
+            OperationTimeContext.Current.Should().Be(freshTime);
+        }
+
+        OperationTimeContext.Current.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Dispose_ConcurrentDoubleDispose_IsThreadSafeAndIdempotent()
+    {
+        OperationTimeContext.Reset();
+        var outerTime = new DateTimeOffset(2026, 10, 1, 8, 0, 0, TimeSpan.Zero);
+        var innerTime = new DateTimeOffset(2026, 10, 1, 9, 0, 0, TimeSpan.Zero);
+
+        using var outer = OperationTimeContext.BeginScope(outerTime);
+        var inner = OperationTimeContext.BeginScope(innerTime);
+
+        const int contenders = 8;
+        using var ready = new CountdownEvent(contenders);
+        using var go = new ManualResetEventSlim(false);
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        int poppedToOuterCount = 0;
+
+        var tasks = Enumerable.Range(0, contenders).Select(_ => Task.Factory.StartNew(() =>
+        {
+            ready.Signal();
+            go.Wait(cts.Token);
+            inner.Dispose();
+            if (OperationTimeContext.Current == outerTime)
+            {
+                Interlocked.Increment(ref poppedToOuterCount);
+            }
+        }, cts.Token, TaskCreationOptions.LongRunning, TaskScheduler.Default)).ToArray();
+
+        ready.Wait(cts.Token);
+        go.Set();
+        await Task.WhenAll(tasks);
+
+        // Exactly one contender wins Interlocked.Exchange and pops its inherited AsyncLocal branch.
+        poppedToOuterCount.Should().Be(1);
+        inner.Dispose();
+        OperationTimeContext.Reset();
+    }
+
+    [Fact]
+    public async Task BeginScope_UnderParallelAsyncTasks_IsolatesAsyncLocalTimestamps()
+    {
+        OperationTimeContext.Reset();
+        var baseTime = new DateTimeOffset(2026, 11, 1, 0, 0, 0, TimeSpan.Zero);
+        const int workers = 24;
+        using var ready = new CountdownEvent(workers);
+        using var go = new ManualResetEventSlim(false);
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+
+        var tasks = Enumerable.Range(1, workers).Select(idx => Task.Factory.StartNew(async () =>
+        {
+            var expected = baseTime.AddMinutes(idx);
+            using (OperationTimeContext.BeginScope(expected))
+            {
+                ready.Signal();
+                go.Wait(cts.Token);
+                await Task.Yield();
+                OperationTimeContext.Current.Should().Be(expected);
+                OperationTimeContext.CurrentOrUtcNow().Should().Be(expected);
+            }
+
+            OperationTimeContext.Current.Should().BeNull();
+        }, cts.Token, TaskCreationOptions.LongRunning, TaskScheduler.Default).Unwrap()).ToArray();
+
+        ready.Wait(cts.Token);
+        go.Set();
+        await Task.WhenAll(tasks);
+
+        OperationTimeContext.Current.Should().BeNull();
+    }
+
+    [Property]
+    public Property BeginScope_WithArbitraryValidTimestamp_PreservesAndRestoresAmbientTime(DateTimeOffset timestamp)
+    {
+        if (timestamp == default)
+            return false.When(false);
+
+        OperationTimeContext.Reset();
+        DateTimeOffset? inside;
+        using (OperationTimeContext.BeginScope(timestamp))
+        {
+            inside = OperationTimeContext.Current;
+        }
+
+        return (inside == timestamp && OperationTimeContext.Current is null).ToProperty();
     }
 }

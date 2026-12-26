@@ -657,6 +657,160 @@ public class DomainEventsInterceptorLifecycleTests
         await dispatcher.DidNotReceiveWithAnyArgs().DispatchAsync(Arg.Any<IReadOnlyList<IDomainEvent>>(), Arg.Any<CancellationToken>());
     }
 
+    [Fact]
+    public void AfterCommit_ExtractEvents_PassesNonMutableReadOnlyListToDispatcher()
+    {
+        IReadOnlyList<IDomainEvent>? dispatched = null;
+        var dispatcher = Substitute.For<IDomainEventDispatcher>();
+        dispatcher.When(d => d.Dispatch(Arg.Any<IReadOnlyList<IDomainEvent>>()))
+            .Do(ci => dispatched = ci.Arg<IReadOnlyList<IDomainEvent>>());
+
+        var interceptor = new DomainEventsInterceptor(dispatcher, DomainEventDispatchTiming.AfterCommit);
+        var options = CreateInMemoryOptions();
+
+        using var context = new TestSharedKernelDbContext(options, interceptor);
+        var customer = new CustomerAggregate(CustomerId.New(), "ReadOnly Dispatch User");
+        context.Customers.Add(customer);
+        context.SaveChanges();
+
+        dispatched.Should().NotBeNull();
+        (dispatched as List<IDomainEvent>).Should().BeNull();
+        var actAdd = () => ((IList<IDomainEvent>)dispatched!).Add(new CustomerRegisteredEvent(CustomerId.New(), "Mutated"));
+        actAdd.Should().Throw<NotSupportedException>();
+    }
+
+    [Fact]
+    public void SaveChangesFailed_WhenRequeueDomainEventsThrows_StillClearsDrainedTrackingState()
+    {
+        var dispatcher = Substitute.For<IDomainEventDispatcher>();
+        var interceptor = new DomainEventsInterceptor(dispatcher, DomainEventDispatchTiming.BeforeCommit);
+        var options = CreateInMemoryOptions();
+
+        using var context = new TestSharedKernelDbContext(options, interceptor);
+        var entity = new ThrowingRequeueEntity { Id = 1 };
+        entity.AddEvent(new CustomerRegisteredEvent(CustomerId.New(), "Throw Sync"));
+        context.ThrowingEntities.Add(entity);
+
+        var savingEventData = (DbContextEventData)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(DbContextEventData));
+        var contextField = typeof(DbContextEventData).GetFields(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).First(f => typeof(DbContext).IsAssignableFrom(f.FieldType));
+        contextField.SetValue(savingEventData, context);
+
+        interceptor.SavingChanges(savingEventData, new InterceptionResult<int>());
+        entity.DomainEvents.Should().BeEmpty();
+
+        var errorData = (DbContextErrorEventData)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(DbContextErrorEventData));
+        contextField.SetValue(errorData, context);
+
+        var actFirst = () => interceptor.SaveChangesFailed(errorData);
+        actFirst.Should().Throw<InvalidOperationException>()
+            .WithMessage("Simulated RequeueDomainEvents failure.");
+
+        // Second call must NOT invoke RequeueDomainEvents again because finally cleared _beforeCommitDrainedEvents
+        var actSecond = () => interceptor.SaveChangesFailed(errorData);
+        actSecond.Should().NotThrow();
+    }
+
+    [Fact]
+    public async Task SaveChangesFailedAsync_WhenRequeueDomainEventsThrows_StillClearsDrainedTrackingState()
+    {
+        var dispatcher = Substitute.For<IDomainEventDispatcher>();
+        dispatcher.DispatchAsync(Arg.Any<IReadOnlyList<IDomainEvent>>(), Arg.Any<CancellationToken>())
+            .Returns(ValueTask.CompletedTask);
+        var interceptor = new DomainEventsInterceptor(dispatcher, DomainEventDispatchTiming.BeforeCommit);
+        var options = CreateInMemoryOptions();
+
+        await using var context = new TestSharedKernelDbContext(options, interceptor);
+        var entity = new ThrowingRequeueEntity { Id = 2 };
+        entity.AddEvent(new CustomerRegisteredEvent(CustomerId.New(), "Throw Async"));
+        context.ThrowingEntities.Add(entity);
+
+        var savingEventData = (DbContextEventData)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(DbContextEventData));
+        var contextField = typeof(DbContextEventData).GetFields(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).First(f => typeof(DbContext).IsAssignableFrom(f.FieldType));
+        contextField.SetValue(savingEventData, context);
+
+        await interceptor.SavingChangesAsync(savingEventData, new InterceptionResult<int>());
+        entity.DomainEvents.Should().BeEmpty();
+
+        var errorData = (DbContextErrorEventData)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(DbContextErrorEventData));
+        contextField.SetValue(errorData, context);
+
+        var actFirst = async () => await interceptor.SaveChangesFailedAsync(errorData);
+        await actFirst.Should().ThrowAsync<InvalidOperationException>()
+            .WithMessage("Simulated RequeueDomainEvents failure.");
+
+        var actSecond = async () => await interceptor.SaveChangesFailedAsync(errorData);
+        await actSecond.Should().NotThrowAsync();
+    }
+
+    [Fact]
+    public void AfterCommit_WhenNoTrackedDomainEventEntitiesExist_DoesNotInvokeDispatcher()
+    {
+        var dispatcher = Substitute.For<IDomainEventDispatcher>();
+        var interceptor = new DomainEventsInterceptor(dispatcher, DomainEventDispatchTiming.AfterCommit);
+        var options = CreateInMemoryOptions();
+
+        using var context = new TestSharedKernelDbContext(options, interceptor);
+        context.SaveChanges().Should().Be(0);
+
+        dispatcher.DidNotReceive().Dispatch(Arg.Any<IReadOnlyList<IDomainEvent>>());
+    }
+
+    [Fact]
+    public async Task SaveChangesFailedAndAsync_InAfterCommitMode_ClearsPendingEntitiesTrackingState()
+    {
+        var dispatcher = Substitute.For<IDomainEventDispatcher>();
+        dispatcher.DispatchAsync(Arg.Any<IReadOnlyList<IDomainEvent>>(), Arg.Any<CancellationToken>())
+            .Returns(ValueTask.CompletedTask);
+        var interceptor = new DomainEventsInterceptor(dispatcher, DomainEventDispatchTiming.AfterCommit);
+        var options = CreateInMemoryOptions();
+
+        var contextField = typeof(DbContextEventData)
+            .GetFields(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+            .First(f => typeof(DbContext).IsAssignableFrom(f.FieldType));
+
+        // Synchronous path
+        using (var contextSync = new TestSharedKernelDbContext(options, interceptor))
+        {
+            var customer = new CustomerAggregate(CustomerId.New(), "Pending Sync");
+            contextSync.Customers.Add(customer);
+
+            var savingData = (DbContextEventData)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(DbContextEventData));
+            contextField.SetValue(savingData, contextSync);
+            interceptor.SavingChanges(savingData, new InterceptionResult<int>());
+
+            var errorData = (DbContextErrorEventData)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(DbContextErrorEventData));
+            contextField.SetValue(errorData, contextSync);
+            interceptor.SaveChangesFailed(errorData);
+
+            var savedData = (SaveChangesCompletedEventData)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(SaveChangesCompletedEventData));
+            contextField.SetValue(savedData, contextSync);
+            interceptor.SavedChanges(savedData, 1);
+
+            dispatcher.DidNotReceive().Dispatch(Arg.Any<IReadOnlyList<IDomainEvent>>());
+        }
+
+        // Asynchronous path
+        await using (var contextAsync = new TestSharedKernelDbContext(options, interceptor))
+        {
+            var customer = new CustomerAggregate(CustomerId.New(), "Pending Async");
+            contextAsync.Customers.Add(customer);
+
+            var savingData = (DbContextEventData)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(DbContextEventData));
+            contextField.SetValue(savingData, contextAsync);
+            await interceptor.SavingChangesAsync(savingData, new InterceptionResult<int>());
+
+            var errorData = (DbContextErrorEventData)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(DbContextErrorEventData));
+            contextField.SetValue(errorData, contextAsync);
+            await interceptor.SaveChangesFailedAsync(errorData);
+
+            var savedData = (SaveChangesCompletedEventData)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(SaveChangesCompletedEventData));
+            contextField.SetValue(savedData, contextAsync);
+            await interceptor.SavedChangesAsync(savedData, 1);
+
+            await dispatcher.DidNotReceive().DispatchAsync(Arg.Any<IReadOnlyList<IDomainEvent>>(), Arg.Any<CancellationToken>());
+        }
+    }
+
     #endregion
 }
 
