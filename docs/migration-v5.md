@@ -47,7 +47,7 @@ using EricksonLopez.SharedKernel.EntityFrameworkCore;
 
 // When comparing EF Core dynamic proxy instances:
 static bool CompareCustomers(Customer proxyCustomer, Customer concreteCustomer) =>
-    EntityEqualityComparer<CustomerId>.Default.Equals(proxyCustomer, concreteCustomer);
+    EntityEqualityComparer.Create<CustomerId>().Equals(proxyCustomer, concreteCustomer);
 
 // Before (v4.0.0)
 public sealed class CustomerLegacy : Entity<CustomerId>
