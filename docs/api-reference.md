@@ -759,7 +759,7 @@ Registration methods return `void`; `Parse(object)` returns `TSelf`, `TId`, `Dat
 - `InvalidCastException`: Thrown by `EntityIdTypeHandler<TId>.Parse` on unsupported raw types.
 
 ### 5. Remarks
-- `StrongIdTypeHandler<,>`, `EntityIdTypeHandler<>`, and the three BCL handlers are reflection-free; `Dapper 2.1.86`'s `SqlMapper.AddTypeHandler` requires `Dapper.AOT` or `RuntimeFeature.IsDynamicCodeSupported` under `PublishAot=true`.
+- `StrongIdTypeHandler<,>`, `EntityIdTypeHandler<>`, and the three BCL handlers are reflection-free; `Dapper 2.1.100`'s `SqlMapper.AddTypeHandler` requires `Dapper.AOT` or `RuntimeFeature.IsDynamicCodeSupported` under `PublishAot=true`.
 - `DateTimeOffsetTypeHandler` normalizes `DateTime` (`Local`/`Unspecified`) and offset-less strings to UTC (`TimeSpan.Zero`).
 
 ### 6. Basic Example

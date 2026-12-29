@@ -55,6 +55,6 @@
 | `EricksonLopez.SharedKernel.SourceGenerators` | `netstandard2.0` | N/A | N/A | Compile-time Roslyn generator (`DevelopmentDependency`) |
 | `EricksonLopez.SharedKernel.Dapper` | `net10.0` | ⚠️ | ⚠️ | Explicit `Register<,>`, `EntityIdTypeHandler<TId>`, and BCL handlers are AOT-safe; assembly/convention scanners require dynamic code |
 | `EricksonLopez.SharedKernel.EntityFrameworkCore` | `net10.0` | ⚠️ | ⚠️ | `ConfigureStrongId<,>` is AOT-safe; assembly scanners require dynamic code |
-| `EricksonLopez.SharedKernel.Json` | `net10.0` | ⚠️ | ⚠️ | `IsAotCompatible=true` via `SharedKernelJsonModifiers`; `StrongIdJsonConverter*` require dynamic code |
+| `EricksonLopez.SharedKernel.Json` | `net10.0` | ✅ | ✅ | `IsAotCompatible=true` (`SharedKernelJsonModifiers` is AOT-safe; `StrongIdJsonConverter*` carry `[RequiresDynamicCode]`/`[RequiresUnreferencedCode]`) |
 | `EricksonLopez.SharedKernel.OpenTelemetry` | `net10.0` | ✅ | ✅ | BCL `ActivitySource` & `Meter` |
 | `EricksonLopez.SharedKernel.Testing` | `net10.0` | ✅ | ✅ | Framework-agnostic test SDK |

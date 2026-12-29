@@ -5,7 +5,7 @@ Zero-allocation Domain-Driven Design (DDD) and Clean Architecture foundational a
 [![CI](https://img.shields.io/github/actions/workflow/status/ericksonlopezf/dotnet-shared-kernel/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/ericksonlopezf/dotnet-shared-kernel/actions)
 [![Coverage](https://img.shields.io/codecov/c/github/ericksonlopezf/dotnet-shared-kernel?style=for-the-badge&logo=codecov&logoColor=white)](https://codecov.io/gh/ericksonlopezf/dotnet-shared-kernel)
 [![Quality Gate](https://img.shields.io/sonar/quality_gate/ericksonlopezf_dotnet-shared-kernel?server=https%3A%2F%2Fsonarcloud.io&style=for-the-badge&logo=sonarcloud&logoColor=white)](https://sonarcloud.io/summary/new_code?id=ericksonlopezf_dotnet-shared-kernel)
-[![Mutation Score](https://img.shields.io/badge/Mutation_Score-100%25-brightgreen?style=for-the-badge&logo=stryker&logoColor=white)](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/mutation-score.md)
+[![Mutation Gate](https://img.shields.io/badge/Stryker_Gate-%E2%89%A595%25-brightgreen?style=for-the-badge&logo=stryker&logoColor=white)](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/mutation-score.md)
 [![NuGet](https://img.shields.io/nuget/v/EricksonLopez.SharedKernel?style=for-the-badge&logo=nuget&logoColor=white&color=512BD4)](https://www.nuget.org/packages/EricksonLopez.SharedKernel)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/EricksonLopez.SharedKernel?style=for-the-badge&logo=nuget&logoColor=white&color=004880)](https://www.nuget.org/packages/EricksonLopez.SharedKernel)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/LICENSE)
@@ -168,7 +168,7 @@ Run all 12 levels non-interactively via `dotnet run --project samples/EricksonLo
 - [**Internationalization (i18n)**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/internationalization.md) — Culture-invariant numeric and string parsing specifications.
 - [**Migration Guide (`v5.0.0`)**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/migration-v5.md) — Step-by-step guide for upgrading from `4.0.0` and legacy shared kernel libraries.
 - [**Allocation Analysis**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/analysis/allocations.md) — Memory benchmarks, struct layout, and zero-allocation mechanics.
-- [**Mutation Score Report**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/mutation-score.md) — Stryker.NET 100% mutation score verification across all packages.
+- [**Mutation Score Policy**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/mutation-score.md) — Stryker.NET mutation gate thresholds (`high: 100`, `low: 98`, `break: 95`) and CI enforcement across all 8 packages.
 - [**Package Reference**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/package-reference.md) — Full dependency graph and per-package metadata.
 - [**Public API Specification**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/public-api.md) — Exhaustive inventory of all public types, methods, and contract signatures.
 - [**Performance Guide**](https://github.com/ericksonlopezf/dotnet-shared-kernel/blob/main/docs/performance.md) — Optimization strategies and BenchmarkDotNet results for high-throughput enterprise systems.
@@ -822,7 +822,7 @@ Measured against a simulated eager-list baseline (`ArdalisSimulatedAggregateRoot
 | `EricksonLopez.SharedKernel.EntityFrameworkCore` | `net10.0` | ⚠️ | ⚠️ | AOT-safe with `ConfigureStrongId<,>()`; `ConfigureStrongIdsFromAssembly*` require dynamic code |
 | `EricksonLopez.SharedKernel.Dapper` | `net10.0` | ⚠️ | ⚠️ | AOT-safe with `Register<,>()`, `EntityIdTypeHandler<TId>`, `DapperBclTypeHandlerRegistry.RegisterAll()`, or SourceGen |
 | `EricksonLopez.SharedKernel.Persistence` | `net10.0` | ✅ | ✅ | Zero-reflection `EntityMetadata` & attributes |
-| `EricksonLopez.SharedKernel.Json` | `net10.0` | ⚠️ | ⚠️ | `IsAotCompatible=true` via `SharedKernelJsonModifiers`; `StrongIdJsonConverter*` carry `[RequiresDynamicCode]`/`[RequiresUnreferencedCode]` |
+| `EricksonLopez.SharedKernel.Json` | `net10.0` | ✅ | ✅ | `IsAotCompatible=true` (`SharedKernelJsonModifiers` is AOT-safe; `StrongIdJsonConverter*` carry `[RequiresDynamicCode]`/`[RequiresUnreferencedCode]`) |
 | `EricksonLopez.SharedKernel.SourceGenerators` | `netstandard2.0` | ✅ | ✅ | Roslyn incremental source generator (`netstandard2.0`) |
 | `EricksonLopez.SharedKernel.OpenTelemetry` | `net10.0` | ✅ | ✅ | BCL `ActivitySource` & `Meter` |
 | `EricksonLopez.SharedKernel.Testing` | `net10.0` | ✅ | ✅ | Test doubles & assertion extensions |
@@ -838,7 +838,7 @@ Measured against a simulated eager-list baseline (`ArdalisSimulatedAggregateRoot
 
 ---
 
-> **Target Framework & Lifecycle Policy**: Pure `.NET 10` (`net10.0` Modern LTS) runtime floor with zero legacy polyfills and Native AOT & trimming support (`Full` AOT across Core, `.Persistence`, `.OpenTelemetry`, `.Testing`; `Partial` AOT `EX-AOT-PARTIAL` exemptions for `.Dapper`, `.EntityFrameworkCore`, and `.Json` due to reflection-based convenience/converter helpers marked `[RequiresDynamicCode]`/`[RequiresUnreferencedCode]` alongside reflection-free `SharedKernelJsonModifiers`) — alongside `.NET Standard 2.0` (`netstandard2.0`) exclusively for Roslyn incremental source generators.
+> **Target Framework & Lifecycle Policy**: Pure `.NET 10` (`net10.0` Modern LTS) runtime floor with zero legacy polyfills and Native AOT & trimming support (`Full` AOT across Core, `.Persistence`, `.Json` [with `SharedKernelJsonModifiers` AOT-safe and `StrongIdJsonConverter*` explicitly annotated `[RequiresDynamicCode]`/`[RequiresUnreferencedCode]`], `.OpenTelemetry`, and `.Testing`; `Partial` AOT `EX-AOT-PARTIAL` exemptions for `.Dapper` and `.EntityFrameworkCore` due to reflection-based assembly/convention scanners and third-party micro-ORM/ORM runtime paths) — alongside `.NET Standard 2.0` (`netstandard2.0`) exclusively for Roslyn incremental source generators.
 
 ## 🏛️ Architecture & Design Principles
 
@@ -854,7 +854,7 @@ flowchart TD
 
     subgraph Application ["Application Layer"]
         Handlers["Command / Query Handlers"]
-        Ports["Port Interfaces (IRepository, IUnitOfWork)"]
+        Ports["Consumer Ports & IDomainEventDispatcher"]
     end
 
     subgraph Domain ["Domain Layer"]

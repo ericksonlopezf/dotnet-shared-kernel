@@ -29,7 +29,7 @@
 | `EricksonLopez.SharedKernel.SourceGenerators` | `EricksonLopez.SharedKernel.SourceGenerators` | `5.0.0` | `netstandard2.0` | N/A (compile-time) |
 | `EricksonLopez.SharedKernel.Dapper` | `EricksonLopez.SharedKernel.Dapper` | `5.0.0` | `net10.0` | Partial |
 | `EricksonLopez.SharedKernel.EntityFrameworkCore` | `EricksonLopez.SharedKernel.EntityFrameworkCore`, `Microsoft.EntityFrameworkCore`, `Microsoft.Extensions.DependencyInjection` | `5.0.0` | `net10.0` | Partial |
-| `EricksonLopez.SharedKernel.Json` | `EricksonLopez.SharedKernel.Json` | `5.0.0` | `net10.0` | Partial |
+| `EricksonLopez.SharedKernel.Json` | `EricksonLopez.SharedKernel.Json` | `5.0.0` | `net10.0` | Yes (`SharedKernelJsonModifiers` AOT-safe; `StrongIdJsonConverter*` gated `[RequiresDynamicCode]`/`[RequiresUnreferencedCode]`) |
 | `EricksonLopez.SharedKernel.OpenTelemetry` | `EricksonLopez.SharedKernel.OpenTelemetry`, `Microsoft.Extensions.DependencyInjection` | `5.0.0` | `net10.0` | Yes |
 | `EricksonLopez.SharedKernel.Testing` | `EricksonLopez.SharedKernel.Testing` | `5.0.0` | `net10.0` | Yes |
 
@@ -356,7 +356,7 @@ Additional members:
 
 **Namespace:** `EricksonLopez.SharedKernel.SourceGenerators`  
 **Type:** Roslyn Incremental Source Generator (`netstandard2.0`, `DevelopmentDependency=true`)  
-**Dependencies:** `Microsoft.CodeAnalysis.CSharp` (`4.12.0`), `Microsoft.CodeAnalysis.Analyzers` (`3.11.0`) (`PrivateAssets=all`)
+**Dependencies:** `Microsoft.CodeAnalysis.CSharp` (`5.9.0`), `Microsoft.CodeAnalysis.Analyzers` (`5.9.0`) (`PrivateAssets=all`)
 
 *(Note: `StrongIdGenerator` was deleted in `v4.0.0` per `BC-012`.)*
 

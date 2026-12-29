@@ -1,6 +1,6 @@
 # Migration Guide — Upgrading to `v5.0.0` (`EricksonLopez.SharedKernel.*`)
 
-This guide covers upgrading consumers from NuGet `4.0.0` (and legacy `1.x`–`3.x` releases) to the `5.0.0` candidate release of `EricksonLopez.SharedKernel.*`.
+This guide covers upgrading consumers from NuGet `4.0.0` (and legacy `1.x`–`3.x` releases) to the `5.0.0` release of `EricksonLopez.SharedKernel.*`.
 
 ---
 
